@@ -129,7 +129,10 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   prototype to a `*printf` or through a pointer, refer to `__xlngcvt` (`printf_long`);
   `cb.h`'s and `flex.h`'s file hooks got prototypes, so `lseek()` doesn't. A plain
   printf program is 456 bytes smaller (3968 at `-Me -O`); without the hook `%ld` prints
-  as written. `fpoptional.result` checks `__fmtlong` too. `%a` (added 2026-11-10: `hexfp()` in `fpfmt.c`, about 950 bytes) is
+  as written. `fpoptional.result` checks `__fmtlong` too. The same for scanf was tried
+  and dropped (2026-12-01): scanf only adds and multiplies, so a plain `scanf("%d")`
+  program was only 112 bytes smaller (4448 to 4336; `lcmp` stays, through `fflush`),
+  and one reading a long 148 bytes bigger (the hook, called for each digit). `%a` (added 2026-11-10: `hexfp()` in `fpfmt.c`, about 950 bytes) is
   glibc's: leading 1, or 0 with `p-1022` for denormals, rounded to even, which can make
   it `0x2p+0`. `math.h` (C89's functions, and `copysign`, `scalbn`, `expm1`, `finite`) is Sun's fdlibm 5.3 in `libc/math/` (its `README` lists
   the changes: `__i32` for fdlibm's 32-bit ints, big-endian `__HI`/`__LO`, `errno` as
