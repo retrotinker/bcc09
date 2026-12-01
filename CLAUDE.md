@@ -337,7 +337,13 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   the stores can't reach the pointer's own slot, which a char store may); a load
   straight after a store to the same place is left only where it is volatile; and
   one BRA to the next line, which a label (ending every match) keeps. More needs
-  cc1 to know what its registers hold.
+  cc1 to know what its registers hold. Register tracking in cc1 was considered
+  (2026-12-01) and dropped: within straight-line code it could remove about 51
+  reloads of X, D and Y from a stack slot (some 100 bytes of libc's 56K), and it is
+  correct only where nothing between can reach the slot, which cc1 knows (a local
+  whose address isn't taken) only for the text before it: in a loop, an address
+  taken later was taken the time before (as for `litsafe()`); and every place that
+  writes a register or S would have to forget what it held.
   or whether two stack offsets overlap, which copt can't. The store/load rules take
   every address for memory, but a line cc1 marks `;BCC_VOLATILE` (below).
 - `doc/basic.md` is "bcc09 for BASIC Programmers" (added 2026-11-10): C taught from Color
