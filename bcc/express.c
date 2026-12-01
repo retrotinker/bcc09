@@ -493,13 +493,14 @@ PRIVATE struct nodestruct *unary_exp()
 		return node(ADDRESSOP, cast_exp(), NULLNODE);	/* maybe unary_exp */
 	case DECSYM:
 		nextsym();
-		return node(PREDECOP, unary_exp(), NULLNODE);
+		return node(PREDECOP, cast_exp(), NULLNODE);	/* (a compound
+								   literal too) */
 	case HYPHEN:
 		nextsym();
 		return node(NEGOP, cast_exp(), NULLNODE);
 	case INCSYM:
 		nextsym();
-		return node(PREINCOP, unary_exp(), NULLNODE);
+		return node(PREINCOP, cast_exp(), NULLNODE);
 	case LOGNOTOP:
 		nextsym();
 		return node(LOGNOTOP, cast_exp(), NULLNODE);

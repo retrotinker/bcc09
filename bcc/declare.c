@@ -35,6 +35,8 @@ FORWARD struct typestruct *chainprefix P((struct typestruct * pretype,
 FORWARD void declaf P((void));
 FORWARD void declarator P((void));
 FORWARD struct proto *declproto P((void));
+FORWARD struct proto *protolist P((void));
+FORWARD bool_pt isprotostart P((void));
 FORWARD void declarg P((void));
 FORWARD struct typestruct *declenum P((void));
 FORWARD void declfunc P((void));
@@ -129,6 +131,28 @@ PUBLIC void colon()
 		nextsym();
 }
 
+/* isprotostart() - tell if a parameter list starts with a type: a
+   prototype's, not an old-style list of names */
+
+PRIVATE bool_pt isprotostart()
+{
+	switch (sym) {
+	case TYPEDECL:
+	case TYPEDEFNAME:
+	case STRUCTDECL:
+	case UNIONDECL:
+	case ENUMDECL:
+	case SIGNDECL:
+	case UNSIGNDECL:
+	case VOLATILEDECL:
+	case REGDECL:
+	case DIRECTDECL:
+		return TRUE;
+	default:
+		return FALSE;
+	}
+}
+
 /* decllist() - list of local declarations */
 /* this does the non-terminal symbols declaration-list, type-declaration */
 /* list and declaration */
@@ -175,6 +199,22 @@ PRIVATE void declaf()
 			levelnew = TRUE;
 		} else
 			levelnew = FALSE;
+		if (!levelnew && isprotostart()) {
+			/* (C99) a prototype unproto left, as in a declaration
+			   after a statement */
+			proto = protolist();
+			declaf();
+			switch (gvartype->constructor) {
+			case ARRAY:
+				error("function returning array is illegal");
+				break;
+			case FUNCTION:
+				error("function returning function is illegal");
+				break;
+			}
+			gvartype = functype(gvartype, proto);
+			return;
+		}
 #ifdef TESTING_PROTOTYPES
 		strcpy(ogvarname, gvarname);
 		ogvarsc = gvarsc;
@@ -284,6 +324,17 @@ PRIVATE void declaf()
    had a prototype; a parameter's array or function type is a pointer */
 PRIVATE struct proto *declproto()
 {
+	nextsym();		/* (__proto) */
+	lparen();
+	return protolist();
+}
+
+/* protolist() - a prototype's parameters, after its "(", and the ")":
+   __proto's, or (C99) a prototype unproto left (a declaration after a
+   statement, or in a for) */
+
+PRIVATE struct proto *protolist()
+{
 	char ogvarname[NAMESIZE];
 	sym_t ogvarsc;
 	bool_t ogvardirect;
@@ -304,8 +355,6 @@ PRIVATE struct proto *declproto()
 	ogvartype = gvartype;
 	oargsallowed = argsallowed;
 	argsallowed = FALSE;
-	nextsym();
-	lparen();
 	while (sym != RPAREN) {
 		if (sym == STRUCELTOP) {	/* ... */
 			nextsym();
@@ -334,6 +383,8 @@ PRIVATE struct proto *declproto()
 		nextsym();
 	}
 	rparen();
+	if (n == 1 && types[0] == vtype)
+		n = 0;		/* ((void): no parameters) */
 	proto = qmalloc(sizeof(struct proto) +
 			(n ? n - 1 : 0) * sizeof(struct typestruct *));
 	proto->nparams = n;
@@ -1142,6 +1193,9 @@ struct symstruct *var;
 	as.listflag = sym == LBRACE;
 	as.desigpending = FALSE;
 	as.pendexp = NULL;
+	if (!as.listflag && type->constructor & ARRAY && sym != STRINGCONST)
+		/* (an expression would be taken for the first element) */
+		error("an array's initializer must be in braces, or a string");
 	autoitem(type, (uoffset_T) 0);
 }
 
@@ -1570,9 +1624,15 @@ struct nodestruct *dest;
 	if (insizeof) {
 		autofree(autoowners(size));
 		as = oas;
+		/* (an object, for its type: sizeof &(type){ ... } too) */
 		symptr = constsym((value_t) 0);
+		symptr->storage = GLOBAL;
 		symptr->type = type;
-		return leafnode(symptr);
+		symptr->indcount = type->constructor & ARRAY ? 0 : 1;
+		value = leafnode(symptr);
+		if (!(type->constructor & ARRAY))
+			value->flags = LVALUE;
+		return value;
 	}
 	if (level == GLBLEVEL || inlitstatic) {
 		/* a static object (whose items are constants, or addresses) */

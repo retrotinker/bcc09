@@ -241,6 +241,12 @@ struct symstruct *target;
 		target->type = type;
 		return;
 	}
+	if (target->isvol && target->indcount != 0 &&
+	    type->typesize < oldsize && !((newscalar | oldscalar) & RSCALAR) &&
+	    !(target->type->constructor & (ARRAY | FUNCTION | STRUCTU)))
+		/* a volatile object is read whole, then narrowed in the
+		   registers (not its low byte or word read alone) */
+		load(target, DREG);
 	if ((newsize = type->typesize) == oldsize &&
 	    !((newscalar | oldscalar) & RSCALAR)) ;
 	else if (newsize == ctypesize) {	/* char only */

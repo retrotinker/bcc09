@@ -435,6 +435,53 @@ STD	>_xx
 ; 108 }
 PULS	Y,PC
 ; 109 
+; 110  
+; 111 volatile int nvi;
+;BCC_EOS
+; 112 volatile long nvl;
+;BCC_EOS
+; 113 unsigned char nc;
+;BCC_EOS
+; 114 short ns;
+;BCC_EOS
+; 115 
+; 116 voi
+; 116 d narrow() __proto()
+; 117 {
+EXPORT	_narrow
+_narrow:
+; 118 	nc = nvi;
+; Debug: eq int = [nvi+0] to unsigned char = [nc+0] (used reg = )
+LDD	>_nvi
+;BCC_VOLATILE
+STB	>_nc
+;BCC_EOS
+; 119 	nc = (unsigned char)nvi;
+; Debug: cast unsigned char = const 0 to int = [nvi+0] (used reg = )
+LDD	>_nvi
+;BCC_VOLATILE
+; Debug: eq unsigned char = B+0 to unsigned char = [nc+0] (used reg = )
+STB	>_nc
+;BCC_EOS
+; 120 	ns = nvl;
+; Debug: eq long = [nvl+0] to short = [ns+0] (used reg = )
+LDD	>_nvl
+;BCC_VOLATILE
+LDD	>_nvl+2
+;BCC_VOLATILE
+STD	>_ns
+;BCC_EOS
+; 121 	nc = nvl;
+; Debug: eq long = [nvl+0] to unsigned char = [nc+0] (used reg = )
+LDD	>_nvl
+;BCC_VOLATILE
+LDD	>_nvl+2
+;BCC_VOLATILE
+STB	>_nc
+;BCC_EOS
+; 122 }
+RTS
+; 123 
 LOC	3
 _ip1		COMM	2
 _vu1		COMM	2
@@ -448,13 +495,17 @@ _vi1		COMM	2
 _ctrl		COMM	2
 _big		COMM	4
 _vp		COMM	2
+_ns		COMM	2
 _va1		COMM	8
 _rp		COMM	2
 _vtab		COMM	8
 _varr		COMM	6
+_nc		COMM	1
 _vvia		COMM	3
 _plainf		COMM	2
 _xx		COMM	2
+_nvl		COMM	4
 _vp1		COMM	2
+_nvi		COMM	2
 _ring		COMM	4
 ; 0 errors detected

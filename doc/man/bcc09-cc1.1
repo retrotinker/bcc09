@@ -122,6 +122,12 @@ of the
 or loop's body), set each time it is evaluated; outside one, or in a
 static variable's initializer (which C99 doesn't allow), a static
 object, whose data follow the declaration's.
+A parameter list in a declarator that starts like a declaration is
+read as a prototype, as
+.BR bcc09\-unproto (1)'s
+.B __proto
+is (unproto rewrites declarations only at a block's start).
+An array's initializer must be in braces, or a string.
 A compound literal that is the whole right side of an assignment is
 stored straight into the left side when that comes to the same:
 its values constants, strings, and local variables whose address

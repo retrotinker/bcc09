@@ -1,0 +1,3 @@
+initerr.c:6.13: error: an array's initializer must be in braces, or a string
+initerr.c:10.13: error: an array's initializer must be in braces, or a string
+initerr.c:11.14: error: an array's initializer must be in braces, or a string

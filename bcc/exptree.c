@@ -472,7 +472,8 @@ struct nodestruct *p2;
 			   constructor & (ARRAY | POINTER)) ? ptypesize : p1->
 			  nodetype->typesize) - p2->nodetype->typesize) == 0) ;
 		else if (target->indcount == 1 && targszdelta > 0
-			 && target->flags != REGVAR) {
+			 && target->flags != REGVAR && !target->isvol) {
+			/* (a volatile object is read whole: cast()) */
 #if DYNAMIC_LONG_ORDER
 			if (long_big_endian)
 #endif

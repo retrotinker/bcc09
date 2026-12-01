@@ -106,3 +106,17 @@ void review(void)
 	pv = xx ? ip1 : vp1;	/* (was "mismatched types") */
 	xx = *pv;
 }
+
+/* a volatile int or long narrowed is read whole (its high part too) */
+volatile int nvi;
+volatile long nvl;
+unsigned char nc;
+short ns;
+
+void narrow(void)
+{
+	nc = nvi;
+	nc = (unsigned char)nvi;
+	ns = nvl;
+	nc = nvl;
+}

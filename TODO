@@ -3,11 +3,6 @@
     restrict (ignored), initializer lists that aren't constants,
     designated initializers, compound literals
   - long long
-- From the review of the C99 work (2026-12-01; see CLAUDE.md): a narrowed
-  volatile read (c = vi) reads only the low byte or word; ++ and sizeof &
-  on a compound literal are rejected; an array initialized from an array
-  expression should be an error; unproto doesn't rewrite a prototype
-  declarator (int (*fp)(int)) after a statement
 - Add code generation option for 6309
 - Implement more/better copt rules
 - Plenty more...
