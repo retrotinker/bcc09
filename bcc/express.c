@@ -33,7 +33,10 @@ PRIVATE struct nodestruct *cast_exp()
 	struct nodestruct *nodeptr;
 	scalar_t scalar;
 	struct typestruct *vartype;
+	struct nodestruct *dest;
 
+	dest = litdest;		/* (for this, the first operand, only) */
+	litdest = NULL;
 	if (sym != LPAREN)
 		return unary_exp();
 	nextsym();
@@ -41,7 +44,12 @@ PRIVATE struct nodestruct *cast_exp()
 		return postfix_exp(TRUE);
 	rparen();
 	if (sym == LBRACE) {	/* (C99) a compound literal */
-		litnode = compoundlit(vartype);
+		litnode = compoundlit(vartype, dest);
+		if (litassigned) {	/* (stored into dest: nothing follows) */
+			nodeptr = litnode;
+			litnode = NULL;
+			return nodeptr;
+		}
 		return postfix_exp(FALSE);
 	}
 	scalar = (nodeptr = cast_exp())->nodetype->scalar;
@@ -58,11 +66,24 @@ PUBLIC struct nodestruct *assignment_exp()
 	struct nodestruct *lhs;
 	op_pt op;
 
+	struct nodestruct *rhs;
+
 	lhs = exp2();
 	if (sym >= ASSIGNOP && sym <= SUBABOP) {	/* assign-op syms in order! */
 		op = sym;
 		nextsym();
-		lhs = node(op, lhs, assignment_exp());
+		/* (a compound literal that is the whole right side of an =
+		   may be stored straight into the left: compoundlit()) */
+		if (op == ASSIGNOP && lhs->tag == LEAF &&
+		    lhs->nodetype->constructor & STRUCTU)
+			litdest = lhs;
+		rhs = assignment_exp();
+		litdest = NULL;
+		if (litassigned) {
+			litassigned = FALSE;
+			return rhs;
+		}
+		lhs = node(op, lhs, rhs);
 	}
 	return lhs;
 }
@@ -495,7 +516,8 @@ PRIVATE struct nodestruct *unary_exp()
 			if ((vartype = typename()) != NULL) {
 				rparen();
 				if (sym == LBRACE) {	/* a compound literal */
-					litnode = compoundlit(vartype);
+					litnode = compoundlit(vartype,
+					    (struct nodestruct *) NULL);
 					size = postfix_exp(FALSE)->nodetype->
 					    typesize;
 				} else

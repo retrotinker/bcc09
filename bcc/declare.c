@@ -83,6 +83,12 @@ FORWARD struct nodestruct *autolhs P((struct symstruct * var,
 				       uoffset_T offset));
 FORWARD struct typestruct *blobtype P((uoffset_T size));
 FORWARD struct symstruct *autoleaf P((struct symstruct * leaf));
+FORWARD bool_pt litsafe P((struct autoitem * item, struct symstruct * dest));
+FORWARD struct nodestruct *litlval P((struct nodestruct * dest,
+				      struct typestruct * type,
+				      uoffset_T offset));
+FORWARD struct nodestruct *litstore P((struct nodestruct * dest,
+				       uoffset_T size));
 FORWARD void initarray P((struct typestruct * type));
 FORWARD void inititem P((struct typestruct * type));
 FORWARD void initstruct P((struct typestruct * type));
@@ -1518,8 +1524,9 @@ PRIVATE void flushlits()
 
 /* a compound literal, (type){ ... }, having seen the "{" */
 
-PUBLIC struct nodestruct *compoundlit(type)
+PUBLIC struct nodestruct *compoundlit(type, dest)
 struct typestruct *type;
+struct nodestruct *dest;
 {
 	struct autostate oas;
 	struct autoitem **owners;
@@ -1538,6 +1545,18 @@ struct typestruct *type;
 	autoread(type, (struct symstruct *) NULL);
 	type = as.type;
 	size = type->typesize;
+	/* the whole right side of dest = : stored straight into dest, if
+	   that is the same as making the object and copying it */
+	if (dest != NULL && dest->nodetype == type && !insizeof &&
+	    level != GLBLEVEL && !inlitstatic &&
+	    (sym == SEMICOLON || sym == COMMA || sym == RPAREN ||
+	     sym == RBRACKET || sym == COLON) &&
+	    (value = litstore(dest, size)) != NULL) {
+		autofree(autoowners(size));	/* (the items) */
+		as = oas;
+		litassigned = TRUE;
+		return value;
+	}
 	if (insizeof) {
 		autofree(autoowners(size));
 		as = oas;
@@ -1615,6 +1634,139 @@ struct typestruct *type;
 			value->flags |= LVALUE;
 	}
 	return value;
+}
+
+/* an item that reads no memory a store into dest (a leaf) can change:
+   a constant, a string, a register variable, or a local whose address
+   hasn't been taken that isn't dest */
+
+PRIVATE bool_pt litsafe(item, dest)
+struct autoitem *item;
+struct symstruct *dest;
+{
+	struct symstruct *local;
+
+	if (item->string != NULL)
+		return TRUE;
+	if (item->exp != NULL)
+		return FALSE;
+	if (item->leaf.storage == CONSTANT || item->leaf.flags == REGVAR)
+		return TRUE;
+	return item->leaf.indcount == 1 && !item->leaf.isvol &&
+	    !(item->leaf.type->constructor & (ARRAY | STRUCTU)) &&
+	    (local = localof(&item->leaf)) != NULL && !local->addressed &&
+	    local != localof(dest);
+}
+
+/* dest (a leaf, an lvalue) as an lvalue of the given type, at offset */
+
+PRIVATE struct nodestruct *litlval(dest, type, offset)
+struct nodestruct *dest;
+struct typestruct *type;
+uoffset_T offset;
+{
+	struct symstruct *symptr;
+	struct nodestruct *exp;
+
+	symptr = dest->left.symptr;
+	if (symptr->indcount == 1 && symptr->level != OFFKLUDGELEVEL) {
+		/* (a variable) */
+		symptr = autoleaf(symptr);
+		symptr->type = type;
+		symptr->offset.offi += (offset_T) offset;
+		exp = leafnode(symptr);
+		exp->flags = LVALUE;
+		return exp;
+	}
+	/* (through a pointer: *(type *)((char *)&dest + offset)) */
+	exp = leafnode(autoleaf(symptr));
+	exp->flags = LVALUE;
+	exp = castnode(pointype(ctype), node(ADDRESSOP, exp, NULLNODE));
+	if (offset != 0)
+		exp = node(ADDOP, exp, leafnode(constsym((value_t) offset)));
+	exp = node(INDIRECTOP, castnode(pointype(type), exp), NULLNODE);
+	exp->flags |= LVALUE;
+	return exp;
+}
+
+/* a compound literal's items (as) stored straight into dest (a leaf),
+   as an expression whose value is dest; or NULL, if that could differ
+   from copying the literal (more than one item that reads memory a
+   store into dest could change: that one is stored first), or would
+   make more code */
+
+PRIVATE struct nodestruct *litstore(dest, size)
+struct nodestruct *dest;
+uoffset_T size;
+{
+	struct autoitem **owners;
+	struct autoitem *item;
+	struct autoitem *first;
+	struct nodestruct *list;
+	struct nodestruct *exp;
+	struct typestruct *btype;
+	uoffset_T i;
+	uoffset_T j;
+	uoffset_T zeros;
+	int pass;
+
+	if (size > 24 || dest->left.symptr->isvol)
+		return NULL;
+	owners = autoowners(size);
+	first = NULL;
+	zeros = 0;
+	for (i = 0; i < size; i++)
+		if (owners[i] == NULL)
+			++zeros;
+	for (item = as.first; item != NULL; item = item->next)
+		if (autoowned(item, owners) != 0 &&
+		    !litsafe(item, dest->left.symptr)) {
+			if (first != NULL) {
+				ourfree(owners);
+				return NULL;
+			}
+			first = item;
+		}
+	if (zeros > 8) {
+		ourfree(owners);
+		return NULL;
+	}
+	list = NULL;
+	for (pass = 0; pass < 2; pass++)	/* (first, then the others) */
+		for (item = as.first; item != NULL; item = item->next) {
+			if ((item == first) != (pass == 0) ||
+			    autoowned(item, owners) == 0)
+				continue;
+			for (i = 0; i < item->size; i = j) {
+				for (j = i; j < item->size &&
+				     (owners[item->offset + j] == item) ==
+				     (owners[item->offset + i] == item); j++)
+					;
+				if (owners[item->offset + i] != item)
+					continue;
+				btype = item->string != NULL ?
+				    blobtype(j - i) : item->type;
+				exp = node(ASSIGNOP,
+					   litlval(dest, btype, item->offset + i),
+					   autovalue(item, i, btype));
+				list = list == NULL ? exp :
+				    node(COMMAOP, list, exp);
+			}
+		}
+	for (i = 0; i < size; i = j) {
+		for (j = i; j < size && (owners[j] == NULL) ==
+		     (owners[i] == NULL); j++)
+			;
+		if (owners[i] != NULL)
+			continue;
+		for (; i < j; i += 2) {
+			exp = node(ASSIGNOP, litlval(dest, i + 1 < j ? itype : ctype, i),
+				   leafnode(constsym((value_t) 0)));
+			list = list == NULL ? exp : node(COMMAOP, list, exp);
+		}
+	}
+	ourfree(owners);
+	return list == NULL ? dest : node(COMMAOP, list, dest);
 }
 
 /* the variable (var) as an lvalue of the given type, at offset in it */

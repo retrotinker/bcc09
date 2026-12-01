@@ -477,7 +477,11 @@ reach it: keep big arrays out of functions (make them `static`, or
 global, where the map shows their size), and recursion shallow. An
 array in a function with a list of initial values is set up on the stack
 at each call, from an image in the ROM or a store for each value: a
-table that doesn't change belongs in the ROM, as above.
+table that doesn't change belongs in the ROM, as above. Assigning a
+compound literal, `*r = (struct thing){ size, y, x, vy, vx };`, stores
+straight into `*r` when the values are constants and local variables
+(with at most one call among them); with more calls, it is built on
+the stack and copied, so put their results in locals first.
 
 ## The heap
 

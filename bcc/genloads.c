@@ -33,6 +33,11 @@ struct symstruct *source;
 PUBLIC void address(source)
 struct symstruct *source;
 {
+	struct symstruct *local;
+
+	if ((local = localof(source)) != NULL)
+		local->addressed = TRUE;	/* (it may be reached through
+						   a pointer from now on) */
 	if (source->indcount == 0 && source->type->constructor & ARRAY)
 		/* an array that indexing gave (as tab[i] of int tab[2][4]),
 		   which indirec() left as its address: & makes that a

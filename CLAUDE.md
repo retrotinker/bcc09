@@ -228,9 +228,9 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
     The guides and games were checked against the C99 work (2026-12-01):
     their text now gives `volatile` for hardware and the C99 parts; the
     games' code stays as it was (a compound literal assigned to a
-    structure is built on the stack and copied: more code and stack than
-    the member stores, in 874 bytes of RAM; `for (int i...)` costs
-    nothing, copt merging the LEAS, but gains nothing either).
+    structure, even stored straight in, makes the same code as the
+    member stores; `for (int i...)` costs nothing, copt merging the LEAS,
+    but gains nothing either).
     `doc/rocks.c` (2026-11-11; in bcc09-doc) is an example game (asteroids: turn,
     thrust, fire; 8.8 positions whose high bytes wrap the screen; 2K): `make check`
     builds it (`rocks.img`, its header from `asm()`), and `check-vectrex` plays it
@@ -251,7 +251,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   functions (`read`/`write` through `I$ReadLn`/`I$WritLn`, with no newline translation:
   decided 2026-11-09, OS-9's lines end with CR; files; `unlink`). `run.sh`
   runs `-Mo` code under `simcrt0.s` with U 0, and modules under `sim6809 --os9`
-  (`os9io.c`, `os9dir.c`, `os9path.c`, and eighteen programs that must run as with `-Mi`: `os9.result`),
+  (`os9io.c`, `os9dir.c`, `os9path.c`, and nineteen programs that must run as with `-Mi`: `os9.result`),
   and `make check-nitros9` runs the same on real NitrOS-9 Level 2 (all the same, since
   2026-11-09; the C99 ones and c89test too since 2026-12-01). The heap grows after the data area with `F$Mem` (`os9/sbrk.c`; crt0
   keeps `__dbase`/`__dtop`), and the stack has the data area's rest (`objcopy09 -d`).
@@ -568,6 +568,20 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   such item is stored as it is read (`as.var`, `item->done`; later items
   still override it, being stored after). An array sized by its list,
   and a compound literal, still keep the trees.
+  A compound literal that is the whole right side of `=` (2026-12-01;
+  `litdest`, set by `assignment_exp()` for a leaf of structure type and
+  taken by the first `cast_exp()`, so only its first operand; then a
+  terminator must follow the literal) is stored straight into the left
+  side (`litstore()`: `litlval()` makes each part an lvalue, through
+  `*(type *)((char *)&dest + offset)` for `*p`), as an expression whose
+  value is the left side, when that comes to the same as the literal and
+  a copy: every item a constant, a string, a register variable, or a
+  local (`localof()`: the locsyms entry an exprsym's name points into)
+  whose address hasn't been taken (`addressed`, set by `address()`) and
+  that isn't the destination, but for at most one, which is stored
+  first (it reads before any store); at most 24 bytes, 8 of them zeros.
+  Else (two calls; the destination read) the literal and a copy, as
+  before. `litasg.c` (aliasing cases against GCC).
 - C89's library completed (2026-11-12, phase 1): assert.h (`__assert`; `__ASSERT_DECLARED`
   so it can come again inside a function), setjmp.h (`stdlib/setjmp.s`: S, return
   address, U; PIC), signal.h (`__sighandler_t` typedef, as glibc's; raise() only; SIG_DFL `_exit(128 + sig)`; a handler is reset to SIG_DFL), locale.h
@@ -627,7 +641,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) runs the regression tests. They build the sources in
-  `tests/src/` with this tree's tools and compare every result with the 978 reference
+  `tests/src/` with this tree's tools and compare every result with the 984 reference
   files in `tests/ref/`. `tests/run.sh -u` refreshes the references; read the changed
   files before committing them.
 - The references record current behavior, bugs included. `BUGS` lists the known bugs
@@ -724,7 +738,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 - `make check-nitros9` (`tests/nitros9/run.sh`, optional: needs `xroar`, toolshed's `os9`,
   a NitrOS-9 Level 2 boot disk, `$NITROS9_DISK` or `~/coco/nitros9.os9`, and the CoCo 3
   ROM, `$COCO3_ROM` or `/usr/share/mame/roms/coco3.rom`) boots NitrOS-9 on a CoCo 3 in
-  XRoar with the `-Mo` modules (`os9io`, `os9dir`, `os9path` and the eighteen of
+  XRoar with the `-Mo` modules (`os9io`, `os9dir`, `os9path` and the nineteen of
   `os9.result`) on a blank disk in
   drive 1 (40 tracks, double sided, as the boot's `D1` is: the boot disk is full); that
   disk holds twelve programs' modules and outputs, so they run a batch of twelve at a
@@ -745,7 +759,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   script (also as bcc09 links `-Mi` and `-Mo`) give the same output and map as without.
   `splitprog.c` with `split.ld` (code at $0E00, data at $6000, no symbols defined)
   runs on sim6809, its init functions found through the provided `__seg5DL`.
-- Twenty-seven test programs are built again with `-O` and must run the same
+- Twenty-eight test programs are built again with `-O` and must run the same
   (`optimize.result`), which checks the copt rules.
 - `pathlen.result`: as09 assembles a file of a 250-character name (it stopped at 64
   characters, and overflowed a buffer for a long module name: fixed 2026-11-09, found

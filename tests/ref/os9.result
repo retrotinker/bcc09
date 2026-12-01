@@ -16,3 +16,4 @@ ok   autoinit runs the same as an OS-9 module
 ok   desig runs the same as an OS-9 module
 ok   complit runs the same as an OS-9 module
 ok   initedge runs the same as an OS-9 module
+ok   litasg runs the same as an OS-9 module

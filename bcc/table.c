@@ -75,6 +75,7 @@ PRIVATE struct symstruct constemplate = {
 	0,			/* flags */
 	EXPRLEVEL,		/* level */
 	0,			/* isvol */
+	0,			/* addressed */
 	NULL,			/* next */
 	NULL,			/* prev */
 	NULL,			/* type, init later to itype */
@@ -258,10 +259,32 @@ register struct symstruct *symptr;
 		symptr->indcount = 1;
 	symptr->flags = 0;
 	symptr->isvol = 0;
+	symptr->addressed = 0;
 	symptr->next = NULL;
 	symptr->type = type;
 	symptr->offset.offi = 0;
 	strcpy(symptr->name.namea, name);
+}
+
+/* the local variable (in locsyms) an expression's symbol is a copy of
+   (exprsym() leaves its name pointing at the local's), or NULL */
+
+PUBLIC struct symstruct *localof(symptr)
+struct symstruct *symptr;
+{
+	static struct symstruct dummy;
+	struct symstruct *local;
+
+	if (symptr->storage != LOCAL ||
+	    (symptr->flags != 0 && symptr->flags != INITIALIZED) ||
+	    symptr->level == OFFKLUDGELEVEL)
+		return NULL;
+	local = (struct symstruct *)(symptr->name.namep -
+		 (dummy.name.namea - (char *)&dummy));
+	if (local < &locsyms[0] || local >= locptr ||
+	    local->storage != LOCAL)
+		return NULL;
+	return local;
 }
 
 PUBLIC struct symstruct *constsym(longconst)

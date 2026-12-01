@@ -193,7 +193,10 @@ There is no 64-bit integer type.
   2, 3 }`: in a function, an unnamed object of the block, or of the
   `if`'s or loop's body, set each time it is evaluated; outside one, a
   static object, as it is in a static variable's initializer too, which
-  C99 doesn't allow but C23 does), and
+  C99 doesn't allow but C23 does; `s = (struct pt){ x, 0 };` stores
+  straight into `s` when its values are constants and local variables,
+  with at most one other value, such as a call, else it makes the
+  object and copies it), and
   `inline` and `restrict`, which are accepted and ignored (a `static
   inline` function is an ordinary `static` one).
 * **An automatic array or structure** (one in a function, not `static`)

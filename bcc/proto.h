@@ -125,7 +125,8 @@ void rbracket P((void));
 void rparen P((void));
 void semicolon P((void));
 struct typestruct *typename P((void));
-struct nodestruct *compoundlit P((struct typestruct * type));
+struct nodestruct *compoundlit P((struct typestruct * type,
+				    struct nodestruct * dest));
 
 /* express.c */
 struct nodestruct *assignment_exp P((void));
@@ -350,6 +351,7 @@ struct symstruct *addloc P((char *name, struct typestruct *type));
 struct symstruct *addlorg P((char *name, struct typestruct *type));
 void addsym P((char *name, struct typestruct *type,
 	       struct symstruct *symptr));
+struct symstruct *localof P((struct symstruct * symptr));
 struct symstruct *constsym P((value_t intconst));
 void delsym P((struct symstruct *symptr));
 void dumpglbs P((void));

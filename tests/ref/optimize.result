@@ -32,3 +32,4 @@ ok   autoinit runs the same with -O
 ok   desig runs the same with -O
 ok   complit runs the same with -O
 ok   initedge runs the same with -O
+ok   litasg runs the same with -O

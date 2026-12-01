@@ -136,6 +136,7 @@ struct symstruct
     sc_t flags;
     scopelev_t level;
     char isvol;			/* volatile: each access is kept (copt) */
+    char addressed;		/* a local whose address has been taken */
     struct symstruct *next;
     struct symstruct **prev;
     struct typestruct *type;

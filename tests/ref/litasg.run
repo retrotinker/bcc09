@@ -1,0 +1,13 @@
+v 1 2
+swap 2 1
+w 5 10
+swap2 1 2
+g 78 7
+gp 0 787
+r 3 1 2 101 201 2
+pa 10 10
+q 2 3
+chain 11 12
+chain2 11 12
+loop 2 1
+loop2 2 0
