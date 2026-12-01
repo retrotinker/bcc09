@@ -1,0 +1,32 @@
+a: 0 0 3 0 0 15 18 0
+b: 1 0 0 0 0 0 7
+p 0 3
+bx: 3 2 30 0 97 98 0
+bxs0: 0 0 0 0 0 113 0
+bxs1: 0 0 9 8 0 0 0
+nm - one three
+u 1 2 3 4 ui -2
+ov: 1 23 3 4
+m: 0 2 0 4 5 0 0 0 9
+s 0 xy 0
+sq: 0 0 4 0 0 25 36 0
+sized: 1 0 0 0 0 0 7
+sp 0 2
+sb: 1 2 30 0 115 98 0
+sbs0: 0 0 0 0 0 113 0
+sbs1: 0 0 9 8 0 0 0
+names - one three
+su 1 2 3 4
+over: 1 20 3 4
+q 27
+area 12 6
+sum 10 16
+span 56
+pp 7 8 ip 10 30
+member 6 index 4
+sizeof 3 2
+loop 418
+while 10
+for 20
+switch 3 6
+assign 1 2 0 11

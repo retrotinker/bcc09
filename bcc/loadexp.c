@@ -109,8 +109,6 @@ struct typestruct *type;
 	struct nodestruct *exp;
 	struct symstruct *exprmark;
 	struct nodestruct *lhs;
-	struct symstruct *symptr;
-	uoffset_T value;
 
 	if (gvarsymptr->storage != GLOBAL)
 		reslocals();
@@ -124,7 +122,22 @@ struct typestruct *type;
 		if (!(lhs->nodetype->constructor & (ARRAY | FUNCTION | VOID)))
 			lhs->flags = LVALUE;
 		makeleaf(node(ASSIGNOP, lhs, exp));
-	} else if (exp->tag != LEAF ||
+	} else
+		definit(type, exp);
+	etptr = etmark;
+	exprptr = exprmark;
+}
+
+/* define the data a static variable's (scalar) initializer gives */
+
+PUBLIC void definit(type, exp)
+struct typestruct *type;
+struct nodestruct *exp;
+{
+	struct symstruct *symptr;
+	uoffset_T value;
+
+	if (exp->tag != LEAF ||
 		   ((symptr = exp->left.symptr)->storage != CONSTANT &&
 		    (symptr->storage != GLOBAL || symptr->indcount != 0 ||
 		     type->scalar & DLONG)) ||
@@ -149,15 +162,11 @@ struct typestruct *type;
 				defword();
 				outnhex((uoffset_T) w[i]);
 			}
-			etptr = etmark;	/* XXX - stuff from end of function */
-			exprptr = exprmark;
 			return;
 		}
 		if (datareg && symptr->storage == GLOBAL &&
 		    ((symptr->flags & LABELLED) || *symptr->name.namep != 0)) {
 			addrinit(symptr);	/* (an address: at start-up) */
-			etptr = etmark;
-			exprptr = exprmark;
 			return;
 		}
 		if (type->typesize == 1)
@@ -202,8 +211,6 @@ struct typestruct *type;
 			break;
 		}
 	}
-	etptr = etmark;
-	exprptr = exprmark;
 }
 
 PUBLIC struct typestruct *loadexpression(targreg, targtype)

@@ -245,7 +245,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   functions (`read`/`write` through `I$ReadLn`/`I$WritLn`, with no newline translation:
   decided 2026-11-09, OS-9's lines end with CR; files; `unlink`). `run.sh`
   runs `-Mo` code under `simcrt0.s` with U 0, and modules under `sim6809 --os9`
-  (`os9io.c`, `os9dir.c`, `os9path.c`, and fifteen programs that must run as with `-Mi`: `os9.result`),
+  (`os9io.c`, `os9dir.c`, `os9path.c`, and sixteen programs that must run as with `-Mi`: `os9.result`),
   and `make check-nitros9` runs the same twelve on real NitrOS-9 Level 2 (all the same, since
   2026-11-09). The heap grows after the data area with `F$Mem` (`os9/sbrk.c`; crt0
   keeps `__dbase`/`__dtop`), and the stack has the data area's rest (`objcopy09 -d`).
@@ -522,6 +522,29 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   only (`typestruct.isunion`). `restrict`, `__restrict`, `__restrict__`
   are dropped by the scanner (`RESTRICTSYM`). `autoinit.c` (the host's
   with `-std=gnu99`).
+- Designated initializers and compound literals (C99; 2026-12-01). The
+  items of any initializer in braces are read into a list first
+  (`autoread()`, state in `as`: `autoarray()`/`autostruct()` take
+  `[i] =` and `.m =`, chained through `autodesig()`; an unbraced part's
+  items end at a designator, `as.desigpending` passing it to the braced
+  object; `autonext()`), then `autoowners()` gives each byte its last
+  item (an item partly overridden is an error, but a string's). Static
+  aggregates use it too (`staticinit()`: data in order, `definit()`,
+  split from `initexpression()`, for each scalar, `defchars()`, split from
+  `defstr()`, for strings; so a static string array has no label of its
+  own, and a table's strings come before it, not between its words).
+  `(type){ ... }` (`cast_exp()`, and `sizeof`; postfix operators after it
+  through `litnode`): `compoundlit()` makes a local `(litN)`, reserved at
+  once (`reslocals()`, so before the statement's code; loops' `spmark`
+  taken after their headers), and returns (an image of its constants
+  and zeros copied, its other items assigned, the object) with COMMAOP,
+  `LVALUE` set. The bodies of if, while, for, do and switch are blocks
+  (C99), so `substatement()` gives back what a literal in one took.
+  Errors: at file scope and in static initializers (`inlitstatic`), in a
+  do-while's condition (`inlitloop`: its space would be taken each turn).
+  Found with them: a structure passed by value (not a function's result)
+  lost its copy's address (`blockpush()` put S in D, then loaded the
+  length into D: memcpy wrote to address 4 or so); fixed. `desig.c`.
 - C89's library completed (2026-11-12, phase 1): assert.h (`__assert`; `__ASSERT_DECLARED`
   so it can come again inside a function), setjmp.h (`stdlib/setjmp.s`: S, return
   address, U; PIC), signal.h (`__sighandler_t` typedef, as glibc's; raise() only; SIG_DFL `_exit(128 + sig)`; a handler is reset to SIG_DFL), locale.h
@@ -566,7 +589,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) runs the regression tests. They build the sources in
-  `tests/src/` with this tree's tools and compare every result with the 951 reference
+  `tests/src/` with this tree's tools and compare every result with the 957 reference
   files in `tests/ref/`. `tests/run.sh -u` refreshes the references; read the changed
   files before committing them.
 - The references record current behavior, bugs included. `BUGS` lists the known bugs
@@ -679,7 +702,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   script (also as bcc09 links `-Mi` and `-Mo`) give the same output and map as without.
   `splitprog.c` with `split.ld` (code at $0E00, data at $6000, no symbols defined)
   runs on sim6809, its init functions found through the provided `__seg5DL`.
-- Twenty-four test programs are built again with `-O` and must run the same
+- Twenty-five test programs are built again with `-O` and must run the same
   (`optimize.result`), which checks the copt rules.
 - `pathlen.result`: as09 assembles a file of a 250-character name (it stopped at 64
   characters, and overflowed a buffer for a long module name: fixed 2026-11-09, found

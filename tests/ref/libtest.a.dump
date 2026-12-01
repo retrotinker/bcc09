@@ -75,14 +75,14 @@ DW SEG1
 SEG 1
 : 6f 6e 65 00                                       one.            
 SEG 3
-DW SEG1+0x000d
 SEG 1
 : 74 77 6f 00                                       two.            
 SEG 3
-DW SEG1+0x0011
 SEG 1
 : 74 68 72 65 65 00                                 three.          
 SEG 3
+DW SEG1+0x000d
+DW SEG1+0x0011
 DW SEG1+0x0015
 DW SEG3+0x0004
 SEG 0

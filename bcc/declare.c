@@ -41,10 +41,35 @@ FORWARD void declselt P((struct typestruct * structype, offset_T * psoffset,
 FORWARD bool_pt declspec P((void));
 FORWARD struct typestruct *declsu P((void));
 FORWARD void idecllist P((void));
+struct autoitem;
 FORWARD void autoinit P((void));
+FORWARD void staticinit P((void));
+FORWARD void autoread P((struct typestruct * type));
+FORWARD bool_pt isdesig P((void));
+FORWARD struct autoitem **autoowners P((uoffset_T size));
+FORWARD uoffset_T autoowned P((struct autoitem * item,
+			       struct autoitem ** owners));
+FORWARD void autobytes P((struct autoitem * item, unsigned char *bytes));
+FORWARD unsigned char *autoimage P((uoffset_T size,
+				     struct autoitem ** owners));
+FORWARD void autofree P((struct autoitem ** owners));
+FORWARD struct nodestruct *autovalue P((struct autoitem * item,
+					 uoffset_T start,
+					 struct typestruct * btype));
+FORWARD struct nodestruct *autoassign P((struct symstruct * var,
+					  struct autoitem ** owners,
+					  bool_pt all, bool_pt comma));
 FORWARD void autoitem P((struct typestruct * type, uoffset_T offset));
-FORWARD void autoarray P((struct typestruct * type, uoffset_T offset));
-FORWARD void autostruct P((struct typestruct * type, uoffset_T offset));
+FORWARD void autodesig P((struct typestruct * type, uoffset_T offset));
+FORWARD bool_pt autonext P((bool_pt braced, bool_pt full));
+FORWARD void autoequals P((void));
+FORWARD void autoarray P((struct typestruct * type, uoffset_T offset,
+			  bool_pt braced));
+FORWARD struct typelist *autonextmember P((struct typestruct * stype,
+					    struct typelist * tl,
+					    uoffset_T * pmoffset));
+FORWARD void autostruct P((struct typestruct * type, uoffset_T offset,
+			   bool_pt braced));
 FORWARD void autoscalar P((struct typestruct * type, uoffset_T offset));
 FORWARD struct autoitem *newautoitem P((struct typestruct * type,
 					 uoffset_T offset, uoffset_T size));
@@ -946,7 +971,12 @@ PRIVATE void idecllist()
 				initlistflag = TRUE;
 				if (sym != LBRACE)
 					initlistflag = FALSE;
-				inititem(gvartype);
+				++inlitstatic;
+				if (gvartype->constructor & (ARRAY | STRUCTU))
+					staticinit();
+				else
+					inititem(gvartype);
+				--inlitstatic;
 				dataoffset += (gvarsymptr->type =
 					       gvartype)->typesize;
 				if (gvarsymptr->level == GLBLEVEL)
@@ -995,26 +1025,250 @@ PRIVATE void idecllist()
 }
 
 /* ----------------------------------------------------------------------------
-	An automatic variable's initializer in braces (an array's, a
-	structure's, or a scalar's), or a string for a char array: the items
-	are read first (an array of unknown size has none until they are),
-	then each is assigned, and the bytes no item gives are cleared; or,
-	when every item is a constant and it makes less code, the whole
-	image goes with the strings and is copied.
+	Initializers in braces (and strings for char arrays) of automatic
+	aggregates, static ones, and compound literals: the items are read
+	first, each with its place in the object (C99's designators,
+	[index] and .member, choose it; a later item overrides an earlier
+	one), so that an array of unknown size has one, and then:
+	- an automatic variable's: each is assigned, and the bytes no item
+	  gives are cleared; or, when every item is a constant and it makes
+	  less code, the whole image goes with the strings and is copied;
+	- a static one's: its data are defined in order;
+	- a compound literal's: an expression that does the same as an
+	  automatic variable's, its value the (unnamed) object.
 ---------------------------------------------------------------------------- */
 
 struct autoitem {
 	struct autoitem *next;
-	struct typestruct *type;	/* a scalar's, or the array's for a string */
-	uoffset_T offset;	/* in the variable */
+	struct typestruct *type;	/* a scalar's (a structure's for an
+					   expression), or the array's for a
+					   string */
+	uoffset_T offset;	/* in the object */
 	uoffset_T size;		/* bytes */
 	struct nodestruct *exp;	/* the value, or NULL if it is in leaf */
-	struct symstruct leaf;	/* a constant, a variable, or a string */
+	struct symstruct leaf;	/* a leaf (constant, variable, string) */
 	char *string;		/* a string's bytes (size of them) */
 };
 
-PRIVATE struct autoitem *autofirst;	/* the items read */
-PRIVATE struct autoitem **autolast;
+struct autostate {
+	struct autoitem *first;	/* the items read */
+	struct autoitem **last;
+	struct typestruct *type;	/* the object's (an array's size set) */
+	bool_t listflag;	/* the initializer is in braces */
+	bool_t desigpending;	/* a designator after a consumed comma */
+};
+
+PRIVATE struct autostate as;
+
+PRIVATE bool_pt isdesig()
+{
+	return sym == LBRACKET || sym == STRUCELTOP;
+}
+
+/* read an initializer for an object of the given type, into as */
+
+PRIVATE void autoread(type)
+struct typestruct *type;
+{
+	as.first = NULL;
+	as.last = &as.first;
+	as.type = type;
+	as.listflag = sym == LBRACE;
+	as.desigpending = FALSE;
+	autoitem(type, (uoffset_T) 0);
+}
+
+/* owners[i] is the (last) item that gives byte i of the object */
+
+PRIVATE struct autoitem **autoowners(size)
+uoffset_T size;
+{
+	struct autoitem **owners;
+	struct autoitem *item;
+	uoffset_T i;
+
+	owners = ourmalloc((size + 1) * sizeof *owners);
+	for (i = 0; i <= size; i++)
+		owners[i] = NULL;
+	for (item = as.first; item != NULL; item = item->next)
+		for (i = 0; i < item->size && item->offset + i < size; i++)
+			owners[item->offset + i] = item;
+	return owners;
+}
+
+/* how many of an item's bytes it still gives (0 if overridden); a scalar
+   overridden in part is an error */
+
+PRIVATE uoffset_T autoowned(item, owners)
+struct autoitem *item;
+struct autoitem **owners;
+{
+	uoffset_T i;
+	uoffset_T n;
+
+	for (i = n = 0; i < item->size; i++)
+		if (owners[item->offset + i] == item)
+			++n;
+	if (n != 0 && n != item->size && item->string == NULL) {
+		error("initializer overrides part of another");
+		return 0;
+	}
+	return n;
+}
+
+/* a constant item's bytes */
+
+PRIVATE void autobytes(item, bytes)
+struct autoitem *item;
+unsigned char *bytes;
+{
+	uoffset_T i;
+
+	if (item->string != NULL)
+		memcpy(bytes, item->string, item->size);
+	else if (item->type->scalar & RSCALAR) {
+		unsigned short w[4];
+		int n;
+
+		n = item->type->scalar & FLOAT ? 2 : 4;
+		fltwords(*item->leaf.offset.offd, n == 2, w);
+		for (i = 0; i < (uoffset_T) n; i++) {
+			bytes[2 * i] = w[i] >> 8;
+			bytes[2 * i + 1] = w[i];
+		}
+	} else
+		for (i = 0; i < item->size; i++)
+			bytes[i] = (unsigned char)
+			    ((uvalue_t) item->leaf.offset.offv >>
+			     (8 * (item->size - 1 - i)));
+}
+
+/* the image of the object, of its constant items, zeros elsewhere */
+
+PRIVATE unsigned char *autoimage(size, owners)
+uoffset_T size;
+struct autoitem **owners;
+{
+	unsigned char *image;
+	unsigned char bytes[8];
+	struct autoitem *item;
+	uoffset_T i;
+
+	image = ourmalloc(size + 1);
+	memset(image, 0, size + 1);
+	for (item = as.first; item != NULL; item = item->next) {
+		if (item->exp != NULL || (item->string == NULL &&
+		    item->leaf.storage != CONSTANT))
+			continue;
+		if (item->string != NULL) {
+			for (i = 0; i < item->size; i++)
+				if (owners[item->offset + i] == item)
+					image[item->offset + i] =
+					    item->string[i];
+		} else if (autoowned(item, owners) != 0) {
+			autobytes(item, bytes);
+			memcpy(image + item->offset, bytes, item->size);
+		}
+	}
+	return image;
+}
+
+PRIVATE void autofree(owners)
+struct autoitem **owners;
+{
+	struct autoitem *item;
+	struct autoitem *next;
+
+	ourfree(owners);
+	for (item = as.first; item != NULL; item = next) {
+		next = item->next;
+		if (item->string != NULL)
+			ourfree(item->string);
+		ourfree(item);
+	}
+	as.first = NULL;
+}
+
+/* the item's value (a string's bytes from start, as many as btype has) */
+
+PRIVATE struct nodestruct *autovalue(item, start, btype)
+struct autoitem *item;
+uoffset_T start;
+struct typestruct *btype;
+{
+	struct symstruct *symptr;
+	char *stop;
+
+	if (item->string != NULL) {
+		/* a string constant whose first n bytes are these */
+		symptr = constsym((value_t) 0);
+		symptr->storage = GLOBAL;
+		symptr->flags = LABELLED | STRING;
+		stop = item->string + item->size;
+		if (item->string[item->size - 1] == 0)
+			--stop;
+		symptr->name.label = defstr(item->string, stop, FALSE);
+		symptr->indcount = 1;
+		symptr->offset.offi = (offset_T) start;
+		symptr->type = btype;
+		return leafnode(symptr);
+	}
+	if (item->exp != NULL)
+		return item->exp;
+	return leafnode(autoleaf(&item->leaf));
+}
+
+/* the assignments of the items that aren't constants (all of them, if
+   all is TRUE), combined with COMMAOP if comma, else made into code */
+
+PRIVATE struct nodestruct *autoassign(var, owners, all, comma)
+struct symstruct *var;
+struct autoitem **owners;
+bool_pt all;
+bool_pt comma;
+{
+	struct autoitem *item;
+	struct nodestruct *exp;
+	struct nodestruct *list;
+	struct typestruct *type;
+	uoffset_T i;
+	uoffset_T j;
+	struct nodestruct *etmark = etptr;
+	struct symstruct *exprmark = exprptr;
+
+	list = NULL;
+	for (item = as.first; item != NULL; item = item->next) {
+		if (!all && item->exp == NULL && (item->string != NULL ||
+		    item->leaf.storage == CONSTANT))
+			continue;
+		if (autoowned(item, owners) == 0)
+			continue;
+		for (i = 0; i < item->size; i = j) {
+			for (j = i; j < item->size &&
+			     (owners[item->offset + j] == item) ==
+			     (owners[item->offset + i] == item); j++)
+				;
+			if (owners[item->offset + i] != item)
+				continue;
+			type = item->string != NULL ? blobtype(j - i) :
+			    item->type;
+			exp = node(ASSIGNOP,
+				   autolhs(var, type, item->offset + i),
+				   autovalue(item, i, type));
+			if (!comma) {
+				makeleaf(exp);
+				etptr = etmark;
+				exprptr = exprmark;
+			} else if (list == NULL)
+				list = exp;
+			else
+				list = node(COMMAOP, list, exp);
+		}
+	}
+	return list;
+}
+
+/* an automatic variable's initializer in braces, or a string */
 
 PRIVATE void autoinit()
 {
@@ -1022,11 +1276,10 @@ PRIVATE void autoinit()
 	struct nodestruct *etmark;
 	struct symstruct *exprmark;
 	struct autoitem *item;
-	struct autoitem *next;
+	struct autoitem **owners;
 	struct symstruct *symptr;
 	struct typestruct *type;
 	unsigned char *image;
-	char *given;
 	uoffset_T size;
 	uoffset_T i;
 	uoffset_T j;
@@ -1052,64 +1305,40 @@ PRIVATE void autoinit()
 	}
 	etmark = etptr;
 	exprmark = exprptr;
-	autofirst = NULL;
-	autolast = &autofirst;
-	initlistflag = sym == LBRACE;
-	autoitem(type, (uoffset_T) 0);
-	if (gvartype != type) {	/* an array's size, from its items */
-		var->type = type = gvartype;
+	autoread(type);
+	if (as.type != type) {	/* an array's size, from its items */
+		var->type = gvartype = type = as.type;
 		var->offset.offi = softsp =
 		    (softsp & type->alignmask) - type->typesize;
 	}
 	reslocals();
 	size = type->typesize;
+	owners = autoowners(size);
 
-	/* which bytes the items give, and what each way costs */
-	given = ourmalloc(size + 1);
-	memset(given, 0, size + 1);
+	/* what each way costs */
 	allconst = TRUE;
 	elemcost = 0;
-	for (item = autofirst; item != NULL; item = item->next) {
-		for (i = 0; i < item->size && item->offset + i < size; i++)
-			given[item->offset + i] = 1;
+	for (item = as.first; item != NULL; item = item->next) {
+		if ((n = autoowned(item, owners)) == 0)
+			continue;
 		if (item->string != NULL)
-			elemcost += item->size <= 16 ?
-			    (item->size + 1) / 2 * 5 : 14;
+			elemcost += n <= 16 ? (n + 1) / 2 * 5 : 14;
 		else if (item->exp != NULL || item->leaf.storage != CONSTANT)
 			allconst = FALSE;
 		else
-			elemcost += item->size <= 2 ? 5 : 5 * item->size / 2;
+			elemcost += n <= 2 ? 5 : 5 * n / 2;
 	}
 	for (i = 0; i < size; i = j) {
-		for (j = i; j < size && given[j] == given[i]; j++)
+		for (j = i; j < size && (owners[j] == NULL) ==
+		     (owners[i] == NULL); j++)
 			;
-		if (!given[i])
+		if (owners[i] == NULL)
 			elemcost += j - i <= 8 ? 2 + (j - i + 1) / 2 * 2 : 13;
 	}
 	imagecost = size + (size <= 16 ? (size + 1) / 2 * 5 : 14);
 
 	if (allconst && imagecost < elemcost) {
-		image = ourmalloc(size + 1);
-		memset(image, 0, size + 1);
-		for (item = autofirst; item != NULL; item = item->next) {
-			if (item->string != NULL)
-				memcpy(image + item->offset, item->string,
-				       item->size);
-			else if (item->type->scalar & RSCALAR) {
-				unsigned short w[4];
-
-				n = item->type->scalar & FLOAT ? 2 : 4;
-				fltwords(*item->leaf.offset.offd, n == 2, w);
-				for (i = 0; i < n; i++) {
-					image[item->offset + 2 * i] = w[i] >> 8;
-					image[item->offset + 2 * i + 1] = w[i];
-				}
-			} else
-				for (i = 0; i < item->size; i++)
-					image[item->offset + i] = (unsigned char)
-					    ((uvalue_t) item->leaf.offset.offv >>
-					     (8 * (item->size - 1 - i)));
-		}
+		image = autoimage(size, owners);
 		symptr = constsym((value_t) 0);
 		symptr->storage = GLOBAL;
 		symptr->flags = LABELLED | STRING;
@@ -1120,29 +1349,12 @@ PRIVATE void autoinit()
 			      leafnode(symptr)));
 		ourfree(image);
 	} else {
-		for (item = autofirst; item != NULL; item = item->next) {
-			struct nodestruct *exp;
-
-			if (item->string != NULL) {
-				symptr = autoleaf(&item->leaf);
-				symptr->indcount = 1;
-				symptr->type = blobtype(item->size);
-				exp = node(ASSIGNOP,
-					   autolhs(var, symptr->type,
-						   item->offset),
-					   leafnode(symptr));
-			} else
-				exp = node(ASSIGNOP,
-					   autolhs(var, item->type,
-						   item->offset),
-					   item->exp != NULL ? item->exp :
-					   leafnode(autoleaf(&item->leaf)));
-			makeleaf(exp);
-		}
+		autoassign(var, owners, TRUE, FALSE);
 		for (i = 0; i < size; i = j) {
-			for (j = i; j < size && given[j] == given[i]; j++)
+			for (j = i; j < size && (owners[j] == NULL) ==
+			     (owners[i] == NULL); j++)
 				;
-			if (given[i])
+			if (owners[i] != NULL)
 				continue;
 			if (j - i > 8)
 				clearstack(var->offset.offi + (offset_T) i,
@@ -1154,15 +1366,146 @@ PRIVATE void autoinit()
 					    leafnode(constsym((value_t) 0))));
 		}
 	}
-	ourfree(given);
-	for (item = autofirst; item != NULL; item = next) {
-		next = item->next;
-		if (item->string != NULL)
-			ourfree(item->string);
-		ourfree(item);
-	}
+	autofree(owners);
 	etptr = etmark;
 	exprptr = exprmark;
+}
+
+/* a static variable's initializer in braces, or a string: its data */
+
+PRIVATE void staticinit()
+{
+	struct nodestruct *etmark;
+	struct symstruct *exprmark;
+	struct autoitem *item;
+	struct autoitem **owners;
+	uoffset_T size;
+	uoffset_T i;
+	uoffset_T j;
+
+	etmark = etptr;
+	exprmark = exprptr;
+	autoread(gvartype);
+	gvartype = as.type;
+	size = gvartype->typesize;
+	owners = autoowners(size);
+	for (i = 0; i < size; i = j) {
+		item = owners[i];
+		for (j = i + 1; j < size && owners[j] == item; j++)
+			;
+		if (item == NULL)
+			defnulls(j - i);
+		else if (item->string != NULL)
+			defchars(item->string + (i - item->offset),
+				 item->string + (j - item->offset));
+		else if (autoowned(item, owners) != 0) {
+			struct nodestruct *etmark2 = etptr;
+			struct symstruct *exprmark2 = exprptr;
+
+			if (item->type->constructor & STRUCTU)
+				error("initializer too complicated");
+			else
+				definit(item->type,
+					autovalue(item, 0, (struct typestruct *) NULL));
+			etptr = etmark2;
+			exprptr = exprmark2;
+			j = i + item->size;
+		}
+	}
+	autofree(owners);
+	etptr = etmark;
+	exprptr = exprmark;
+}
+
+/* a compound literal, (type){ ... }, having seen the "{" */
+
+PUBLIC struct nodestruct *compoundlit(type)
+struct typestruct *type;
+{
+	struct autostate oas;
+	struct autoitem **owners;
+	struct nodestruct *exp;
+	struct nodestruct *init;
+	struct nodestruct *value;
+	struct symstruct *symptr;
+	struct symstruct *var;
+	unsigned char *image;
+	uoffset_T size;
+	uoffset_T i;
+	static unsigned count;
+	char name[16];
+
+	oas = as;
+	autoread(type);
+	type = as.type;
+	size = type->typesize;
+	if (insizeof) {
+		autofree(autoowners(size));
+		as = oas;
+		symptr = constsym((value_t) 0);
+		symptr->type = type;
+		return leafnode(symptr);
+	}
+	if (level == GLBLEVEL || inlitstatic) {
+		error("compound literal outside a function's code");
+		autofree(autoowners(size));
+		as = oas;
+		return leafnode(constsym((value_t) 0));
+	}
+	if (inlitloop) {
+		error("compound literal in a do-while's condition");
+		autofree(autoowners(size));
+		as = oas;
+		return leafnode(constsym((value_t) 0));
+	}
+
+	/* the object, as a local variable of the block (its name unusable) */
+	++count;
+	name[0] = '(';	/* "(lit" and the count in hexadecimal */
+	strcpy(name + 1, "lit");
+	for (i = 0; i < 4; i++)
+		name[4 + i] = "0123456789abcdef"[(count >> (12 - 4 * i)) & 15];
+	name[8] = ')';
+	name[9] = 0;
+	var = addloc(name, type);
+	var->offset.offi = softsp = (softsp & type->alignmask) - size;
+	reslocals();
+
+	/* an image of its constants and zeros, copied, then the rest */
+	owners = autoowners(size);
+	init = NULL;
+	for (i = 0; i < size; i++)
+		if (owners[i] == NULL || (owners[i]->exp == NULL &&
+		    (owners[i]->string != NULL ||
+		     owners[i]->leaf.storage == CONSTANT)))
+			break;
+	if (i < size) {
+		image = autoimage(size, owners);
+		symptr = constsym((value_t) 0);
+		symptr->storage = GLOBAL;
+		symptr->flags = LABELLED | STRING;
+		symptr->indcount = 1;
+		symptr->name.label = defimage(image, size);
+		symptr->type = blobtype(size);
+		init = node(ASSIGNOP, autolhs(var, symptr->type, 0),
+			    leafnode(symptr));
+		ourfree(image);
+	}
+	if ((exp = autoassign(var, owners, FALSE, TRUE)) != NULL)
+		init = init == NULL ? exp : node(COMMAOP, init, exp);
+	autofree(owners);
+	as = oas;
+
+	symptr = exprsym(var);
+	value = leafnode(symptr);
+	if (!(type->constructor & ARRAY))
+		value->flags = LVALUE;
+	if (init != NULL) {
+		value = node(COMMAOP, init, value);
+		if (!(type->constructor & ARRAY))
+			value->flags |= LVALUE;
+	}
+	return value;
 }
 
 /* the variable (var) as an lvalue of the given type, at offset in it */
@@ -1225,10 +1568,12 @@ uoffset_T size;
 	item->size = size;
 	item->exp = NULL;
 	item->string = NULL;
-	*autolast = item;
-	autolast = &item->next;
+	*as.last = item;
+	as.last = &item->next;
 	return item;
 }
+
+/* an item: in braces, or not (its parts then the next items) */
 
 PRIVATE void autoitem(type, offset)
 struct typestruct *type;
@@ -1240,10 +1585,15 @@ uoffset_T offset;
 		nextsym();
 	switch (type->constructor) {
 	case ARRAY:
-		autoarray(type, offset);
+		autoarray(type, offset, startsym == LBRACE);
 		break;
 	case STRUCTU:
-		autostruct(type, offset);
+		/* (a structure's value, from a variable) */
+		if (startsym != LBRACE && sym == IDENT && gsymptr != NULL &&
+		    gsymptr->type == type)
+			autoscalar(type, offset);
+		else
+			autostruct(type, offset, startsym == LBRACE);
 		break;
 	case FUNCTION:
 		error("initialization of functions is illegal");
@@ -1261,23 +1611,84 @@ uoffset_T offset;
 	}
 }
 
-PRIVATE void autoarray(type, offset)
+/* the rest of a designator, from a part of type at offset; then its
+   value, and the items after it, in that part */
+
+PRIVATE void autodesig(type, offset)
 struct typestruct *type;
 uoffset_T offset;
+{
+	if (type->constructor & ARRAY)
+		autoarray(type, offset, FALSE);
+	else if (type->constructor & STRUCTU)
+		autostruct(type, offset, FALSE);
+	else {
+		error("designator in a scalar");
+		nextsym();
+	}
+}
+
+/* go on to the next item of an aggregate: FALSE if there is none here
+   (an unbraced part's items have ended at its end, or at a designator,
+   which as.desigpending passes to the braced object it is in) */
+
+PRIVATE bool_pt autonext(braced, full)
+bool_pt braced;
+bool_pt full;
+{
+	if (as.desigpending) {
+		if (!braced)
+			return FALSE;
+		as.desigpending = FALSE;
+		return TRUE;
+	}
+	if (sym != COMMA || !as.listflag || (!braced && full))
+		return FALSE;
+	nextsym();
+	if (sym == RBRACE)
+		return FALSE;
+	if (isdesig()) {
+		if (braced)
+			return TRUE;
+		as.desigpending = TRUE;
+		return FALSE;
+	}
+	if (full) {
+		error("too many initializers");
+		return FALSE;
+	}
+	return TRUE;
+}
+
+/* "=" after a designator (none before a brace: GNU C's old form) */
+
+PRIVATE void autoequals()
+{
+	if (sym == ASSIGNOP)
+		nextsym();
+	else if (sym != LBRACE)
+		need('=');
+}
+
+PRIVATE void autoarray(type, offset, braced)
+struct typestruct *type;
+uoffset_T offset;
+bool_pt braced;
 {
 	uoffset_T basesize;
 	struct typestruct *basetype;
 	uoffset_T dimension;
 	uoffset_T count;
 	uoffset_T length;
+	uoffset_T maxcount;
+	value_t index;
 	struct autoitem *item;
-	struct symstruct *symptr;
 
 	if ((basesize = (basetype = type->nexttype)->typesize) == 0)
 		dimension = 0;
 	else
 		dimension = type->typesize / basesize;
-	count = 0;
+	count = maxcount = 0;
 	if (sym == STRINGCONST && (basetype->scalar & CHAR)) {
 		length = charptr - constant.value.s + 1;	/* with its 0 */
 		if (dimension != 0 && length > dimension) {
@@ -1287,49 +1698,133 @@ uoffset_T offset;
 		}
 		item = newautoitem(type, offset, length);
 		item->string = ourmalloc(length);
-		memcpy(item->string, constant.value.s, length - 1);
+		memcpy(item->string, constant.value.s, length);
 		if (charptr - constant.value.s + 1 == length)
 			item->string[length - 1] = 0;
-		else
-			item->string[length - 1] = constant.value.s[length - 1];
-		symptr = constsym((value_t) 0);
-		symptr->storage = GLOBAL;
-		symptr->flags = LABELLED | STRING;
-		symptr->name.label = defstr(constant.value.s, charptr, FALSE);
-		symptr->type = prefix(ARRAY, charptr - constant.value.s, ctype);
-		item->leaf = *symptr;
-		count = length;
+		maxcount = length;
 		nextsym();
 	} else
-		do
-			autoitem(basetype, offset + count++ * basesize);
-		while ((dimension == 0 || count < dimension) && sym == COMMA &&
-		       initlistflag && (nextsym(), sym != RBRACE));
-	if (dimension == 0 && type == gvartype)
-		gvartype = prefix(ARRAY, count * basesize, basetype);
+		do {
+			if (isdesig()) {
+				if (sym != LBRACKET) {
+					error("designator: need '['");
+					nextsym();
+				} else
+					nextsym();
+				index = constexpression();
+				rbracket();
+				if (index < 0 || (dimension != 0 &&
+						  (uoffset_T) index >= dimension)) {
+					error("designator outside the array");
+					index = 0;
+				}
+				count = (uoffset_T) index;
+				if (isdesig())
+					autodesig(basetype,
+						  offset + count * basesize);
+				else {
+					autoequals();
+					autoitem(basetype,
+						 offset + count * basesize);
+				}
+			} else
+				autoitem(basetype, offset + count * basesize);
+			if (++count > maxcount)
+				maxcount = count;
+		}
+		while (autonext(braced, dimension != 0 && count >= dimension));
+	if (dimension == 0 && type == as.type)
+		as.type = prefix(ARRAY, maxcount * basesize, basetype);
 }
 
-PRIVATE void autostruct(type, offset)
+/* the next member after one of type at moffset in a structure (none in
+   a union), with its offset */
+
+PRIVATE struct typelist *autonextmember(stype, tl, pmoffset)
+struct typestruct *stype;
+struct typelist *tl;
+uoffset_T *pmoffset;
+{
+	if (stype->isunion || tl == NULL)
+		return NULL;
+	*pmoffset += tl->tltype->typesize;
+	if ((tl = tl->tlnext) != NULL)
+		*pmoffset = (*pmoffset + ~tl->tltype->alignmask) &
+		    tl->tltype->alignmask;
+	return tl;
+}
+
+PRIVATE void autostruct(type, offset, braced)
 struct typestruct *type;
 uoffset_T offset;
+bool_pt braced;
 {
-	struct typestruct *memtype;
+	struct typelist *tl;
 	uoffset_T moffset;
-	struct typelist *typelist;
+	struct symstruct *member;
 
 	moffset = 0;
-	if ((typelist = type->listtype) != NULL)
-		do {
-			memtype = typelist->tltype;
-			moffset = (moffset + ~memtype->alignmask) &
-			    memtype->alignmask;
-			autoitem(memtype, offset + moffset);
-			moffset += memtype->typesize;
-		}
-		while (!type->isunion &&
-		       (typelist = typelist->tlnext) != NULL && sym == COMMA &&
-		       initlistflag && (nextsym(), sym != RBRACE));
+	if ((tl = type->listtype) != NULL)
+		moffset = (moffset + ~tl->tltype->alignmask) &
+		    tl->tltype->alignmask;
+	do {
+		if (isdesig()) {
+			if (sym != STRUCELTOP) {
+				error("designator: need '.'");
+				nextsym();
+				break;
+			}
+			nextsym();
+			gs2name[0] = type->structkey[0];
+			gs2name[1] = type->structkey[1];
+			if ((member = findlorg(gs2name)) == NULL) {
+				struct autoitem **last;
+
+				error("undefined structure element");
+				nextsym();
+				autoequals();
+				last = as.last;
+				autoitem(itype, offset);	/* (read, and dropped) */
+				*(as.last = last) = NULL;
+				tl = NULL;
+				continue;
+			}
+			nextsym();
+			/* (its place in the list, for the members after it) */
+			moffset = 0;
+			for (tl = type->listtype; tl != NULL; tl = tl->tlnext) {
+				moffset = (moffset + ~tl->tltype->alignmask) &
+				    tl->tltype->alignmask;
+				if (tl->tltype == member->type &&
+				    (type->isunion ||
+				     moffset == (uoffset_T) member->offset.offi))
+					break;
+				if (!type->isunion)
+					moffset += tl->tltype->typesize;
+				else
+					moffset = 0;
+			}
+			if (tl == NULL) {
+				error("undefined structure element");
+				break;
+			}
+			if (isdesig())
+				autodesig(tl->tltype, offset + moffset);
+			else {
+				autoequals();
+				autoitem(tl->tltype, offset + moffset);
+			}
+		} else if (tl == NULL) {
+			error("too many initializers");
+			break;
+		} else
+			autoitem(tl->tltype, offset + moffset);
+		tl = autonextmember(type, tl, &moffset);
+	}
+	while (autonext(braced, tl == NULL));
 }
+
+/* a scalar's item (or a structure's, from a variable) */
 
 PRIVATE void autoscalar(type, offset)
 struct typestruct *type;
@@ -1346,12 +1841,10 @@ uoffset_T offset;
 	if (type == btype)		/* (0 or 1, from any scalar) */
 		exp = castnode(btype, exp);
 	if (exp->tag == LEAF && exp->left.symptr->storage == CONSTANT &&
-	    !(type->constructor & POINTER))
+	    !(type->constructor & (POINTER | STRUCTU)))
 		exp = castnode(type, exp);
 	item = newautoitem(type, offset, type->typesize);
-	if (exp->tag == LEAF &&
-	    (exp->left.symptr->storage == CONSTANT ||
-	     exp->left.symptr->flags & STRING)) {
+	if (exp->tag == LEAF) {
 		/* (kept here, so that a long list needn't fit in the tree) */
 		item->leaf = *exp->left.symptr;
 		etptr = etmark;

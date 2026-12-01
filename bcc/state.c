@@ -56,6 +56,7 @@ FORWARD void evalexpression P((struct nodestruct * exp));
 FORWARD void exprstatement P((void));
 FORWARD bool_pt isforever P((struct nodestruct * exp));
 FORWARD bool_pt isdecl P((void));
+FORWARD void substatement P((void));
 FORWARD label_no caselabel P((void));
 FORWARD void sort P((struct casestruct * caselist, int count));
 FORWARD void dobreak P((void));
@@ -408,21 +409,40 @@ PRIVATE void dodowhile()
 {
 	struct loopstruct dwhileloop;
 	label_no dolab;
+	struct nodestruct *testexp;
 
 	addloop(&dwhileloop);
 	deflabel(dolab = getlabel());
-	statement();
+	substatement();
 	if (sym == WHILESYM)
 		nextsym();
 	else
 		error("missing while at end of do-while");
 	deflabel(dwhileloop.contlab);
 	lparen();
-	jumptrue(expression(), dolab);
+	++inlitloop;	/* (its space would be taken at each turn) */
+	testexp = expression();
+	--inlitloop;
+	jumptrue(testexp, dolab);
 	rparen();
 	semicolon();
 	deflabel(dwhileloop.breaklab);
 	deleteloop();
+}
+
+/* a statement that is a loop's body, or an if's branch: C99 makes it a
+   block, so that the space a compound literal in it took is given back */
+
+PRIVATE void substatement()
+{
+	offset_T spmark;
+	offset_T softspmark;
+
+	spmark = sp;
+	softspmark = softsp;
+	statement();
+	modstk(spmark);
+	softsp = softspmark;
 }
 
 /* isdecl() - tell if a declaration starts here (a typedef's name with a
@@ -495,10 +515,11 @@ PRIVATE void dofor()
 	else
 		loopexp = expression();	/* remember loop expression */
 	rparen();
+	forloop.spmark = sp;	/* (after a compound literal's space) */
 	if (!isforever(testexp))
 		jump(fortestlab = getlabel());	/* test at bottom */
 	deflabel(forstatlab = getlabel());	/* back here if test succeeds */
-	statement();
+	substatement();
 	deflabel(forloop.contlab);
 	if (loopexp != NULL)
 		evalexpression(loopexp);
@@ -551,12 +572,12 @@ PRIVATE void doif()
 	etptr = etmark;
 	exprptr = exprmark;
 	rparen();
-	statement();		/* true, do a statement */
+	substatement();		/* true, do a statement */
 	if (sym == ELSESYM) {	/* "if .. else" statement */
 		nextsym();
 		jump(exitlab = getlabel());	/* over "else" label and code */
 		deflabel(elselab);
-		statement();
+		substatement();
 		deflabel(exitlab);
 	} else
 		deflabel(elselab);
@@ -602,7 +623,7 @@ PRIVATE void doswitch()
 		swstacklab = gethighlabel();
 #endif
 	switchnow = sw;
-	statement();		/* cases */
+	substatement();		/* cases */
 	sw = switchnow;
 	jump(switchloop.breaklab);	/* over case decision to break label */
 	deflabel(sdecidelab);
@@ -634,10 +655,11 @@ PRIVATE void dowhile()
 	addloop(&whileloop);
 	testexp = expression();
 	rparen();
+	whileloop.spmark = sp;	/* (after a compound literal's space) */
 	if (!isforever(testexp))
 		jump(whileloop.contlab);	/* test at bottom */
 	deflabel(wstatlab = getlabel());	/* back here if test succeeds */
-	statement();
+	substatement();
 	deflabel(whileloop.contlab);
 	jumptrue(testexp, wstatlab);
 	deflabel(whileloop.breaklab);

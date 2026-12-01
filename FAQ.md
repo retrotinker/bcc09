@@ -53,8 +53,8 @@ integer type (and `intmax_t` in `stdint.h`).
 
 **Which C does it compile?** C89, with prototypes, and from C99 `//`
 comments, `_Bool`, declarations after statements and in a `for`, lists of
-initial values that aren't constants, and `inline` and `restrict`
-(ignored). `const` and `volatile` aren't
+initial values that aren't constants, designated initializers, compound
+literals (in a function's code), and `inline` and `restrict` (ignored). `const` and `volatile` aren't
 known to the compiler: the library's headers define them away. `-kr`
 compiles K&R C.
 

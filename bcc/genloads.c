@@ -67,17 +67,15 @@ struct symstruct *source;
 	length->type = uitype;
 	address(source);
 	modstk(spmark = sp - (offset_T) typesize);
-#ifdef STACKREG
-	regtransfer(STACKREG, DREG);
-#else
-	regtransfer(LOCAL, DREG);
-#endif
 	push(length);
 	push(source);
-	if (arg1inreg)
-		regtransfer(DREG, XREG);
-	else
-		pushreg(DREG);
+	/* the space's address (after the pushes, which load D: it was in D
+	   before them, and lost) */
+	outop2str("LEAX\t");
+	outoffset(spmark - sp);
+	outncspregname();
+	if (!arg1inreg)
+		pushreg(XREG);
 	call("_memcpy");
 	outnl();
 	modstk(spmark);

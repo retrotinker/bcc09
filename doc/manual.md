@@ -187,9 +187,14 @@ There is no 64-bit integer type.
 * **From C99:** `//` comments, `_Bool`, declarations after statements
   in a block and as a `for`'s first clause (`for (int i = 0; i < n;
   i++)`: `i` is the loop's own), values that aren't constants in an
-  automatic array's or structure's list, and `inline` and `restrict`,
-  which are accepted and ignored (a `static inline` function is an
-  ordinary `static` one).
+  automatic array's or structure's list, designated initializers
+  (`{ [3] = 5, .name = "x", .pos.y = 2 }`, for any object), compound
+  literals (`(struct pt){ 1, 2 }`, `&(struct pt){ .y = n }`, `(int[]){ 1,
+  2, 3 }`: an unnamed object of the block, or of the `if`'s or loop's
+  body, set each time it is evaluated; not outside a function, in a
+  static variable's initializer, or in a `do`-`while`'s condition), and
+  `inline` and `restrict`, which are accepted and ignored (a `static
+  inline` function is an ordinary `static` one).
 * **An automatic array or structure** (one in a function, not `static`)
   with a list of initial values, such as `int v[8] = { 1, 2, 3 };`, is
   set each time its declaration is reached: each value is stored, and
@@ -850,8 +855,8 @@ integer type (and `intmax_t` in `stdint.h`).
 
 **Which C does it compile?** C89, with prototypes, and from C99 `//`
 comments, `_Bool`, declarations after statements and in a `for`, lists of
-initial values that aren't constants, and `inline` and `restrict`
-(ignored). `const` and `volatile` aren't
+initial values that aren't constants, designated initializers, compound
+literals (in a function's code), and `inline` and `restrict` (ignored). `const` and `volatile` aren't
 known to the compiler: the library's headers define them away. `-kr`
 compiles K&R C.
 

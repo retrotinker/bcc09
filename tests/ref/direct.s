@@ -36,7 +36,6 @@ _dl:
 ; 15 __direct char dmsg[] = "DP";
 	EXPORT	_dmsg
 _dmsg:
-.1:
 	FCC	"DP"
 	FCB	0
 ;BCC_EOS
@@ -59,7 +58,7 @@ _f:
 ; 22 {
 ; 23 	static __direct int loc;
 	LOC	2
-.2		LCOMM	2
+.1		LCOMM	2
 	LOC	0
 ;BCC_EOS
 ; 24 	int *p;
@@ -137,8 +136,8 @@ _f:
 	ADDD	<_dstat
 ; Debug: add int = [plain+0] to int = D+0 (used reg = )
 	ADDD	>_plain
-; Debug: eq int = D+0 to int = [.2+0] (used reg = )
-	STD	<.2
+; Debug: eq int = D+0 to int = [.1+0] (used reg = )
+	STD	<.1
 ;BCC_EOS
 ; 36 	p = darr;
 ; Debug: eq [4] int = darr+0 to * int p = [S+4-4] (used reg = )
@@ -146,8 +145,8 @@ _f:
 	STX	0,S
 ;BCC_EOS
 ; 37 	return loc + darr[3] + *p;
-; Debug: add int = [darr+6] to int = [.2+0] (used reg = )
-	LDD	<.2
+; Debug: add int = [darr+6] to int = [.1+0] (used reg = )
+	LDD	<.1
 	ADDD	<_darr+6
 ; Debug: add int p = [[S+4-4]] to int = D+0 (used reg = )
 	ADDD	[0,S]

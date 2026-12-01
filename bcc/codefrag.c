@@ -478,31 +478,15 @@ uoffset_T nullcount;
 	}
 }
 
-/* define string */
+/* define the bytes from sptr up to stop (FCC for printable ones) */
 
-PUBLIC label_no defstr(sptr, stop, dataflag)
+PUBLIC void defchars(sptr, stop)
 char *sptr;
 char *stop;
-bool_pt dataflag;
 {
 	int byte;		/* promoted char for output */
-	label_no strlab;
-	seg_t oldsegment;
 	fastin_t count;		/* range 0..max(DEFSTR_BYTEMAX,DEFSTR_STRMAX) */
 
-#ifdef HOLDSTRINGS
-	if (!(bool_t) dataflag)
-		return holdstr(sptr, stop);
-#endif
-	oldsegment = segment;
-	if (dataflag) {
-		if (segment != DPSEG)	/* (a __direct array's stays there) */
-			dseg();
-	} else {
-		segment = STRSEG;	/* could use dseg() */
-		outstrseg();	/* this brings strings together */
-	}
-	outnlabel(strlab = getlabel());
 	byte = (unsigned char)*sptr++;
 	while (sptr <= stop) {
 		if ((unsigned char)byte >= MINPRINTCHAR
@@ -541,6 +525,32 @@ bool_pt dataflag;
 			outnl();
 		}
 	}
+}
+
+/* define string */
+
+PUBLIC label_no defstr(sptr, stop, dataflag)
+char *sptr;
+char *stop;
+bool_pt dataflag;
+{
+	label_no strlab;
+	seg_t oldsegment;
+
+#ifdef HOLDSTRINGS
+	if (!(bool_t) dataflag)
+		return holdstr(sptr, stop);
+#endif
+	oldsegment = segment;
+	if (dataflag) {
+		if (segment != DPSEG)	/* (a __direct array's stays there) */
+			dseg();
+	} else {
+		segment = STRSEG;	/* could use dseg() */
+		outstrseg();	/* this brings strings together */
+	}
+	outnlabel(strlab = getlabel());
+	defchars(sptr, stop);
 	defbyte();
 	outnbyte(EOS_TEXT);
 	switch (oldsegment) {

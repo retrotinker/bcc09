@@ -89,6 +89,19 @@ An automatic array's or structure's list of initial values (which, as
 in C99, needn't be constants) is stored item by item, the rest
 cleared, or, if every item is a constant and that is smaller, copied
 from an image of the whole with the strings.
+Any list may have C99's designators,
+.BI [ index ]\~=
+and
+.BI . member \~=\c
+, chained, a later item overriding an earlier one.
+A compound literal,
+.BI ( type ){ ...\& }\c
+, is an unnamed automatic object (of the block, or of the
+.BR if 's
+or loop's body), set each time it is evaluated; it can't be outside a
+function's code, in a static variable's initializer, or in a
+.BR do \- while 's
+condition.
 .PP
 Its own preprocessor
 .RB ( \-E )

@@ -513,69 +513,69 @@ LOC	1
 FCC	"alnum"
 FCB	0
 LOC	3
-FDB	.16+0
 LOC	1
 .17:
 FCC	"alpha"
 FCB	0
 LOC	3
-FDB	.17+0
 LOC	1
 .18:
 FCC	"cntrl"
 FCB	0
 LOC	3
-FDB	.18+0
 LOC	1
 .19:
 FCC	"digit"
 FCB	0
 LOC	3
-FDB	.19+0
 LOC	1
 .1A:
 FCC	"graph"
 FCB	0
 LOC	3
-FDB	.1A+0
 LOC	1
 .1B:
 FCC	"lower"
 FCB	0
 LOC	3
-FDB	.1B+0
 ; 72 		"print", "punct", "space", "upper", "xdigit", 0
 LOC	1
 .1C:
 FCC	"print"
 FCB	0
 LOC	3
-FDB	.1C+0
 LOC	1
 .1D:
 FCC	"punct"
 FCB	0
 LOC	3
-FDB	.1D+0
 LOC	1
 .1E:
 FCC	"space"
 FCB	0
 LOC	3
-FDB	.1E+0
 LOC	1
 .1F:
 FCC	"upper"
 FCB	0
 LOC	3
-FDB	.1F+0
 LOC	1
 .20:
 FCC	"xdigit"
 FCB	0
 LOC	3
-FDB	.20+0
 ; 73 	};
+FDB	.16+0
+FDB	.17+0
+FDB	.18+0
+FDB	.19+0
+FDB	.1A+0
+FDB	.1B+0
+FDB	.1C+0
+FDB	.1D+0
+FDB	.1E+0
+FDB	.1F+0
+FDB	.20+0
 FDB	0
 LOC	0
 ;BCC_EOS
@@ -3377,6 +3377,8 @@ LOC	0
 LOC	3
 .132:
 ; 265 		{ 'm', 1L }, { 'c', 2L }, { 'x', 3L }, { 'a', 4L },
+; 266 		{ 'q', 5L }, { 'b', 6L }, { 'z', 7L }
+; 267 	};
 FCB	$6D
 FDB	0
 FDB	1
@@ -3393,7 +3395,6 @@ FCB	$61
 FDB	0
 FDB	4
 RMB	1
-; 266 		{ 'q', 5L }, { 'b', 6L }, { 'z', 7L }
 FCB	$71
 FDB	0
 FDB	5
@@ -3406,7 +3407,6 @@ FCB	$7A
 FDB	0
 FDB	7
 RMB	1
-; 267 	};
 LOC	0
 ;BCC_EOS
 ; 268 	int n = sizeof(a) / sizeof(a[0]), i, key, *p;

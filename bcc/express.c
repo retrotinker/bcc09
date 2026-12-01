@@ -11,7 +11,6 @@
 #include "table.h"		/* just for charptr for string constant */
 #include "type.h"
 
-PRIVATE unsigned insizeof;	/* nest level for getsizeof */
 				/* used to avoid aborting undefined idents */
 				/* to 0 when they appear in a cpp expression */
 				/* under sizeof */
@@ -27,6 +26,8 @@ FORWARD struct nodestruct *postfix_exp P((bool_pt seenlp));
 FORWARD struct nodestruct *primary_exp P((void));
 FORWARD struct nodestruct *unary_exp P((void));
 
+PRIVATE struct nodestruct *litnode;	/* a compound literal, for postfix_exp() */
+
 PRIVATE struct nodestruct *cast_exp()
 {
 	struct nodestruct *nodeptr;
@@ -39,6 +40,10 @@ PRIVATE struct nodestruct *cast_exp()
 	if ((vartype = typename()) == NULL)
 		return postfix_exp(TRUE);
 	rparen();
+	if (sym == LBRACE) {	/* (C99) a compound literal */
+		litnode = compoundlit(vartype);
+		return postfix_exp(FALSE);
+	}
 	scalar = (nodeptr = cast_exp())->nodetype->scalar;
 	if (vartype->scalar & INT && scalar & (CHAR | SHORT | INT)
 	    && !((vartype->scalar ^ scalar) & UNSIGNED)) {
@@ -234,7 +239,10 @@ bool_pt seenlp;
 	struct nodestruct *nodeptr;
 	struct symstruct *symptr;
 
-	if (seenlp) {
+	if (litnode != NULL) {	/* (a compound literal, read) */
+		nodeptr = litnode;
+		litnode = NULL;
+	} else if (seenlp) {
 		nodeptr = expression();
 		rparen();
 	} else
@@ -486,7 +494,12 @@ PRIVATE struct nodestruct *unary_exp()
 			nextsym();
 			if ((vartype = typename()) != NULL) {
 				rparen();
-				size = vartype->typesize;
+				if (sym == LBRACE) {	/* a compound literal */
+					litnode = compoundlit(vartype);
+					size = postfix_exp(FALSE)->nodetype->
+					    typesize;
+				} else
+					size = vartype->typesize;
 			} else
 				size = postfix_exp(TRUE)->nodetype->typesize;
 		}

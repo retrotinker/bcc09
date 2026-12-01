@@ -62,6 +62,7 @@ label_no casejump P((void));
 void common P((char *name));
 void cseg P((void));
 void defnulls P((uoffset_T nullcount));
+void defchars P((char *sptr, char *stop));
 label_no defstr P((char *sptr, char *stop, bool_pt dataflag));
 label_no defimage P((unsigned char *bytes, uoffset_T size));
 void clearstack P((offset_T offset, uoffset_T size));
@@ -124,6 +125,7 @@ void rbracket P((void));
 void rparen P((void));
 void semicolon P((void));
 struct typestruct *typename P((void));
+struct nodestruct *compoundlit P((struct typestruct * type));
 
 /* express.c */
 struct nodestruct *assignment_exp P((void));
@@ -249,6 +251,7 @@ void unbumplc P((void));
 /* loadexp.c */
 value_t constexpression P((void));
 void initexpression P((struct typestruct *type));
+void definit P((struct typestruct * type, struct nodestruct * exp));
 struct typestruct *loadexpression P((store_pt targreg,
 				     struct typestruct *targtype));
 

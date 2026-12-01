@@ -55,7 +55,6 @@ _r2:
 	FDB	1
 	FDB	2
 	FDB	_r1
-.1:
 	FCC	"abc"
 	FCB	0
 	RMB	2

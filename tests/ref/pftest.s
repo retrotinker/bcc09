@@ -326,74 +326,74 @@ _flags:
 .4:
 	FCB	0
 	LOC	3
-	FDB	.4+0
 	LOC	1
 .5:
 	FCC	"-"
 	FCB	0
 	LOC	3
-	FDB	.5+0
 	LOC	1
 .6:
 	FCC	"+"
 	FCB	0
 	LOC	3
-	FDB	.6+0
 	LOC	1
 .7:
 	FCC	" "
 	FCB	0
 	LOC	3
-	FDB	.7+0
 	LOC	1
 .8:
 	FCC	"#"
 	FCB	0
 	LOC	3
-	FDB	.8+0
 	LOC	1
 .9:
 	FCC	"0"
 	FCB	0
 	LOC	3
-	FDB	.9+0
 	LOC	1
 .A:
 	FCC	"-+"
 	FCB	0
 	LOC	3
-	FDB	.A+0
 	LOC	1
 .B:
 	FCC	"+0"
 	FCB	0
 	LOC	3
-	FDB	.B+0
 	LOC	1
 .C:
 	FCC	" 0"
 	FCB	0
 	LOC	3
-	FDB	.C+0
 	LOC	1
 .D:
 	FCC	"#0"
 	FCB	0
 	LOC	3
-	FDB	.D+0
 	LOC	1
 .E:
 	FCC	"-#"
 	FCB	0
 	LOC	3
-	FDB	.E+0
 	LOC	1
 .F:
 	FCC	"- 0"
 	FCB	0
 	LOC	3
-	FDB	.F+0
 ; 24 };
+	FDB	.4+0
+	FDB	.5+0
+	FDB	.6+0
+	FDB	.7+0
+	FDB	.8+0
+	FDB	.9+0
+	FDB	.A+0
+	FDB	.B+0
+	FDB	.C+0
+	FDB	.D+0
+	FDB	.E+0
+	FDB	.F+0
 	FDB	0
 ;BCC_EOS
 ; 25 static char *widths[] = { "", "1", "7", 0 };
@@ -402,18 +402,18 @@ _widths:
 .10:
 	FCB	0
 	LOC	3
-	FDB	.10+0
 	LOC	1
 .11:
 	FCC	"1"
 	FCB	0
 	LOC	3
-	FDB	.11+0
 	LOC	1
 .12:
 	FCC	"7"
 	FCB	0
 	LOC	3
+	FDB	.10+0
+	FDB	.11+0
 	FDB	.12+0
 	FDB	0
 ;BCC_EOS
@@ -423,24 +423,24 @@ _precs:
 .13:
 	FCB	0
 	LOC	3
-	FDB	.13+0
 	LOC	1
 .14:
 	FCC	".0"
 	FCB	0
 	LOC	3
-	FDB	.14+0
 	LOC	1
 .15:
 	FCC	".1"
 	FCB	0
 	LOC	3
-	FDB	.15+0
 	LOC	1
 .16:
 	FCC	".4"
 	FCB	0
 	LOC	3
+	FDB	.13+0
+	FDB	.14+0
+	FDB	.15+0
 	FDB	.16+0
 	FDB	0
 ;BCC_EOS

@@ -78,13 +78,13 @@ _strs:
 	FCC	"one"
 	FCB	0
 	LOC	3
-.7:
-	FDB	0
 	LOC	1
-.8:
+.7:
 	FCC	"two"
 	FCB	0
 	LOC	3
+.8:
+	FDB	0
 .9:
 	FDB	0
 	FDB	0
@@ -262,7 +262,6 @@ _main:
 ; 71 	static char lit[] = "abc";
 	LOC	3
 .11:
-.12:
 	FCC	"abc"
 	FCB	0
 	LOC	0
@@ -289,25 +288,25 @@ _main:
 	ADDD	_s,U
 ; Debug: logeq int = const 8 to int = D+0 (used reg = )
 	SUBD	#8
-		BNE	.13
-.16:
+		BNE	.12
+.15:
 ; Debug: logeq int = const $78 to char = [buf+2] (used reg = )
 	LDB	_buf+2,U
 	SUBB	#$78
-		BNE	.13
-.15:
+		BNE	.12
+.14:
 ; Debug: ptradd int = const 1 to * char = [str+0] (used reg = )
 	LDX	_str,U
 ; Debug: logeq int = const $65 to char = [X+1] (used reg = )
 	LDB	1,X
 	SUBB	#$65
-		BNE	.13
-.14:
-	LDB	#1
-	BRA	.17
+		BNE	.12
 .13:
+	LDB	#1
+	BRA	.16
+.12:
 	CLRB
-.17:
+.16:
 ; Debug: list char = B+0 (used reg = )
 	CLRA
 	PSHS	D
@@ -339,18 +338,18 @@ _main:
 	LEAY	0,S
 	LBSR	lcmp_b
 	LEAS	8,S
-		BNE	.18
-.1A:
+		BNE	.17
+.19:
 ; Debug: logeq int = const $63 to char = [.11+2] (used reg = )
 	LDB	.11+2,U
 	SUBB	#$63
-		BNE	.18
-.19:
-	LDB	#1
-	BRA	.1C
+		BNE	.17
 .18:
+	LDB	#1
+	BRA	.1B
+.17:
 	CLRB
-.1C:
+.1B:
 ; Debug: list char = B+0 (used reg = )
 	CLRA
 	PSHS	D
@@ -372,21 +371,21 @@ _main:
 	JSR	[_fp,U]
 ; Debug: logeq int = const $2A to int = X+0 (used reg = )
 	LEAX	-$2A,X
-		BNE	.1D
-.1F:
+		BNE	.1C
+.1E:
 ; Debug: rootlist int = [s+0] (used reg = )
 	LDX	_s,U
 ; Debug: func () int = [fp+0] (used reg = )
 	JSR	[_fp,U]
 ; Debug: logeq int = const $A to int = X+0 (used reg = )
 	LEAX	-$A,X
-		BNE	.1D
-.1E:
-	LDB	#1
-	BRA	.20
+		BNE	.1C
 .1D:
+	LDB	#1
+	BRA	.1F
+.1C:
 	CLRB
-.20:
+.1F:
 ; Debug: list char = B+0 (used reg = )
 	CLRA
 	PSHS	D
@@ -430,8 +429,8 @@ _main:
 	LEAX	_sd,U
 	LBSR	Fpushd
 	LBSR	Fcomp
-		BNE	.21
-.23:
+		BNE	.20
+.22:
 	LEAS	-8,S
 	LEAS	-8,S
 ; Debug: list double = const (whatever) (used reg = )
@@ -480,13 +479,13 @@ _main:
 	LBSR	Fpushd
 	LBSR	Fcomp
 	LEAS	8,S
-		BNE	.21
-.22:
-	LDB	#1
-	BRA	.24
+		BNE	.20
 .21:
+	LDB	#1
+	BRA	.23
+.20:
 	CLRB
-.24:
+.23:
 ; Debug: list char = B+0 (used reg = )
 	CLRA
 	PSHS	D
@@ -543,8 +542,8 @@ _main:
 	LBSR	Fpushd
 	LBSR	Fcomp
 	LEAS	8,S
-		BNE	.25
-.27:
+		BNE	.24
+.26:
 	LEAS	-8,S
 ; Debug: list double = const (whatever) (used reg = )
 	LDD	#0
@@ -591,13 +590,13 @@ _main:
 	LBSR	Fpushd
 	LBSR	Fcomp
 	LEAS	8,S
-		BNE	.25
-.26:
-	LDB	#1
-	BRA	.28
+		BNE	.24
 .25:
+	LDB	#1
+	BRA	.27
+.24:
 	CLRB
-.28:
+.27:
 ; Debug: list char = B+0 (used reg = )
 	CLRA
 	PSHS	D
@@ -611,15 +610,15 @@ _main:
 ; Debug: gt int = const 2 to int = [g+0] (used reg = )
 	LDD	_g,U
 	SUBD	#2
-		BLE	.2C
-.2D:
+		BLE	.2B
+.2C:
 	LEAX	_dg,U
 	LBSR	Fpushd
-	BRA		.2E
-.2C:
+	BRA		.2D
+.2B:
 	LEAX	_sd,U
 	LBSR	Fpushd
-.2E:
+.2D:
 ; Debug: logeq double = const (whatever) to double (temp) = [S+$A-$A] (used reg = )
 ; Debug: expression subtree swapping
 	LDD	#0
@@ -634,8 +633,8 @@ _main:
 	LBSR	Fpushd
 	LBSR	Fcomp
 	LEAS	8,S
-		BNE	.29
-.2B:
+		BNE	.28
+.2A:
 	LEAS	-8,S
 ; Debug: list int = const 4 (used reg = )
 	LDD	#4
@@ -681,13 +680,13 @@ _main:
 	LBSR	Fpushd
 	LBSR	Fcomp
 	LEAS	8,S
-		BNE	.29
-.2A:
-	LDB	#1
-	BRA	.2F
+		BNE	.28
 .29:
+	LDB	#1
+	BRA	.2E
+.28:
 	CLRB
-.2F:
+.2E:
 ; Debug: list char = B+0 (used reg = )
 	CLRA
 	PSHS	D
@@ -703,26 +702,26 @@ _main:
 ; Debug: logeq int = const $65 to char = [X+1] (used reg = )
 	LDB	1,X
 	SUBB	#$65
-		BNE	.30
-.33:
+		BNE	.2F
+.32:
 ; Debug: rootlist int = const 5 (used reg = )
 	LDX	#5
 ; Debug: func () int = [tfp+0] (used reg = )
 	JSR	[_tfp,U]
 ; Debug: logeq int = const $A to int = X+0 (used reg = )
 	LEAX	-$A,X
-		BNE	.30
-.32:
+		BNE	.2F
+.31:
 ; Debug: logeq int = const 3 to int = [[gp+0]] (used reg = )
 	LDX	[_gp,U]
 	LEAX	-3,X
-		BNE	.30
-.31:
-	LDB	#1
-	BRA	.34
+		BNE	.2F
 .30:
+	LDB	#1
+	BRA	.33
+.2F:
 	CLRB
-.34:
+.33:
 ; Debug: list char = B+0 (used reg = )
 	CLRA
 	PSHS	D
@@ -736,24 +735,24 @@ _main:
 ; Debug: logeq * char = buf+3 to * char = [bp+0] (used reg = )
 	LEAX	_buf+3,U
 	CMPX	_bp,U
-		BNE	.35
-.38:
+		BNE	.34
+.37:
 ; Debug: ptradd int = const 2 to * char = [strs+2] (used reg = )
 	LDX	_strs+2,U
 ; Debug: logeq int = const $6F to char = [X+2] (used reg = )
 	LDB	2,X
 	SUBB	#$6F
-		BNE	.35
-.37:
+		BNE	.34
+.36:
 ; Debug: logeq int = const 0 to * char = [strs+4] (used reg = )
 	LDD	_strs+4,U
-		BNE	.35
-.36:
-	LDB	#1
-	BRA	.39
+		BNE	.34
 .35:
+	LDB	#1
+	BRA	.38
+.34:
 	CLRB
-.39:
+.38:
 ; Debug: list char = B+0 (used reg = )
 	CLRA
 	PSHS	D
@@ -790,11 +789,11 @@ _failures		COMM	2
 _fp		COMM	2
 ___dret		COMM	8
 	LOC	0
-.3A:
-	LEAX	.8,PC
+.39:
+	LEAX	.7,PC
 	STX	.9,U
 	LEAX	.6,PC
-	STX	.7,U
+	STX	.8,U
 	LEAX	_buf+3,U
 	STX	.5,U
 	LEAX	_g,U
@@ -805,6 +804,6 @@ ___dret		COMM	8
 	STX	.2,U
 	RTS
 	LOC	5
-	FDB	.3A
+	FDB	.39
 
 ; 0 errors detected

@@ -37,18 +37,18 @@ LOC	1
 FCC	"one"
 FCB	0
 LOC	3
-FDB	.2+0
 LOC	1
 .3:
 FCC	"two"
 FCB	0
 LOC	3
-FDB	.3+0
 LOC	1
 .4:
 FCC	"three"
 FCB	0
 LOC	3
+FDB	.2+0
+FDB	.3+0
 FDB	.4+0
 ;BCC_EOS
 ; 8 int *ip = &tab[2];
