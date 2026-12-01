@@ -330,6 +330,14 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   JMP after RTS, `PULS ...,PC` or another BRA (cc1's jump over the else after a return).
   libc 349 bytes smaller (57295 to 56946 of its code). Counted with scripts over libc's
   and the tests' `-O -S` output: nothing else common is exactly removable.
+  Counted again 2026-12-01, after the C99 work (libc rebuilt through a wrapper that
+  also writes each module's `-O -S`, and the tests' sources): still nothing. The
+  only reloads of what a register holds have a store between (an `LDX n,S` again
+  after stores through X: 32 in all, about 64 bytes, and removing them would assume
+  the stores can't reach the pointer's own slot, which a char store may); a load
+  straight after a store to the same place is left only where it is volatile; and
+  one BRA to the next line, which a label (ending every match) keeps. More needs
+  cc1 to know what its registers hold.
   or whether two stack offsets overlap, which copt can't. The store/load rules take
   every address for memory, but a line cc1 marks `;BCC_VOLATILE` (below).
 - `doc/basic.md` is "bcc09 for BASIC Programmers" (added 2026-11-10): C taught from Color
