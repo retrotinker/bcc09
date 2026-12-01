@@ -502,8 +502,11 @@ PUBLIC void nextsym()
 						break;
 					}
 #endif
-					if (gsymptr->flags == KEYWORD)
+					if (gsymptr->flags == KEYWORD) {
 						sym = gsymptr->offset.offsym;
+						if (sym == RESTRICTSYM)
+							break;	/* (C99's; ignored) */
+					}
 				}
 				return;
 			case INTCONST:

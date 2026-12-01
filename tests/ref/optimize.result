@@ -28,3 +28,4 @@ ok   timetest runs the same with -O
 ok   declarator runs the same with -O
 ok   swlocal runs the same with -O
 ok   c99test runs the same with -O
+ok   autoinit runs the same with -O

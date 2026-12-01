@@ -1,8 +1,7 @@
 - Add features from C99
-  - done: declarations after statements and in a for, inline (ignored)
-  - designated initializers, compound literals, long long, restrict
-- Initializer lists for automatic arrays and structures (C89 has them;
-  cc1 gives "bad expression")
+  - done: declarations after statements and in a for, inline and
+    restrict (ignored), initializer lists that aren't constants
+  - designated initializers, compound literals, long long
 - Add code generation option for 6309
 - Implement more/better copt rules
 - Plenty more...

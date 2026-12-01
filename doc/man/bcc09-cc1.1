@@ -78,9 +78,17 @@ statement (its variables the loop's own); and
 .B __inline
 or
 .BR __inline__ )
-is accepted and ignored.
-An automatic array or structure can't be given a list of initial
-values.
+and
+.B restrict
+(or
+.B __restrict
+or
+.BR __restrict__ )
+are accepted and ignored.
+An automatic array's or structure's list of initial values (which, as
+in C99, needn't be constants) is stored item by item, the rest
+cleared, or, if every item is a constant and that is smaller, copied
+from an image of the whole with the strings.
 .PP
 Its own preprocessor
 .RB ( \-E )

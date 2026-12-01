@@ -173,6 +173,7 @@ struct typestruct
     char *tname;		/* name of scalar type or constructor */
     struct typelist *listtype;	/* list of member types */
     struct proto *proto;	/* a function type's prototype, or NULL */
+    char isunion;		/* a union (constructor STRUCTU) */
     struct typestruct *nexttype;
 				/* next in list */
     struct typestruct *prevtype;

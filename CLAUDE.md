@@ -245,7 +245,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   functions (`read`/`write` through `I$ReadLn`/`I$WritLn`, with no newline translation:
   decided 2026-11-09, OS-9's lines end with CR; files; `unlink`). `run.sh`
   runs `-Mo` code under `simcrt0.s` with U 0, and modules under `sim6809 --os9`
-  (`os9io.c`, `os9dir.c`, `os9path.c`, and fourteen programs that must run as with `-Mi`: `os9.result`),
+  (`os9io.c`, `os9dir.c`, `os9path.c`, and fifteen programs that must run as with `-Mi`: `os9.result`),
   and `make check-nitros9` runs the same twelve on real NitrOS-9 Level 2 (all the same, since
   2026-11-09). The heap grows after the data area with `F$Mem` (`os9/sbrk.c`; crt0
   keeps `__dbase`/`__dtop`), and the stack has the data area's rest (`objcopy09 -d`).
@@ -503,9 +503,25 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   first clause (`dofor()`: `decl1()` in a level of its own, popped after
   the loop); `inline`, `__inline`, `__inline__` (`INLINEDECL`) accepted
   in `declspec()` and ignored. `c99test.c` (the host's with `-std=gnu99`).
-  Not yet: designated initializers, compound literals, `long long`,
-  `restrict`; and an automatic array or structure still can't have an
-  initializer list (C89's; "bad expression"; TODO).
+  Not yet: designated initializers, compound literals, `long long`.
+- Initializer lists for automatic arrays, structures and unions (C89's;
+  2026-12-01; cc1 said "bad expression", or "initialization of auto
+  arrays is illegal"): `autoinit()` in `declare.c` reads the items first
+  (`autoitem()`/`autoarray()`/`autostruct()`/`autoscalar()`, as the static
+  `inititem()` family; constants and strings kept in the item, so a long
+  list needn't fit in the expression tree; an unsized array gets its size
+  and stack place after), then either assigns each (`autolhs()`: the
+  variable at an offset, indcount 1) and clears the bytes no item gives
+  (stores up to 8 bytes, else `clearstack()`'s CLR ,X+ loop), or, if all
+  are constants and its estimate is smaller, puts the image in `LOC 1`
+  with the strings (`defimage()`; PC-relative under `-Mo`) and copies it
+  (a structure type of its size, `blobtype()`: inline up to 16 bytes, else
+  memcpy). A string into a char array is copied the same way; one exactly
+  the array's length drops its 0, as C allows. Items needn't be constants
+  (C99). A union's list (static ones too) initializes its first member
+  only (`typestruct.isunion`). `restrict`, `__restrict`, `__restrict__`
+  are dropped by the scanner (`RESTRICTSYM`). `autoinit.c` (the host's
+  with `-std=gnu99`).
 - C89's library completed (2026-11-12, phase 1): assert.h (`__assert`; `__ASSERT_DECLARED`
   so it can come again inside a function), setjmp.h (`stdlib/setjmp.s`: S, return
   address, U; PIC), signal.h (`__sighandler_t` typedef, as glibc's; raise() only; SIG_DFL `_exit(128 + sig)`; a handler is reset to SIG_DFL), locale.h
@@ -550,7 +566,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) runs the regression tests. They build the sources in
-  `tests/src/` with this tree's tools and compare every result with the 945 reference
+  `tests/src/` with this tree's tools and compare every result with the 951 reference
   files in `tests/ref/`. `tests/run.sh -u` refreshes the references; read the changed
   files before committing them.
 - The references record current behavior, bugs included. `BUGS` lists the known bugs
@@ -663,7 +679,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   script (also as bcc09 links `-Mi` and `-Mo`) give the same output and map as without.
   `splitprog.c` with `split.ld` (code at $0E00, data at $6000, no symbols defined)
   runs on sim6809, its init functions found through the provided `__seg5DL`.
-- Twenty-three test programs are built again with `-O` and must run the same
+- Twenty-four test programs are built again with `-O` and must run the same
   (`optimize.result`), which checks the copt rules.
 - `pathlen.result`: as09 assembles a file of a 250-character name (it stopped at 64
   characters, and overflowed a buffer for a long module name: fixed 2026-11-09, found

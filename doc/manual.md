@@ -186,11 +186,16 @@ There is no 64-bit integer type.
   parameters' types; `-kr` leaves it out, for K&R C.)
 * **From C99:** `//` comments, `_Bool`, declarations after statements
   in a block and as a `for`'s first clause (`for (int i = 0; i < n;
-  i++)`: `i` is the loop's own), and `inline`, which is accepted and
-  ignored (a `static inline` function is an ordinary `static` one).
+  i++)`: `i` is the loop's own), values that aren't constants in an
+  automatic array's or structure's list, and `inline` and `restrict`,
+  which are accepted and ignored (a `static inline` function is an
+  ordinary `static` one).
 * **An automatic array or structure** (one in a function, not `static`)
-  can't have a list of initial values, such as `int v[3] = { 1, 2, 3 };`:
-  make it `static`, or assign its elements.
+  with a list of initial values, such as `int v[8] = { 1, 2, 3 };`, is
+  set each time its declaration is reached: each value is stored, and
+  the rest cleared; or, when every value is a constant and that makes
+  less code, an image of it kept with the program's code is copied. A
+  table that never changes costs less as a `static` one.
 * **`const` and `volatile`** aren't known to the compiler: the C library's
   headers define them away, so a program that uses them must include one.
 * **Floating point** is in software, exact: every operation gives the
@@ -844,9 +849,9 @@ loads of a byte are. Write `signed char` for -128 to 127.
 integer type (and `intmax_t` in `stdint.h`).
 
 **Which C does it compile?** C89, with prototypes, and from C99 `//`
-comments, `_Bool`, declarations after statements and in a `for`, and
-`inline` (ignored). An array or structure in a function can't have a list
-of initial values unless it is `static`. `const` and `volatile` aren't
+comments, `_Bool`, declarations after statements and in a `for`, lists of
+initial values that aren't constants, and `inline` and `restrict`
+(ignored). `const` and `volatile` aren't
 known to the compiler: the library's headers define them away. `-kr`
 compiles K&R C.
 

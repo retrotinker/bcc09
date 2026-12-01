@@ -83,6 +83,7 @@ PUBLIC struct typestruct *newtype()
 	type->nexttype = type->prevtype = type->sidetype = NULL;
 	type->listtype = NULL;
 	type->proto = NULL;
+	type->isunion = 0;
 	type->tname = "";
 	return type;
 }

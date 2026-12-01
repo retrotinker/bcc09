@@ -557,6 +557,53 @@ bool_pt dataflag;
 	return strlab;
 }
 
+/* define an automatic variable's initial image (bytes) with the strings,
+   where code reaches it as it reaches them */
+
+PUBLIC label_no defimage(bytes, size)
+unsigned char *bytes;
+uoffset_T size;
+{
+	label_no lab;
+	uoffset_T i;
+
+	segment = STRSEG;
+	outstrseg();
+	outnlabel(lab = getlabel());
+	for (i = 0; i < size; i++) {
+		if (i % 16 == 0) {
+			if (i != 0)
+				outnl();
+			defbyte();
+		} else
+			outcomma();
+		outhex((uoffset_T) bytes[i]);
+	}
+	outnl();
+	cseg();
+	return lab;
+}
+
+/* clear size bytes from offset on the stack, in a loop (X and D) */
+
+PUBLIC void clearstack(offset, size)
+offset_T offset;
+uoffset_T size;
+{
+	label_no lab;
+
+	outop2str("LEAX\t");
+	outoffset(offset - sp);
+	outncspregname();
+	loadconst((offset_T) size, DREG);
+	deflabel(lab = getlabel());
+	outop2str("CLR\t,X+");
+	outnl();
+	outop3str("SUBD\t#1");
+	outnl();
+	sbranch(NE, lab);
+}
+
 /* divide D register by a constant if it is easy to do with shifts */
 
 PUBLIC bool_pt diveasy(divisor, uflag)

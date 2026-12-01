@@ -52,9 +52,9 @@ loads of a byte are. Write `signed char` for -128 to 127.
 integer type (and `intmax_t` in `stdint.h`).
 
 **Which C does it compile?** C89, with prototypes, and from C99 `//`
-comments, `_Bool`, declarations after statements and in a `for`, and
-`inline` (ignored). An array or structure in a function can't have a list
-of initial values unless it is `static`. `const` and `volatile` aren't
+comments, `_Bool`, declarations after statements and in a `for`, lists of
+initial values that aren't constants, and `inline` and `restrict`
+(ignored). `const` and `volatile` aren't
 known to the compiler: the library's headers define them away. `-kr`
 compiles K&R C.
 
