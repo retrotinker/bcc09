@@ -1,4 +1,4 @@
-VERSION=0.17.0
+VERSION=0.17.1
 
 PREFIX=/usr/local
 MANDIR=$(PREFIX)/share/man

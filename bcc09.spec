@@ -1,5 +1,5 @@
 Name:           bcc09
-Version:        0.17.0
+Version:        0.17.1
 Release:        1%{?dist}
 Summary:        C compiler, assembler, linker and C library for the Motorola 6809
 
@@ -98,6 +98,13 @@ cp -p libc/math/README README.libm
 %doc doc/rocks.c doc/worm.c
 
 %changelog
+* Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.1-1
+- cc1, copt: volatile keeps every access to an object, also with -O;
+  const is accepted and ignored; coco.h's peek() and poke() and
+  vectrex.h's VIA_t1_cnt_lo are volatile
+- cc1: compound literals at file scope and in static initializers
+  (static objects), and in a do-while's condition
+
 * Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.0-1
 - cc1: from C99, declarations after statements and in a for, designated
   initializers, compound literals, and inline and restrict (ignored)
