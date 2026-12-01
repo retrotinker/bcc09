@@ -113,10 +113,7 @@ struct nodestruct *exp;
 	spmark = sp;
 	makeleaf(exp);
 	symptr = exp->left.symptr;
-	if (symptr->isvol && symptr->indcount != 0 &&
-	    !(symptr->type->constructor & (ARRAY | FUNCTION | STRUCTU)) &&
-	    !(symptr->type->scalar & RSCALAR) && symptr->type != vtype)
-		load(symptr, DREG);	/* (a volatile object is read) */
+	readvol(symptr);	/* (a volatile object is read) */
 	modstk(spmark);
 }
 
@@ -498,6 +495,7 @@ PRIVATE bool_pt isdecl()
 	switch (sym) {
 	case AUTODECL:
 	case DIRECTDECL:
+	case VOLATILEDECL:
 	case ENUMDECL:
 	case EXTERNDECL:
 	case INLINEDECL:

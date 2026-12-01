@@ -877,6 +877,8 @@ struct nodestruct *nodeptr;
 			badlvalue(nodeptr);
 			return errtype;
 		}
+		if (left->tag == LEAF && left->left.symptr->isvol)
+			return volatiletype(pointype(targtype));	/* (&v) */
 		return pointype(targtype);
 	case LOGNOTOP:
 		neednonstruct(left);
@@ -1010,6 +1012,12 @@ struct nodestruct *nodeptr;
 					targtype->nexttype->
 					constructor & VOID)))
 			return right->nodetype;
+		if (targtype->constructor & POINTER &&
+		    right->nodetype->constructor & POINTER &&
+		    targtype->nexttype == right->nodetype->nexttype)
+			/* (the same but for volatile: volatile if either is) */
+			return right->nodetype->volptr ?
+			    volatiletype(targtype) : targtype;
 		if (funcmerge(targtype, right->nodetype) != NULL)
 			return funcmerge(targtype, right->nodetype);
 		error("mismatched types");
@@ -1104,10 +1112,12 @@ register struct nodestruct *nodeptr;
 PRIVATE struct nodestruct *unconvert(nodeptr)
 struct nodestruct *nodeptr;
 {
-	if (nodeptr->nodetype->constructor & (ARRAY | FUNCTION))
-		return
-		    castnode(pointype
-			     (nodeptr->nodetype->constructor & ARRAY ? nodeptr->
-			      nodetype->nexttype : nodeptr->nodetype), nodeptr);
+	if (nodeptr->nodetype->constructor & ARRAY)
+		/* (to a pointer like it: to volatile objects, if they are) */
+		return castnode(nodeptr->nodetype->volptr ?
+				volatiletype(pointype(nodeptr->nodetype->nexttype)) :
+				pointype(nodeptr->nodetype->nexttype), nodeptr);
+	if (nodeptr->nodetype->constructor & FUNCTION)
+		return castnode(pointype(nodeptr->nodetype), nodeptr);
 	return nodeptr;
 }

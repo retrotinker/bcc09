@@ -42,7 +42,9 @@ struct symstruct *source;
 		/* an array that indexing gave (as tab[i] of int tab[2][4]),
 		   which indirec() left as its address: & makes that a
 		   pointer to the array */
-		source->type = pointype(source->type);
+		source->type = source->isvol ?
+		    volatiletype(pointype(source->type)) :
+		    pointype(source->type);
 	else if (source->indcount == 0)
 		bugerror("taking address of non-lvalue");
 	else {
@@ -52,7 +54,9 @@ struct symstruct *source;
 			 !(source->flags & LABELLED)
 			 && *source->name.namep == 0)
 			source->storage = CONSTANT;
-		source->type = pointype(source->type);
+		source->type = source->isvol ?	/* (&v of a volatile v) */
+		    volatiletype(pointype(source->type)) :
+		    pointype(source->type);
 	}
 }
 
@@ -232,7 +236,9 @@ struct symstruct *source;
 		/* (what it points at; or the pointer, if it is read from
 		   memory, [name] or [n,X], and is volatile) */
 		source->isvol = source->type->volptr ||
-		    (source->isvol && source->indcount != 0);
+		    (source->isvol && (source->indcount != 0 ||
+				       source->type->constructor & ARRAY));
+				/* (an array in a volatile structure) */
 		if (!((source->type = source->type->nexttype)->constructor &
 		      (ARRAY | FUNCTION)))
 			++source->indcount;

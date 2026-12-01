@@ -242,7 +242,8 @@ struct typestruct *type;
 	if (scalar & FLOAT)
 		return dtype;
 	if (type->constructor & ARRAY)
-		return pointype(type->nexttype);
+		return type->volptr ? volatiletype(pointype(type->nexttype)) :
+		    pointype(type->nexttype);
 	if (type->constructor & FUNCTION)
 		return pointype(type);
 	return type;

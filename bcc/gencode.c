@@ -368,6 +368,18 @@ register uvalue_t number;
 	return bit;
 }
 
+/* readvol() - read a volatile object whose value isn't used (an
+   expression statement, (void) v, the left of a comma) */
+
+PUBLIC void readvol(symptr)
+struct symstruct *symptr;
+{
+	if (symptr->isvol && symptr->indcount != 0 &&
+	    !(symptr->type->constructor & (ARRAY | FUNCTION | STRUCTU)) &&
+	    !(symptr->type->scalar & RSCALAR) && symptr->type != vtype)
+		load(symptr, DREG);
+}
+
 PUBLIC void makeleaf(exp)
 struct nodestruct *exp;
 {
@@ -404,6 +416,7 @@ struct nodestruct *exp;
 	if ((op_t) op == COMMAOP) {
 		spmark = sp;
 		makeleaf(exp->left.nodeptr);
+		readvol(exp->left.nodeptr->left.symptr);	/* (vi, x) */
 		modstk(spmark);
 		makeleaf(exp->right);
 		exp->tag = LEAF;
@@ -486,12 +499,8 @@ struct nodestruct *exp;
 		assign(source, target);
 		break;
 	case CASTOP:
-		if (source->type->constructor & VOID && target->isvol &&
-		    target->indcount != 0 &&
-		    !(target->type->constructor & (ARRAY | FUNCTION | STRUCTU))
-		    && !(target->type->scalar & RSCALAR))
-			load(target, DREG);	/* ((void) of a volatile object
-						   reads it) */
+		if (source->type->constructor & VOID)
+			readvol(target);	/* ((void) v reads it) */
 		cast(source->type, target);
 		break;
 	case DIVOP:

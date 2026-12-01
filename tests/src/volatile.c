@@ -74,3 +74,35 @@ void args(volatile unsigned char *p, vreg *q, int n)
 	*q = 3;
 	(void)*q;
 }
+
+/* (found by a review: each access below must be marked) */
+volatile struct { int a[3]; int b; } va1;
+volatile union { int i; unsigned char c[2]; } vu1;
+volatile struct { int m[2][2]; } vm1;
+volatile int vi1, varr[3], *vp1;
+int *ip1, xx;
+void hh(void);
+void (*volatile vtab[4])(void);	/* (volatile inside the parentheses) */
+void (*plainf)(void);
+
+void review(void)
+{
+	volatile int *pv;
+
+	va1.a[1] = 4;		/* an array member of a volatile structure */
+	xx = va1.a[1];
+	vu1.c[1] = 3;
+	xx = vu1.c[1];
+	vm1.m[1][1] = 1;
+	xx = vm1.m[1][1];
+	vtab[1] = hh;
+	plainf = vtab[1];
+	*&vi1 = 7;		/* & of a volatile object */
+	xx = *&vi1;
+	(&varr[0])[1] = 8;
+	xx = (&varr[0])[1];
+	xx = (1 ? varr : varr)[1];
+	vi1, xx = 1;		/* a comma's left side is read */
+	pv = xx ? ip1 : vp1;	/* (was "mismatched types") */
+	xx = *pv;
+}

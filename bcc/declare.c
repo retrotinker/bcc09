@@ -102,18 +102,21 @@ PRIVATE struct typestruct *chainprefix(pretype, sufftype)
 struct typestruct *pretype;
 struct typestruct *sufftype;
 {
+	struct typestruct *type;
+
 	if (pretype->nexttype != NULL) {
 		sufftype = chainprefix(pretype->nexttype, sufftype);
 		if (pretype->constructor == FUNCTION)
 			return functype(sufftype, pretype->proto);
 		if (pretype->constructor != ARRAY)
-			return prefix(pretype->constructor, pretype->typesize,
+			type = prefix(pretype->constructor, pretype->typesize,
 				      sufftype);
 		else
-			return prefix(ARRAY,
+			type = prefix(ARRAY,
 				      pretype->typesize /
 				      pretype->nexttype->typesize *
 				      sufftype->typesize, sufftype);
+		return pretype->volptr ? volatiletype(type) : type;
 	}
 	return sufftype;
 }
@@ -317,7 +320,9 @@ PRIVATE struct proto *declproto()
 		}
 		declarator();
 		if (gvartype->constructor == ARRAY)
-			gvartype = pointype(gvartype->nexttype);
+			gvartype = gvartype->volptr ?
+			    volatiletype(pointype(gvartype->nexttype)) :
+			    pointype(gvartype->nexttype);
 		else if (gvartype->constructor == FUNCTION)
 			gvartype = pointype(gvartype);
 		if (n < MAXPARAMS)
@@ -835,7 +840,9 @@ PRIVATE void declfunc()
 			argsp = softsp -= arg1size;
 		}
 #if INT_BIG_ENDIAN
-		if (argsize < itypesize)
+		if (argsize < itypesize &&	/* (a char, promoted; a 1-byte
+						   structure is pushed as it is) */
+		    !(symptr->type->constructor & STRUCTU))
 			argsp += itypesize - argsize;
 		symptr->offset.offi = argsp;
 		argsp += argsize;
@@ -1093,6 +1100,9 @@ struct autoitem {
 	struct symstruct leaf;	/* a leaf (constant, variable, string) */
 	char *string;		/* a string's bytes (size of them) */
 	bool_t done;		/* stored already (as.var) */
+	bool_t zero;		/* a part in braces, or a string's array:
+				   it overrides earlier items for the whole
+				   part, the rest of it zeros (C99 6.7.8) */
 };
 
 struct autostate {
@@ -1149,7 +1159,7 @@ uoffset_T size;
 		owners[i] = NULL;
 	for (item = as.first; item != NULL; item = item->next)
 		for (i = 0; i < item->size && item->offset + i < size; i++)
-			owners[item->offset + i] = item;
+			owners[item->offset + i] = item->zero ? NULL : item;
 	return owners;
 }
 
@@ -1595,7 +1605,14 @@ struct nodestruct *dest;
 		name[4 + i] = "0123456789abcdef"[(count >> (12 - 4 * i)) & 15];
 	name[8] = ')';
 	name[9] = 0;
-	var = addloc(name, type);
+	/* (not in the symbol table: nothing names it, and a loop gives
+	   back the table's space for what its header and body added
+	   without taking it out of the hash chains) */
+	var = qmalloc(sizeof *var + strlen(name));
+	addsym(name, type, var);
+	var->storage = LOCAL;
+	var->level = level;
+	var->prev = NULL;
 	var->offset.offi = softsp = (softsp & type->alignmask) - size;
 	reslocals();
 
@@ -1650,13 +1667,15 @@ struct symstruct *dest;
 		return TRUE;
 	if (item->exp != NULL)
 		return FALSE;
-	if (item->leaf.storage == CONSTANT || item->leaf.flags == REGVAR)
-		return TRUE;
+	if (item->leaf.storage == CONSTANT ||
+	    (item->leaf.flags == REGVAR && item->leaf.indcount == 0))
+		return TRUE;	/* (a register's own value, not through it) */
 	/* (in a loop, an address taken later in it is taken before the
 	   next time round: no local is known to be safe) */
 	return !inloop() && item->leaf.indcount == 1 && !item->leaf.isvol &&
 	    !(item->leaf.type->constructor & (ARRAY | STRUCTU)) &&
 	    (local = localof(&item->leaf)) != NULL && !local->addressed &&
+	    !(local->type->constructor & ARRAY) &&	/* (it decays) */
 	    local != localof(dest);
 }
 
@@ -1832,6 +1851,8 @@ uoffset_T size;
 	item->exp = NULL;
 	item->string = NULL;
 	item->done = FALSE;
+	item->zero = FALSE;
+	item->leaf.storage = 0;
 	*as.last = item;
 	as.last = &item->next;
 	return item;
@@ -1855,8 +1876,11 @@ uoffset_T offset;
 			autoscalar(type, offset);
 		return;
 	}
-	if ((startsym = sym) == LBRACE)
+	if ((startsym = sym) == LBRACE) {
 		nextsym();
+		if (type->constructor & (ARRAY | STRUCTU) && type->typesize != 0)
+			newautoitem(type, offset, type->typesize)->zero = TRUE;
+	}
 	switch (type->constructor) {
 	case ARRAY:
 		autoarray(type, offset, startsym == LBRACE);
@@ -1977,6 +2001,8 @@ bool_pt braced;
 				error("string longer than dimension");
 			length = dimension;	/* (C drops the 0 that won't fit) */
 		}
+		if (dimension != 0)	/* (the whole array, overriding) */
+			newautoitem(type, offset, type->typesize)->zero = TRUE;
 		item = newautoitem(type, offset, length);
 		item->string = ourmalloc(length);
 		memcpy(item->string, constant.value.s, length);

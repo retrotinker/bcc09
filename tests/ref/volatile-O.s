@@ -300,16 +300,161 @@ LDB	[4,S]
 ; 76 }
 PULS	Y,PC
 ; 77 
+; 78  
+; 79 volatile struct { int a[3]; int b; } va1;
+;BCC_EOS
+;BCC_EOS
+;BCC_EOS
+; 80 volatile union { int i; unsigned char c[2]; } vu1;
+;BCC_EOS
+;BCC_EOS
+;BCC_EOS
+; 81 volatile struct { int m[2][2]; } vm1;
+;BCC_EOS
+;BCC_EOS
+; 82 volatile int vi1, varr[3], *vp1;
+;BCC_EOS
+; 83 int *ip1, xx;
+;BCC_EOS
+; 84 void hh() __proto();
+;BCC_EOS
+; 85 void (*volatile vtab[4])() __proto();	 
+;BCC_EOS
+; 86 void (*plainf)() __proto();
+;BCC_EOS
+; 87 
+; 88 void review() __proto()
+; 89 {
+EXPORT	_review
+_review:
+; 90 	volatile int *pv;
+;BCC_EOS
+; 91 
+; 92 	va1.a[1] = 4;		 
+LEAS	-2,S
+; Debug: eq int = const 4 to int = [va1+2] (used reg = )
+LDD	#4
+STD	>_va1+2
+;BCC_VOLATILE
+;BCC_EOS
+; 93 	xx = va1.a[1];
+; Debug: eq int = [va1+2] to int = [xx+0] (used reg = )
+LDD	>_va1+2
+;BCC_VOLATILE
+STD	>_xx
+;BCC_EOS
+; 94 	vu1.c[1] = 3;
+; Debug: eq int = const 3 to unsigned char = [vu1+1] (used reg = )
+LDB	#3
+STB	>_vu1+1
+;BCC_VOLATILE
+;BCC_EOS
+; 95 	xx = vu1.c[1];
+; Debug: eq unsigned char = [vu1+1] to int = [xx+0] (used reg = )
+LDB	>_vu1+1
+;BCC_VOLATILE
+CLRA
+STD	>_xx
+;BCC_EOS
+; 96 	vm1.m[1][1] = 1;
+; Debug: eq int = const 1 to int = [vm1+6] (used reg = )
+LDD	#1
+STD	>_vm1+6
+;BCC_VOLATILE
+;BCC_EOS
+; 97 	xx = vm1.m[1][1];
+; Debug: eq int = [vm1+6] to int = [xx+0] (used reg = )
+LDD	>_vm1+6
+;BCC_VOLATILE
+STD	>_xx
+;BCC_EOS
+; 98 	vtab[1] = hh;
+; Debug: eq () void = hh+0 to * () void = [vtab+2] (used reg = )
+LDX	#_hh
+STX	>_vtab+2
+;BCC_VOLATILE
+;BCC_EOS
+; 99 	plainf = vtab[1];
+; Debug: eq * () void = [vtab+2] to * () void = [plainf+0] (used reg = )
+LDX	>_vtab+2
+;BCC_VOLATILE
+STX	>_plainf
+;BCC_EOS
+; 100 	*&vi1 = 7;		 
+; Debug: eq int = const 7 to int = [vi1+0] (used reg = )
+LDD	#7
+STD	>_vi1
+;BCC_VOLATILE
+;BCC_EOS
+; 101 	xx = *&vi1;
+; Debug: eq int = [vi1+0] to int = [xx+0] (used reg = )
+LDD	>_vi1
+;BCC_VOLATILE
+STD	>_xx
+;BCC_EOS
+; 102 	(&varr[0])[1] = 8;
+; Debug: eq int = const 8 to int = [varr+2] (used reg = )
+LDD	#8
+STD	>_varr+2
+;BCC_VOLATILE
+;BCC_EOS
+; 103 	xx = (&varr[0])[1];
+; Debug: eq int = [varr+2] to int = [xx+0] (used reg = )
+LDD	>_varr+2
+;BCC_VOLATILE
+STD	>_xx
+;BCC_EOS
+; 104 	xx = (1 ? varr : varr)[1];
+; Debug: eq int = [varr+2] to int = [xx+0] (used reg = )
+LDD	>_varr+2
+;BCC_VOLATILE
+STD	>_xx
+;BCC_EOS
+; 105 	vi1, xx = 1;		 
+LDD	>_vi1
+;BCC_VOLATILE
+; Debug: eq int = const 1 to int = [xx+0] (used reg = )
+LDD	#1
+STD	>_xx
+BEQ	.5
+.6:
+LDX	>_ip1
+BRA	.7
+.5:
+LDX	>_vp1
+.7:
+; Debug: eq * int = X+0 to * int pv = [S+2-2] (used reg = )
+STX	0,S
+;BCC_EOS
+; 107 	xx = *pv;
+; Debug: eq int pv = [[S+2-2]] to int = [xx+0] (used reg = )
+LDD	[0,S]
+;BCC_VOLATILE
+STD	>_xx
+;BCC_EOS
+; 108 }
+PULS	Y,PC
+; 109 
 LOC	3
+_ip1		COMM	2
+_vu1		COMM	2
 _ticks		COMM	2
 _vviap		COMM	2
 _plain		COMM	2
 _one		COMM	1
 _viap		COMM	2
+_vm1		COMM	8
+_vi1		COMM	2
 _ctrl		COMM	2
 _big		COMM	4
 _vp		COMM	2
+_va1		COMM	8
 _rp		COMM	2
+_vtab		COMM	8
+_varr		COMM	6
 _vvia		COMM	3
+_plainf		COMM	2
+_xx		COMM	2
+_vp1		COMM	2
 _ring		COMM	4
 ; 0 errors detected

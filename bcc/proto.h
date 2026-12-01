@@ -171,6 +171,7 @@ struct symstruct *dretsym P((void));
 void dretcopy P((offset_T offset));
 fastin_pt highbit P((uvalue_t number));
 void makeleaf P((struct nodestruct *exp));
+void readvol P((struct symstruct * symptr));
 
 /* genloads.c */
 void addoffset P((struct symstruct *source));
