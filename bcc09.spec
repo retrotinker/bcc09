@@ -1,5 +1,5 @@
 Name:           bcc09
-Version:        0.17.1
+Version:        0.17.2
 Release:        1%{?dist}
 Summary:        C compiler, assembler, linker and C library for the Motorola 6809
 
@@ -98,6 +98,14 @@ cp -p libc/math/README README.libm
 %doc doc/rocks.c doc/worm.c
 
 %changelog
+* Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.2-1
+- cc1: a structure's value (a call's result, *p) in an initializer list
+  initializes that part, and a long list of values that aren't
+  constants no longer overflows the expression tree
+- cc1: a compound literal assigned is stored straight into its
+  destination when that comes to the same as making and copying it
+- Docs: volatile for hardware, and the C99 parts, in the guides and FAQ
+
 * Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.1-1
 - cc1, copt: volatile keeps every access to an object, also with -O;
   const is accepted and ignored; coco.h's peek() and poke() and
