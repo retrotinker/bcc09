@@ -135,6 +135,7 @@ struct symstruct
     indn_t indcount;
     sc_t flags;
     scopelev_t level;
+    char isvol;			/* volatile: each access is kept (copt) */
     struct symstruct *next;
     struct symstruct **prev;
     struct typestruct *type;
@@ -174,6 +175,9 @@ struct typestruct
     struct typelist *listtype;	/* list of member types */
     struct proto *proto;	/* a function type's prototype, or NULL */
     char isunion;		/* a union (constructor STRUCTU) */
+    char volptr;		/* a pointer or array whose object(s) are
+				   volatile */
+    struct typestruct *voltwin;	/* this type with volptr set */
     struct typestruct *nexttype;
 				/* next in list */
     struct typestruct *prevtype;

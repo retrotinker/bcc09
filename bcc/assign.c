@@ -31,7 +31,9 @@ struct symstruct *target;
 		bugerror("botched lvalue");
 		return;
 	}
-	if (source->storage != target->storage || source->indcount != target->indcount || source->level != target->level || source->offset.offi != target->offset.offi	/* kludge union cmp */
+	if (target->isvol	/* (a volatile object is written, even with
+				   itself) */
+	    || source->storage != target->storage || source->indcount != target->indcount || source->level != target->level || source->offset.offi != target->offset.offi	/* kludge union cmp */
 	    || source->type != target->type
 	    || ((source->storage & (LOCAL | GLOBAL)
 		 || source->level == OFFKLUDGELEVEL)

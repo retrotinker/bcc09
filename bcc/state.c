@@ -106,8 +106,15 @@ struct nodestruct *exp;
 {
 	offset_T spmark;
 
+	struct symstruct *symptr;
+
 	spmark = sp;
 	makeleaf(exp);
+	symptr = exp->left.symptr;
+	if (symptr->isvol && symptr->indcount != 0 &&
+	    !(symptr->type->constructor & (ARRAY | FUNCTION | STRUCTU)) &&
+	    !(symptr->type->scalar & RSCALAR) && symptr->type != vtype)
+		load(symptr, DREG);	/* (a volatile object is read) */
 	modstk(spmark);
 }
 

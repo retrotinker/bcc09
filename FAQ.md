@@ -54,14 +54,14 @@ integer type (and `intmax_t` in `stdint.h`).
 **Which C does it compile?** C89, with prototypes, and from C99 `//`
 comments, `_Bool`, declarations after statements and in a `for`, lists of
 initial values that aren't constants, designated initializers, compound
-literals (in a function's code), and `inline` and `restrict` (ignored). `const` and `volatile` aren't
-known to the compiler: the library's headers define them away. `-kr`
-compiles K&R C.
+literals (in a function's code), and `inline` and `restrict` (ignored).
+`volatile` works; `const` is accepted and ignored. `-kr` compiles K&R C.
 
 **A program that reads a hardware register gets the wrong value with `-O`.**
-With no `volatile`, the optimizer takes a register written and then read
-straight back to hold what was written. Compile the code that does that
-without `-O` (`bcc09-copt(1)`).
+Declare the register `volatile`: `-O`'s optimizer takes any other place
+written and then read straight back to hold what was written, and so
+doesn't read it again. `peek()` and `poke()` in `coco.h` are `volatile`
+already.
 
 ## Size and speed
 

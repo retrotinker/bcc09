@@ -13,12 +13,7 @@
 #define __P(x) x
 #define __const const
 
-/* bcc09 understands ANSI prototypes (through unproto), but not const or
-   volatile */
-#ifdef __BCC__
-#define const
-#define volatile
-#endif
+/* (bcc09's cc1 knows const, which it ignores, and volatile) */
 
 #else /* K&R */
 

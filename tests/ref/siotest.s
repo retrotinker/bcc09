@@ -8,11 +8,11 @@
 ; 8  
 ; 9 # 6 "../prefix.tmp/share/bcc09/include/features.h"
 ; 6  
-; 7 # 17
-; 17  
-; 18 # 32
-; 32  
-; 33 # 5 "../prefix.tmp/share/bcc09/include/sys/types.h"
+; 7 # 16
+; 16  
+; 17 # 27
+; 27  
+; 28 # 5 "../prefix.tmp/share/bcc09/include/sys/types.h"
 ; 5  
 ; 6 # 6 "../prefix.tmp/share/bcc09/include/features.h"
 ; 6  
@@ -110,20 +110,20 @@
 ;BCC_EOS
 ; 119 extern size_t fread () __proto(void*,size_t,size_t,FILE*);
 ;BCC_EOS
-; 120 extern size_t fwrite () __proto(void*,size_t,size_t,FILE*);
+; 120 extern size_t fwrite () __proto(const  void*,size_t,size_t,FILE*);
 ;BCC_EOS
 ; 121 
-; 122 extern FILE *fopen () __proto(char*,char*);
+; 122 extern FILE *fopen () __proto(const  char*,const  char*);
 ;BCC_EOS
-; 123 extern int remove () __proto(char*);
+; 123 extern int remove () __proto(const  char*);
 ;BCC_EOS
-; 124 extern int rename () __proto(char*,char*);	 
+; 124 extern int rename () __proto(const  char*,const  char*);	 
 ;BCC_EOS
-; 125 extern FILE *fdopen () __proto(int,char*);
+; 125 extern FILE *fdopen () __proto(int,const  char*);
 ;BCC_EOS
-; 126 extern FILE *freopen  () __proto(char*,char*,FILE*);
+; 126 extern FILE *freopen  () __proto(const  char*,const  char*,FILE*);
 ;BCC_EOS
-; 127 extern FILE *__fopen () __proto(char*,int,FILE*,char*);
+; 127 extern FILE *__fopen () __proto(const  char*,int,FILE*,const  char*);
 ;BCC_EOS
 ; 128 
 ; 129 extern int fseek () __proto(FILE*,long,int);
@@ -134,16 +134,16 @@
 ;BCC_EOS
 ; 132 typedef long fpos_t;
 ;BCC_EOS
-; 133 extern int fgetpos () __proto(FILE*,fpos_t*);
+; 133 extern int fgetpos (
+; 133 ) __proto(FILE*,fpos_t*);
 ;BCC_EOS
-; 134 extern int fsetpos () __proto(FILE*,fpos_t*);
+; 134 extern int fsetpos () __proto(FILE*,const  fpos_t*);
 ;BCC_EOS
 ; 135 
 ; 136 
 ; 137 
 ; 138  
-; 139 
-; 139 extern void perror () __proto(char*);
+; 139 extern void perror () __proto(const  char*);
 ;BCC_EOS
 ; 140 
 ; 141 extern char *tmpnam () __proto(char*);
@@ -151,40 +151,40 @@
 ; 142 extern FILE *tmpfile () __proto();
 ;BCC_EOS
 ; 143 
-; 144 extern int fputs () __proto(char*,FILE*);
+; 144 extern int fputs () __proto(const  char*,FILE*);
 ;BCC_EOS
-; 145 extern int puts () __proto(char*);
+; 145 extern int puts () __proto(const  char*);
 ;BCC_EOS
 ; 146 
-; 147 extern int printf () __proto(char*,...);
+; 147 extern int printf () __proto(const  char*,...);
 ;BCC_EOS
-; 148 extern int fprintf () __proto(FILE*,char*,...);
+; 148 extern int fprintf () __proto(FILE*,const  char*,...);
 ;BCC_EOS
-; 149 extern int sprintf () __proto(char*,char*,...);
+; 149 extern int sprintf () __proto(char*,const  char*,...);
 ;BCC_EOS
-; 150 extern int snprintf () __proto(char*,size_t,char*,...);
+; 150 extern int snprintf () __proto(char*,size_t,const  char*,...);
 ;BCC_EOS
 ; 151  
-; 152 extern int vprintf () __proto(char*,char*);
+; 152 extern int vprintf () __proto(const  char*,char*);
 ;BCC_EOS
-; 153 extern int vfprintf () __proto(FILE*,char*,char*);
+; 153 extern int vfprintf () __proto(FILE*,const  char*,char*);
 ;BCC_EOS
-; 154 extern int vsprintf () __proto(char*,char*,char*);
+; 154 extern int vsprintf () __proto(char*,const  char*,char*);
 ;BCC_EOS
-; 155 extern int vsnprintf () __proto(char*,size_t,char*,char*);
+; 155 extern int vsnprintf () __proto(char*,size_t,const  char*,char*);
 ;BCC_EOS
 ; 156 
-; 157 extern int scanf () __proto(char*,...);
+; 157 extern int scanf () __proto(const  char*,...);
 ;BCC_EOS
-; 158 extern int fscanf () __proto(FILE*,char*,...);
+; 158 extern int fscanf () __proto(FILE*,const  char*,...);
 ;BCC_EOS
-; 159 extern int sscanf () __proto(char*,char*,...);
+; 159 extern int sscanf () __proto(const  char*,const  char*,...);
 ;BCC_EOS
-; 160 extern int vscanf () __proto(char*,char*);
+; 160 extern int vscanf () __proto(const  char*,char*);
 ;BCC_EOS
-; 161 extern int vfscanf () __proto(FILE*,char*,char*);
+; 161 extern int vfscanf () __proto(FILE*,const  char*,char*);
 ;BCC_EOS
-; 162 extern int vsscanf () __proto(char*,char*,char*);
+; 162 extern int vsscanf () __proto(const  char*,const  char*,char*);
 ;BCC_EOS
 ; 163 # 6 "../prefix.tmp/share/bcc09/include/errno.h"
 ; 6  
@@ -209,44 +209,44 @@
 ;BCC_EOS
 ; 19 # 13 "../prefix.tmp/share/bcc09/include/string.h"
 ; 13  
-; 14 extern size_t strlen () __proto(char* __str);
+; 14 extern size_t strlen () __proto(const  char* __str);
 ;BCC_EOS
 ; 15 
-; 16 extern char * strcat () __proto(char*,char*);
+; 16 extern char * strcat () __proto(char*,const  char*);
 ;BCC_EOS
-; 17 extern char * strcpy () __proto(char*,char*);
+; 17 extern char * strcpy () __proto(char*,const  char*);
 ;BCC_EOS
-; 18 extern int strcmp () __proto(char*,char*);
+; 18 extern int strcmp () __proto(const  char*,const  char*);
 ;BCC_EOS
 ; 19 
-; 20 extern char * strncat () __proto(char*,char*,size_t);
+; 20 extern char * strncat () __proto(char*,const  char*,size_t);
 ;BCC_EOS
-; 21 extern char * strncpy () __proto(char*,char*,size_t);
+; 21 extern char * strncpy () __proto(char*,const  char*,size_t);
 ;BCC_EOS
-; 22 extern int strncmp () __proto(char*,char*,size_t);
+; 22 extern int strncmp () __proto(const  char*,const  char
+; 22 *,size_t);
 ;BCC_EOS
 ; 23 
-; 24 extern char * strchr () __proto(char*,int);
+; 24 extern char * strchr () __proto(const  char*,int);
 ;BCC_EOS
-; 25 extern char * strrchr () __proto(char*,int);
+; 25 extern char * strrchr () __proto(const  char*,int);
 ;BCC_EOS
-; 26 extern char * strdup () __proto(char*);
+; 26 extern char * strdup () __proto(const  char*);
 ;BCC_EOS
 ; 27 
 ; 28  
-; 29 extern void * memcpy () __proto(void*,void*,size_t);
+; 29 extern void * memcpy () __proto(void*,const  void*,size_t);
 ;BCC_EOS
-; 30 extern void * memccpy () __proto(void*,void*,int,size_t);
+; 30 extern void * memccpy () __proto(void*,const  void*,int,size_t);
 ;BCC_EOS
-; 31 extern void * memchr () _
-; 31 _proto(void*,int,size_t);
+; 31 extern void * memchr () __proto(const  void*,int,size_t);
 ;BCC_EOS
 ; 32 extern void * memset () __proto(void*,int,size_t);
 ;BCC_EOS
-; 33 extern int memcmp () __proto(void*,void*,size_t);
+; 33 extern int memcmp () __proto(const  void*,const  void*,size_t);
 ;BCC_EOS
 ; 34 
-; 35 extern void * memmove () __proto(void*,void*,size_t);
+; 35 extern void * memmove () __proto(void*,const  void*,size_t);
 ;BCC_EOS
 ; 36 
 ; 37  
@@ -257,25 +257,25 @@
 ; 42 
 ; 43 
 ; 44  
-; 45 extern char * strpbrk () __proto(char *,char *);
+; 45 extern char * strpbrk () __proto(const  char *,const  char *);
 ;BCC_EOS
-; 46 extern char * strsep () __proto(char **,char *);
+; 46 extern char * strsep () __proto(char **,const  char *);
 ;BCC_EOS
-; 47 extern char * strstr () __proto(char *,char *);
+; 47 extern char * strstr () __proto(const  char *,const  char *);
 ;BCC_EOS
-; 48 extern char * strtok () __proto(char *,char *);
+; 48 extern char * strtok () __proto(char *,const  char *);
 ;BCC_EOS
-; 49 extern size_t strcspn () __proto(char *,char *);
+; 49 extern size_t strcspn () __proto(const  char *,const  char *);
 ;BCC_EOS
-; 50 extern size_t strspn () __proto(char *,char *);
+; 50 extern size_t strspn () __proto(const  char *,const  char *);
 ;BCC_EOS
 ; 51 
 ; 52 extern char * strerror () __proto(int);
 ;BCC_EOS
 ; 53  
-; 54 extern int strcmp  () __proto(char *,char *);
+; 54 extern int strcmp  () __proto(const  char *,const  char *);
 ;BCC_EOS
-; 55 extern size_t strxfrm () __proto(char *,char *,size_t);
+; 55 extern size_t strxfrm () __proto(char *,const  char *,size_t);
 ;BCC_EOS
 ; 56 # 5 "../prefix.tmp/share/bcc09/include/unistd.h"
 ; 5  
@@ -289,7 +289,7 @@
 ; 22  
 ; 23 extern ssize_t read () __proto(int,void *,size_t);
 ;BCC_EOS
-; 24 extern ssize_t write () __proto(int,void *,size_t);
+; 24 extern ssize_t write () __proto(int,const  void *,size_t);
 ;BCC_EOS
 ; 25 extern int close () __proto(int);
 ;BCC_EOS
@@ -297,11 +297,11 @@
 ;BCC_EOS
 ; 27 extern int isatty () __proto(int);
 ;BCC_EOS
-; 28 extern int unlink () __proto(char *);
+; 28 extern int unlink () __proto(const  char *);
 ;BCC_EOS
-; 29 extern int chdir () __proto(char *);	 
+; 29 extern int chdir () __proto(const  char *);	 
 ;BCC_EOS
-; 30 extern int rmdir () __proto(char *);	 
+; 30 extern int rmdir () __proto(const  char *);	 
 ;BCC_EOS
 ; 31 extern char *getcwd () __proto(char *,size_t);	 
 ;BCC_EOS
@@ -369,13 +369,14 @@ _output:
 ; 25 	char buf[(256) ];
 ;BCC_EOS
 ; 26 
-; 27 	ok(1,puts("puts")>= 0);
+; 27 	ok(1,puts("puts")>= 0
 	LEAS	-$100,S
 	LOC	1
 .4:
 	FCC	"puts"
 	FCB	0
 	LOC	0
+; 27 );
 ; Debug: rootlist * char = .4+0 (used reg = )
 	LDX	#.4
 ; Debug: func () int = puts+0 (used reg = )
@@ -590,8 +591,7 @@ _output:
 ;BCC_EOS
 ; 38 
 ; 39 	 
-; 40 	ok(5,setvbuf(stdout,(char *)0
-; 40 ,0x02	  ,0)== 0);
+; 40 	ok(5,setvbuf(stdout,(char *)0,0x02	  ,0)== 0);
 ; Debug: list unsigned int = const 0 (used reg = )
 	LDD	#0
 	PSHS	D
@@ -1411,7 +1411,8 @@ _input:
 	JSR	>_ok
 	LEAS	2,S
 ;BCC_EOS
-; 84 	ok(22,(((stdin)->bufpos >= (stdin)->bufread)? fgetc(stdin):		    (*(stdin)->bufpos++))== 'x' && (((stdin)->bufpos >= (stdin)->bufread)? fgetc(stdin):		    (*(stdin)->bufpos++))== (-1));
+; 84 	ok(22,(((stdin)->bufpos >= (stdin)->bufread)? fgetc(stdin):		    (*(stdin)->bufpos++))== 'x' && (((stdin)->bufpos >= (s
+; 84 tdin)->bufread)? fgetc(stdin):		    (*(stdin)->bufpos++))== (-1));
 ; Debug: ge * unsigned char = [stdin+2] to * unsigned char = [stdin+0] (used reg = )
 	LDX	>_stdin
 	CMPX	>_stdin+2
@@ -1693,8 +1694,7 @@ _files:
 	JSR	>_fprintf
 	LEAS	2,S
 ;BCC_EOS
-; 104 	ok(33,fcl
-; 104 ose(fp1)== 0);
+; 104 	ok(33,fclose(fp1)== 0);
 ; Debug: rootlist * struct __stdio_file fp1 = [S+4-2] (used reg = )
 	LDX	2,S
 ; Debug: func () int = fclose+0 (used reg = )

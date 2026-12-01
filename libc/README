@@ -148,8 +148,8 @@ fail with errno ENOMEM, and malloc returns NULL.  A program that needs a
 deeper stack after it has filled the heap should raise __heap_margin
 first.
 
-bcc09 doesn't understand const or volatile: features.h defines them
-away when __BCC__ is defined, as bcc09 does.  Each routine that a program may need on its
+bcc09's cc1 ignores const and keeps every access to a volatile object;
+coco.h's peek() and poke() are volatile.  Each routine that a program may need on its
 own is in its own module, since ld09 only loads the members of a
 library that something refers to.
 

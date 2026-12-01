@@ -30,7 +30,7 @@
 #define MAXEXPR 500
 #endif
 #define MAXLOCAL 100
-#define NKEYWORDS 46
+#define NKEYWORDS 52
 #ifdef NOFLOAT
 #define NSCALTYPES 11
 #else
@@ -74,6 +74,7 @@ PRIVATE struct symstruct constemplate = {
 	0,			/* indcount */
 	0,			/* flags */
 	EXPRLEVEL,		/* level */
+	0,			/* isvol */
 	NULL,			/* next */
 	NULL,			/* prev */
 	NULL,			/* type, init later to itype */
@@ -101,6 +102,12 @@ PRIVATE struct keywordstruct keywords[NKEYWORDS] = {
 	{"restrict", RESTRICTSYM,},
 	{"__restrict", RESTRICTSYM,},
 	{"__restrict__", RESTRICTSYM,},
+	{"const", RESTRICTSYM,},
+	{"__const", RESTRICTSYM,},
+	{"__const__", RESTRICTSYM,},
+	{"volatile", VOLATILEDECL,},
+	{"__volatile", VOLATILEDECL,},
+	{"__volatile__", VOLATILEDECL,},
 
 	{"asm", ASMSYM,},
 	{"break", BREAKSYM,},
@@ -250,6 +257,7 @@ register struct symstruct *symptr;
 	else
 		symptr->indcount = 1;
 	symptr->flags = 0;
+	symptr->isvol = 0;
 	symptr->next = NULL;
 	symptr->type = type;
 	symptr->offset.offi = 0;

@@ -505,7 +505,8 @@ PUBLIC void nextsym()
 					if (gsymptr->flags == KEYWORD) {
 						sym = gsymptr->offset.offsym;
 						if (sym == RESTRICTSYM)
-							break;	/* (C99's; ignored) */
+							break;	/* (restrict and
+								   const: ignored) */
 					}
 				}
 				return;

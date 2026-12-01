@@ -22,6 +22,8 @@ PRIVATE bool_t argsallowed;	/* nonzero to allow args in declarator */
 #define MAXPARAMS 32
 PRIVATE sym_t gvarsc;		/* sc flags of last identifier declared */
 PRIVATE bool_t gvardirect;	/* and if it was declared __direct */
+PRIVATE bool_t gvarvol;		/* and if the object declared, so far, is
+				   volatile */
 PRIVATE char gvar2name[2 + NAMESIZE];	/* space for structure keys and .. */
 
 #define gvarname (gvar2name + 2)	/* last identifier declared */
@@ -149,6 +151,7 @@ PRIVATE void declaf()
 	char ogvarname[NAMESIZE];
 	sym_t ogvarsc;
 	bool_t ogvardirect;
+	bool_t ogvarvol;
 	struct symstruct *ogvarsymptr;
 	struct typestruct *ogvartype;
 #endif
@@ -164,6 +167,7 @@ PRIVATE void declaf()
 		strcpy(ogvarname, gvarname);
 		ogvarsc = gvarsc;
 		ogvardirect = gvardirect;
+	ogvarvol = gvarvol;
 		ogvarsymptr = gvarsymptr;
 		ogvartype = gvartype;
 		if (declspec()) {
@@ -219,6 +223,7 @@ PRIVATE void declaf()
 		strcpy(gvarname, ogvarname);
 		gvarsc = ogvarsc;
 		gvardirect = ogvardirect;
+	gvarvol = ogvarvol;
 		gvarsymptr = ogvarsymptr;
 		gvartype = ogvartype;
 #endif /* TESTING_PROTOTYPES */
@@ -257,6 +262,8 @@ PRIVATE void declaf()
 				gvartype->typesize = 1;
 			}
 		gvartype = prefix(ARRAY, asize * gvartype->typesize, gvartype);
+		if (gvarvol)	/* (an array of volatile objects) */
+			gvartype = volatiletype(gvartype);
 	}
 }
 
@@ -268,6 +275,7 @@ PRIVATE struct proto *declproto()
 	char ogvarname[NAMESIZE];
 	sym_t ogvarsc;
 	bool_t ogvardirect;
+	bool_t ogvarvol;
 	struct symstruct *ogvarsymptr;
 	struct typestruct *ogvartype;
 	bool_t oargsallowed;
@@ -279,6 +287,7 @@ PRIVATE struct proto *declproto()
 	strcpy(ogvarname, gvarname);
 	ogvarsc = gvarsc;
 	ogvardirect = gvardirect;
+	ogvarvol = gvarvol;
 	ogvarsymptr = gvarsymptr;
 	ogvartype = gvartype;
 	oargsallowed = argsallowed;
@@ -320,6 +329,7 @@ PRIVATE struct proto *declproto()
 	strcpy(gvarname, ogvarname);
 	gvarsc = ogvarsc;
 	gvardirect = ogvardirect;
+	gvarvol = ogvarvol;
 	gvarsymptr = ogvarsymptr;
 	gvartype = ogvartype;
 	argsallowed = oargsallowed;
@@ -343,9 +353,14 @@ PRIVATE void declarg()
 		multidecl(gvarname);
 	else {
 		gvarsymptr->flags = INITIALIZED;	/* flag otherwise unused for locals */
-		if (gvartype->constructor & (ARRAY | POINTER))
-			gvartype = pointype(gvartype->nexttype);
+		if (gvartype->constructor & (ARRAY | POINTER)) {
+			if (gvartype->volptr)
+				gvartype = volatiletype(pointype(gvartype->nexttype));
+			else
+				gvartype = pointype(gvartype->nexttype);
+		}
 		gvarsymptr->type = gvartype;
+		gvarsymptr->isvol = gvarvol;
 		if (gvarsc == REGDECL && regdecl())
 			regarg = TRUE;
 	}
@@ -426,14 +441,17 @@ struct typelist **ptypelist;
 	value_t fwidth;
 	offset_T offset;
 	scalar_t scalar = 0;
+	bool_t basevol;
 
 	offset = *psoffset;
 	declspec();
 	if (gvarsc != NULLDECL)
 		error("illegal type name");
 	basetype = gvartype;
+	basevol = gvarvol;
 	while (sym != SEMICOLON && sym != EOFSYM) {
 		gvartype = basetype;
+		gvarvol = basevol;
 		declarator();
 		fieldwidth = -1;
 		if (sym == COLON) {
@@ -483,6 +501,7 @@ struct typelist **ptypelist;
 				(gvarsymptr =
 				 addlorg(gvar2name, gvartype))->storage =
 		       NOSTORAGE;
+				gvarsymptr->isvol = gvarvol;
 				structype->alignmask &= gvartype->alignmask;
 				offset = (gvarsymptr->offset.offi =
 					  (offset +
@@ -528,6 +547,7 @@ PRIVATE bool_pt declspec()
 
 	gvarsc = NULLDECL;
 	gvardirect = FALSE;
+	gvarvol = FALSE;
 	gvartype = itype;
 	nsigned = nunsigned = ntype = nsc = 0;
 	while (TRUE) {
@@ -600,6 +620,10 @@ PRIVATE bool_pt declspec()
 			gvardirect = TRUE;
 			nextsym();
 			break;
+		case VOLATILEDECL:
+			gvarvol = TRUE;
+			nextsym();
+			break;
 		case INLINEDECL:	/* (accepted, and ignored) */
 			inlinespec = TRUE;
 			nextsym();
@@ -609,6 +633,8 @@ PRIVATE bool_pt declspec()
 				goto break2;
 			++ntype;
 			gvartype = gsymptr->type;
+			if (gsymptr->isvol)	/* (a volatile type's name) */
+				gvarvol = TRUE;
 			nextsym();
 			break;
 		case SIGNDECL:
@@ -652,7 +678,7 @@ break2:
 		if (nsc > 1)
 			error("multiple storage classes in declaration");
 	}
-	if ((gvardirect || inlinespec) && ntype == 0)
+	if ((gvardirect || inlinespec || gvarvol) && ntype == 0)
 		ntype = 1;
 	if (ntype > 1)
 		error("multiple types in declaration");
@@ -665,6 +691,7 @@ PRIVATE struct typestruct *declsu()
 {
 	sym_t ogvarsc;
 	bool_t ogvardirect;
+	bool_t ogvarvol;
 	offset_T soffset;
 	offset_T struclength;
 	sym_t susym;
@@ -692,6 +719,7 @@ PRIVATE struct typestruct *declsu()
 	nextsym();
 	ogvarsc = gvarsc;
 	ogvardirect = gvardirect;
+	ogvarvol = gvarvol;
 	struclength = soffset = 0;
 	typelist = NULL;
 	while (sym != RBRACE && sym != EOFSYM) {
@@ -710,6 +738,7 @@ PRIVATE struct typestruct *declsu()
 	rbrace();
 	gvarsc = ogvarsc;
 	gvardirect = ogvardirect;
+	gvarvol = ogvarvol;
 	return structype;
 }
 
@@ -832,12 +861,15 @@ PRIVATE void idecllist()
 	struct typestruct *inittype;
 	scopelev_t levelmark;
 	uoffset_T newoffset;
+	bool_t basevol;
 
 	argsallowed = level == GLBLEVEL;
 	levelmark = level;
 	basetype = gvartype;
+	basevol = gvarvol;
 	while (sym != SEMICOLON) {
 		gvartype = basetype;
+		gvarvol = basevol;
 		declarator();
 		if (gvarname[0] == 0)
 			needvarname();
@@ -913,6 +945,8 @@ PRIVATE void idecllist()
 				    (softsp & gvartype->alignmask) -
 				    gvartype->typesize;
 		}
+		if (level != ARGLEVEL && gvarsymptr != NULL && gvarvol)
+			gvarsymptr->isvol = TRUE;	/* (each access kept) */
 		/* __direct: a variable, global or static */
 		if (gvardirect) {
 			if (gvartype->constructor == FUNCTION)
@@ -2021,20 +2055,34 @@ PRIVATE void rdeclarator()
 	while (sym == STAR) {
 		nextsym();
 		gvartype = pointype(gvartype);
+		if (gvarvol)	/* (a pointer to a volatile object) */
+			gvartype = volatiletype(gvartype);
+		gvarvol = FALSE;
+		while (sym == VOLATILEDECL) {	/* (the pointer itself) */
+			nextsym();
+			gvarvol = TRUE;
+		}
 	}
 	if (sym == LPAREN) {
 		struct typestruct *pretype;
 		struct typestruct *sufftype;
+		bool_t basevol;
+		bool_t innervol;
 
 		nextsym();
 		sufftype = gvartype;
 		gvartype = ctype;
+		basevol = gvarvol;
+		gvarvol = FALSE;
 		rdeclarator();
 		rparen();
+		innervol = gvarvol;
+		gvarvol = basevol;
 		pretype = gvartype;
 		gvartype = sufftype;
 		declaf();
 		gvartype = chainprefix(pretype, gvartype);
+		gvarvol = innervol;
 	} else if (sym == IDENT || sym == TYPEDEFNAME) {
 		strcpy(gvarname, gsname);
 		gvarsymptr = gsymptr;
@@ -2087,6 +2135,7 @@ PUBLIC struct typestruct *typename()
 	char ogvarname[NAMESIZE];
 	sym_t ogvarsc;
 	bool_t ogvardirect;
+	bool_t ogvarvol;
 	struct symstruct *ogvarsymptr;
 	struct typestruct *ogvartype;
 	struct typestruct *type;
@@ -2098,6 +2147,7 @@ PUBLIC struct typestruct *typename()
 	strcpy(ogvarname, gvarname);
 	ogvarsc = gvarsc;
 	ogvardirect = gvardirect;
+	ogvarvol = gvarvol;
 	ogvarsymptr = gvarsymptr;
 	ogvartype = gvartype;
 	if (declspec()) {
@@ -2110,6 +2160,7 @@ PUBLIC struct typestruct *typename()
 	strcpy(gvarname, ogvarname);
 	gvarsc = ogvarsc;
 	gvardirect = ogvardirect;
+	gvarvol = ogvarvol;
 	gvarsymptr = ogvarsymptr;
 	gvartype = ogvartype;
 	return type;

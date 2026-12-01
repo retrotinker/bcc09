@@ -56,6 +56,7 @@ struct line_s {
 	struct line_s *prev;
 	struct line_s *next;
 	int comment_flg;
+	int volatile_flg;	/* reaches a volatile object: never matched */
 };
 
 /* Struct containing one rule */
@@ -192,6 +193,18 @@ static struct line_s *readlist(FILE * fp, int quit, int comment)
 		lp->prev = last_line;
 		lp->next = NULL;
 		lp->comment_flg = (comment != NOCHAR && *cp == comment);
+		lp->volatile_flg = 0;
+		/* cc1 puts ;BCC_VOLATILE after a line that reaches a
+		   volatile object, so that no rule changes it */
+		if (lp->comment_flg && strcmp(cp + 1, "BCC_VOLATILE") == 0) {
+			struct line_s *vp;
+
+			for (vp = last_line; vp != NULL && vp->comment_flg;
+			     vp = vp->prev)
+				;
+			if (vp != NULL)
+				vp->volatile_flg = 1;
+		}
 		if (first_line == NULL)
 			first_line = lp;
 		if (last_line != NULL)
@@ -725,7 +738,7 @@ static struct line_s *optline(struct line_s *cur)
 		/* Scan through pattern texts and match them against the input file */
 		ins = cur;
 		pat = rp->old;
-		while (ins != NULL && pat != NULL && (ins->comment_flg || (	/* (pat->text[0]=='%' || ins->text[0]==pat->text[0]) && */
+		while (ins != NULL && pat != NULL && (ins->comment_flg || (!ins->volatile_flg &&	/* (pat->text[0]=='%' || ins->text[0]==pat->text[0]) && */
 										  match
 										  (ins->
 										   text,
@@ -776,6 +789,7 @@ static struct line_s *optline(struct line_s *cur)
 				lp2->next = NULL;
 				lp2->prev = lp1;
 				lp2->comment_flg = 0;
+				lp2->volatile_flg = 0;
 				if (lp1 != NULL)
 					lp1->next = lp2;
 				else

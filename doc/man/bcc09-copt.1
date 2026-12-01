@@ -126,11 +126,13 @@ ST%1	%2,%3
 .SH NOTES
 rules.6809's rules take every address for memory: a load straight
 after a store to the same address goes.
-A program that writes a hardware register and reads it straight back
-(cc1 has no
-.BR volatile )
-gets the value it wrote, not the register's: compile that code without
-.BR \-O .
+But a line followed by a comment line
+.B ;BCC_VOLATILE
+(which cc1 writes after each line that reaches a
+.B volatile
+object) is never part of a match, so a hardware register declared
+.B volatile
+is read as the program says.
 .SH EXIT STATUS
 0, or 1 if a file can't be read or written.
 .SH SEE ALSO

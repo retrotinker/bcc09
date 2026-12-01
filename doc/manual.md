@@ -201,8 +201,14 @@ There is no 64-bit integer type.
   the rest cleared; or, when every value is a constant and that makes
   less code, an image of it kept with the program's code is copied. A
   table that never changes costs less as a `static` one.
-* **`const` and `volatile`** aren't known to the compiler: the C library's
-  headers define them away, so a program that uses them must include one.
+* **`volatile`** keeps every access to an object, in the order the
+  program makes them, also with `-O`: declare a hardware register, or a
+  variable an interrupt handler changes, `volatile`, as in `#define PIA0
+  (*(volatile unsigned char *)0xFF00)`. (A read whose value isn't used,
+  `PIA0;` or `(void)PIA0;`, is made too.) `coco.h`'s `peek()` and `poke()`
+  are `volatile`, as is `vectrex.h`'s `VIA_t1_cnt_lo`.
+* **`const`** is accepted and ignored: nothing stops a program writing a
+  `const` object.
 * **Floating point** is in software, exact: every operation gives the
   correctly rounded result IEEE 754 calls for, the same as a host's
   hardware, with infinities, NaNs and denormals; every comparison with a
@@ -856,14 +862,14 @@ integer type (and `intmax_t` in `stdint.h`).
 **Which C does it compile?** C89, with prototypes, and from C99 `//`
 comments, `_Bool`, declarations after statements and in a `for`, lists of
 initial values that aren't constants, designated initializers, compound
-literals (in a function's code), and `inline` and `restrict` (ignored). `const` and `volatile` aren't
-known to the compiler: the library's headers define them away. `-kr`
-compiles K&R C.
+literals (in a function's code), and `inline` and `restrict` (ignored).
+`volatile` works; `const` is accepted and ignored. `-kr` compiles K&R C.
 
 **A program that reads a hardware register gets the wrong value with `-O`.**
-With no `volatile`, the optimizer takes a register written and then read
-straight back to hold what was written. Compile the code that does that
-without `-O` (`bcc09-copt(1)`).
+Declare the register `volatile`: `-O`'s optimizer takes any other place
+written and then read straight back to hold what was written, and so
+doesn't read it again. `peek()` and `poke()` in `coco.h` are `volatile`
+already.
 
 ## Size and speed
 

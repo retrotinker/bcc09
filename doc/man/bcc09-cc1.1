@@ -89,6 +89,26 @@ An automatic array's or structure's list of initial values (which, as
 in C99, needn't be constants) is stored item by item, the rest
 cleared, or, if every item is a constant and that is smaller, copied
 from an image of the whole with the strings.
+.B volatile
+(or
+.B __volatile
+or
+.BR __volatile__ )
+keeps every access to an object: each line of assembly that reaches
+one is followed by a line
+.BR ;BCC_VOLATILE ,
+which tells
+.BR bcc09\-copt (1)
+to leave it alone; and a volatile object whose value is unused (an
+expression statement, or a cast to
+.BR void )
+is read.
+.B const
+(or
+.B __const
+or
+.BR __const__ )
+is accepted and ignored.
 Any list may have C99's designators,
 .BI [ index ]\~=
 and

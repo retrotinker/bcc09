@@ -486,6 +486,12 @@ struct nodestruct *exp;
 		assign(source, target);
 		break;
 	case CASTOP:
+		if (source->type->constructor & VOID && target->isvol &&
+		    target->indcount != 0 &&
+		    !(target->type->constructor & (ARRAY | FUNCTION | STRUCTU))
+		    && !(target->type->scalar & RSCALAR))
+			load(target, DREG);	/* ((void) of a volatile object
+						   reads it) */
 		cast(source->type, target);
 		break;
 	case DIVOP:

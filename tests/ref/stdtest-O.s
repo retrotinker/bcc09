@@ -6,11 +6,11 @@
 ; 9  
 ; 10 # 6 "../prefix.tmp/share/bcc09/include/features.h"
 ; 6  
-; 7 # 17
-; 17  
-; 18 # 32
-; 32  
-; 33 # 16 "../prefix.tmp/share/bcc09/include/ctype.h"
+; 7 # 16
+; 16  
+; 17 # 27
+; 27  
+; 28 # 16 "../prefix.tmp/share/bcc09/include/ctype.h"
 ; 16 extern	unsigned char	__ctype[];
 ;BCC_EOS
 ; 17 # 27
@@ -72,17 +72,17 @@
 ;BCC_EOS
 ;BCC_EOS
 ; 20 
-; 21 extern int atoi () __proto(char *);
+; 21 extern int atoi () __proto(const  char *);
 ;BCC_EOS
-; 22 extern long atol () __proto(char *);
+; 22 extern long atol () __proto(const  char *);
 ;BCC_EOS
-; 23 extern long strtol () __proto(char *,char **,int);
+; 23 extern long strtol () __proto(const  char *,char **,int);
 ;BCC_EOS
-; 24 extern unsigned long strtoul () __proto(char *,char **,int);
+; 24 extern unsigned long strtoul () __proto(const  char *,char **,int);
 ;BCC_EOS
-; 25 extern double strtod () __proto(char *,char **);
+; 25 extern double strtod () __proto(const  char *,char **);
 ;BCC_EOS
-; 26 extern double atof () __proto(char *);
+; 26 extern double atof () __proto(const  char *);
 ;BCC_EOS
 ; 27 
 ; 28 extern int abs () __proto(int);
@@ -101,7 +101,7 @@
 ; 36 
 ; 37 # 35
 ; 35 
-; 36 () __proto(void *,void *,size_t,size_t
+; 36 () __proto(const  void *,const  void *,size_t,size_t
 ; 37 # 35 "../prefix.tmp/share/bcc09/include/stdlib.h"
 ; 35 ,
 ; 36 int (*)());
@@ -113,11 +113,11 @@
 ;BCC_EOS
 ; 40 extern void * realloc () __proto(void *,size_t);
 ;BCC_EOS
-; 41 extern void free () __proto(void *);
+; 41 exter
+; 41 n void free () __proto(void *);
 ;BCC_EOS
 ; 42 
-; 43 extern int atexit () __
-; 43 proto(void (*)());
+; 43 extern int atexit () __proto(void (*)());
 ;BCC_EOS
 ; 44 extern void exit () __proto(int);
 ;BCC_EOS
@@ -133,21 +133,21 @@
 ; 50 
 ; 51 
 ; 52  
-; 53 extern char * getenv () __proto(char *);
+; 53 extern char * getenv () __proto(const  char *);
 ;BCC_EOS
-; 54 extern int system () __proto(char *);
+; 54 extern int system () __proto(const  char *);
 ;BCC_EOS
 ; 55 
 ; 56  
-; 57 extern int mblen () __proto(char *,size_t);
+; 57 extern int mblen () __proto(const  char *,size_t);
 ;BCC_EOS
-; 58 extern int mbtowc () __proto(wchar_t *,char *,size_t);
+; 58 extern int mbtowc () __proto(wchar_t *,const  char *,size_t);
 ;BCC_EOS
 ; 59 extern int wctomb () __proto(char *,wchar_t);
 ;BCC_EOS
-; 60 extern size_t mbstowcs () __proto(wchar_t *,char *,size_t);
+; 60 extern size_t mbstowcs () __proto(wchar_t *,const  char *,size_t);
 ;BCC_EOS
-; 61 extern size_t wcstombs () __proto(char *,wchar_t *,size_t);
+; 61 extern size_t wcstombs () __proto(char *,const  wchar_t *,size_t);
 ;BCC_EOS
 ; 62 
 ; 63  
@@ -175,43 +175,44 @@
 ; 11 
 ; 12 
 ; 13  
-; 14 extern size_t strlen () __proto(char* __str);
+; 14 extern size_t strlen () __proto(const  char* __str);
 ;BCC_EOS
 ; 15 
-; 16 extern char * strcat () __proto(char*,char*);
+; 16 extern char * strcat () __proto(char*,const  char*);
 ;BCC_EOS
-; 17 extern char * strcpy () __proto(char*,char*);
+; 17 extern char * strcpy () __proto(char*,const  char*);
 ;BCC_EOS
-; 18 extern int strcmp () __proto(char*,char*);
+; 18 extern int strcmp () __proto(const  char*,const  char*);
 ;BCC_EOS
 ; 19 
-; 20 extern char * strncat () __proto(char*,char*,size_t);
+; 20 extern char * strncat () __proto(char*,const  char*,size_t);
 ;BCC_EOS
-; 21 extern char * strncpy () __proto(char*,char*,size_t);
+; 21 extern char * strncpy () __proto(char*,const  char*,size_t);
 ;BCC_EOS
-; 22 extern int strncmp () __proto(char*,char*,size_t);
+; 22 extern int strncmp () __proto(const  char*,const  char*,size_t);
 ;BCC_EOS
 ; 23 
-; 24 extern char * strchr () __proto(char*,int);
+; 24 extern char * strchr () __proto(const  char*,int);
 ;BCC_EOS
-; 25 extern char * strrchr () __proto(char*,int);
+; 25 extern char * strrchr () __proto(const  char*,int);
 ;BCC_EOS
-; 26 extern char * strdup () __proto(char*);
+; 26 extern char * strdup () __proto(const  char*);
 ;BCC_EOS
 ; 27 
 ; 28  
-; 29 extern void * memcpy () __proto(void*,void*,size_t);
+; 29 extern void * memcpy () __proto(void*,const  void*,size_t);
 ;BCC_EOS
-; 30 extern void * memccpy () __proto(void*,void*,int,size_t);
+; 30 extern void * memccpy () __proto(void*,const  void*,int,size_t);
 ;BCC_EOS
-; 31 extern void * memchr () __proto(void*,int,size_t);
+; 31 extern void * memchr () __proto(const  void*,int,size_t);
 ;BCC_EOS
 ; 32 extern void * memset () __proto(void*,int,size_t);
 ;BCC_EOS
-; 33 extern int memcmp () __proto(void*,void*,size_t);
+; 33 extern int memcmp () 
+; 33 __proto(const  void*,const  void*,size_t);
 ;BCC_EOS
 ; 34 
-; 35 extern void * memmove () __proto(void*,void*,size_t);
+; 35 extern void * memmove () __proto(void*,const  void*,size_t);
 ;BCC_EOS
 ; 36 
 ; 37  
@@ -222,26 +223,25 @@
 ; 42 
 ; 43 
 ; 44  
-; 45 extern char * strpbrk () __proto(char *,char *);
+; 45 extern char * strpbrk () __proto(const  char *,const  char *);
 ;BCC_EOS
-; 46 extern char * strsep () __proto(char **,char *);
+; 46 extern char * strsep () __proto(char **,const  char *);
 ;BCC_EOS
-; 47 extern ch
-; 47 ar * strstr () __proto(char *,char *);
+; 47 extern char * strstr () __proto(const  char *,const  char *);
 ;BCC_EOS
-; 48 extern char * strtok () __proto(char *,char *);
+; 48 extern char * strtok () __proto(char *,const  char *);
 ;BCC_EOS
-; 49 extern size_t strcspn () __proto(char *,char *);
+; 49 extern size_t strcspn () __proto(const  char *,const  char *);
 ;BCC_EOS
-; 50 extern size_t strspn () __proto(char *,char *);
+; 50 extern size_t strspn () __proto(const  char *,const  char *);
 ;BCC_EOS
 ; 51 
 ; 52 extern char * strerror () __proto(int);
 ;BCC_EOS
 ; 53  
-; 54 extern int strcmp  () __proto(char *,char *);
+; 54 extern int strcmp  () __proto(const  char *,const  char *);
 ;BCC_EOS
-; 55 extern size_t strxfrm () __proto(char *,char *,size_t);
+; 55 extern size_t strxfrm () __proto(char *,const  char *,size_t);
 ;BCC_EOS
 ; 56 # 15 "stdtest.c"
 ; 15 extern int putchar();
@@ -783,7 +783,7 @@ STD	0,S
 ;BCC_EOS
 JMP	.29
 ;BCC_EOS
-; 87 			case 6: r = (!!((__ctype[1+(unsigned char)c])&(0x02		  |0x04		  |0x01		  |0x20		  |0x80		  ))) ; break;
+; 87 			case 6: r = (!!((__ctype[1+(unsigned char)c])&(0x02		  |0x04		  |0x01		  |0x20		  |0x80		  ))) ; brea
 .44:
 ; Debug: add unsigned char c = [S+6-3] to int = const 1 (used reg = )
 ; Debug: expression subtree swapping
@@ -808,6 +808,7 @@ CLRB
 CLRA
 STD	0,S
 ;BCC_EOS
+; 87 k;
 JMP	.29
 ;BCC_EOS
 ; 88 			case 7: r = (!!((__ctype[1+(unsigned char)c])&0x20		  )) ; break;
@@ -954,8 +955,7 @@ TFR	D,X
 ; Debug: func () int = putchar+0 (used reg = )
 JSR	>_putchar
 ;BCC_EOS
-; 94 			
-; 94 if ((c & 63)== 63)
+; 94 			if ((c & 63)== 63)
 ; Debug: and int = const $3F to int c = [S+6-4] (used reg = )
 LDB	3,S
 ANDB	#$3F
@@ -2196,7 +2196,8 @@ LDX	#$16
 JSR	>_ok
 LEAS	2,S
 ;BCC_EOS
-; 183 		ok(23,strtol("2147483648",&end,10)== 2147483647L 
+; 183 		ok(23,strtol("2147483648
+; 183 ",&end,10)== 2147483647L 
 LOC	1
 .C2:
 FCC	"2147483648"
@@ -2364,8 +2365,7 @@ LOC	1
 FCC	"4294967295"
 FCB	0
 LOC	0
-; 192 		   && errno == 0)
-; 192 ;
+; 192 		   && errno == 0);
 ; Debug: list int = const $A (used reg = )
 LDD	#$A
 PSHS	D
@@ -3417,7 +3417,8 @@ STD	0,S
 ;BCC_EOS
 ; 269 	int c[50];
 ;BCC_EOS
-; 270 	struct rec k, *rp;
+; 270 	struct re
+; 270 c k, *rp;
 ;BCC_EOS
 ; 271 
 ; 272 	qsort(a,n,sizeof(a[0]),icmp);
@@ -3611,8 +3612,7 @@ LEAX	$E,S
 JSR	>_qsort
 LEAS	6,S
 ;BCC_EOS
-; 285 	ok(63,sorted(c,50)&& c[0] == 0 && c[
-; 285 49] == 49);
+; 285 	ok(63,sorted(c,50)&& c[0] == 0 && c[49] == 49);
 ; Debug: list int = const $32 (used reg = )
 LDD	#$32
 PSHS	D

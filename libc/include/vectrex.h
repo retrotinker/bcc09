@@ -150,7 +150,8 @@ int Random();			/* 0 to 255 */
 #define Vec_Expl_Flag	__VEC_U8(0xC867)  /* $80: start an explosion */
 #define Vec_Num_Players	__VEC_U8(0xC879)  /* Select_Game()'s choices */
 #define Vec_Num_Game	__VEC_U8(0xC87A)
-#define VIA_t1_cnt_lo	__VEC_U8(0xD004)  /* the scale of moves and lines */
+#define VIA_t1_cnt_lo	(*(volatile unsigned char *)0xD004)  /* the scale
+					   of moves and lines (a register) */
 
 /* the BIOS's tunes */
 #define Music1		((void *)0xFD0D)

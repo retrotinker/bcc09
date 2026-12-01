@@ -84,6 +84,8 @@ PUBLIC struct typestruct *newtype()
 	type->listtype = NULL;
 	type->proto = NULL;
 	type->isunion = 0;
+	type->volptr = 0;
+	type->voltwin = NULL;
 	type->tname = "";
 	return type;
 }
@@ -92,6 +94,26 @@ PUBLIC void outntypechar(type)
 struct typestruct *type;
 {
 	outnbyte(*type->tname);
+}
+
+/* a pointer or array type like type, whose object(s) are volatile */
+
+PUBLIC struct typestruct *volatiletype(type)
+struct typestruct *type;
+{
+	struct typestruct *twin;
+
+	if (type->volptr || !(type->constructor & (ARRAY | POINTER)))
+		return type;
+	if (type->voltwin == NULL) {
+		twin = newtype();
+		*twin = *type;
+		twin->volptr = 1;
+		twin->voltwin = NULL;
+		twin->prevtype = twin->sidetype = NULL;	/* (none from it yet) */
+		type->voltwin = twin;
+	}
+	return type->voltwin;
 }
 
 PUBLIC struct typestruct *pointype(type)

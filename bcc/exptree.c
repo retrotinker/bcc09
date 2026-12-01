@@ -407,6 +407,9 @@ struct nodestruct *p2;
 		return p1;
 	case CASTOP:
 		needspv(p2);
+		if (p2->nodetype->constructor & VOID && target->isvol &&
+		    target->indcount != 0)
+			goto node1;	/* (code reads the volatile object) */
 		if (p1->nodetype == p2->nodetype) {
 			p1->flags &= ~LVALUE;
 			return p1;

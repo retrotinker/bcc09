@@ -1,6 +1,6 @@
-## Redundant STx ... ; LDx ...  (This takes every address for memory: a
-## hardware register written and read straight back isn't read; cc1 has
-## no volatile, and bcc09-copt(1) says so.)
+## Redundant STx ... ; LDx ...  (This takes every address for memory; a
+## line that reaches a volatile object, which cc1 follows with
+## ;BCC_VOLATILE, is never matched.)
 
 # Exclude indexed with pre/post inc/decrement
 ST%1	%2,%[X|Y|U|S]3

@@ -151,6 +151,7 @@ enum scan_states
     DIRECTDECL,
     INLINEDECL,
     RESTRICTSYM,
+    VOLATILEDECL,
 
     ASMSYM,
     BREAKSYM,

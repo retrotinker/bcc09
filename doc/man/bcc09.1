@@ -53,14 +53,11 @@ and
 .BR inline ,
 .B restrict
 (which are ignored), designated initializers and compound literals.
-The compiler doesn't know
+.B volatile
+keeps every access to an object, also with
+.BR \-O ;
 .B const
-and
-.BR volatile :
-the C library's headers define them away (in features.h), so a program
-that uses them must include one of the headers (or
-.BI \-D const=\c
-).
+is accepted and ignored.
 .PP
 A file's suffix says what it is:
 .TP

@@ -6,6 +6,7 @@
 #include "byteord.h"
 #include "condcode.h"
 #include "gencode.h"
+#include "output.h"
 #include "reg.h"
 #include "sc.h"
 #include "scan.h"
@@ -223,6 +224,10 @@ struct symstruct *source;
 	else {
 		if (source->storage & ALLDATREGS)
 			transfer(source, getindexreg());
+		/* (what it points at; or the pointer, if it is read from
+		   memory, [name] or [n,X], and is volatile) */
+		source->isvol = source->type->volptr ||
+		    (source->isvol && source->indcount != 0);
 		if (!((source->type = source->type->nexttype)->constructor &
 		      (ARRAY | FUNCTION)))
 			++source->indcount;
@@ -554,6 +559,8 @@ struct symstruct *adr;
 	bool_t indflag;
 	bool_t dpdirect;
 
+	if (adr->isvol && adr->indcount != 0)
+		volatileline = TRUE;	/* (outnl() marks the line) */
 	indflag = FALSE;
 	outtab();
 	if (adr->indcount >= MAXINDIRECT && (adr->indcount & 1) == 0) {
@@ -881,6 +888,10 @@ PUBLIC void struc(source, target)
 struct symstruct *source;
 struct symstruct *target;
 {
+	char isvol;
+
+	isvol = target->isvol | source->isvol;	/* (a volatile structure's
+						   members, and volatile ones) */
 	address(target);
 	if (source->offset.offi != 0 || source->level == OFFKLUDGELEVEL) {
 		if (target->indcount != 0 || target->level == OFFKLUDGELEVEL)
@@ -893,6 +904,7 @@ struct symstruct *target;
 		target->type = pointype(source->type);	/* lost by = */
 		indirec(target);
 	}
+	target->isvol = isvol;
 }
 
 PUBLIC void transfer(source, targreg)

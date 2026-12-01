@@ -325,7 +325,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   libc 349 bytes smaller (57295 to 56946 of its code). Counted with scripts over libc's
   and the tests' `-O -S` output: nothing else common is exactly removable.
   or whether two stack offsets overlap, which copt can't. The store/load rules take
-  every address for memory (no `volatile`): the copt man page says so.
+  every address for memory, but a line cc1 marks `;BCC_VOLATILE` (below).
 - `doc/basic.md` is "bcc09 for BASIC Programmers" (added 2026-11-10): C taught from Color
   BASIC, chapter by chapter, with `coco.h`; `make docs` (`doc/mkbasic.sh`) makes
   `doc/basic.pdf`, committed and packaged. `tests/run.sh` compiles and links every
@@ -583,13 +583,28 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   Disk BASIC's (`cb/disk.c`) rewrites the 11-byte name, same drive; `cbfile.c`. With
   it C89's library is complete (but on sim6809 and the Vectrex, which have no files).
 - `bcc09` defines `__BCC__` (as dev86's headers expect), `__6809__`, `__STDC__` and a
-  macro for the `-M` target (`__SIM6809__` for `-Mi`). `cc1` doesn't understand `const` or `volatile`;
-  `libc/include/features.h` defines them away. `char` is unsigned.
+  macro for the `-M` target (`__SIM6809__` for `-Mi`). `cc1` ignores `const`
+  (dropped by the scanner, as `restrict`) and keeps `volatile` (below).
+- `volatile` (2026-12-01): not on scalar types (cc1 compares them by
+  pointer: `== sctype` and so on), but a symbol's `isvol` (a variable,
+  member or typedef declared volatile; `gvarvol` in declare.c, through
+  declarators: a `*` after a volatile object makes the twin pointer type,
+  `volatiletype()`, `typestruct.volptr`, cached in `voltwin`; arrays too)
+  and the access's: `indirec()` sets `isvol` from the pointer's `volptr`
+  (or keeps it while a volatile pointer is read from memory), `struc()`
+  carries it to members. `outnnadr()` sets `volatileline` for a memory
+  operand, and `outnl()` writes `;BCC_VOLATILE` after the line; copt
+  marks the line before such a comment `volatile_flg` and never matches
+  it. An unused volatile value is loaded (`evalexpression()`, and a cast
+  to void: kept from folding in `node()`, loaded in gencode's CASTOP),
+  and `assign()` writes a volatile object even from itself. features.h no
+  longer defines them away (K&R still does). `coco.h`'s peek()/poke() and
+  `vectrex.h`'s `VIA_t1_cnt_lo` are volatile. `volatile.c` (-S, -O -S). `char` is unsigned.
 
 ## Tests
 
 - `make check` (or `tests/run.sh`) runs the regression tests. They build the sources in
-  `tests/src/` with this tree's tools and compare every result with the 957 reference
+  `tests/src/` with this tree's tools and compare every result with the 966 reference
   files in `tests/ref/`. `tests/run.sh -u` refreshes the references; read the changed
   files before committing them.
 - The references record current behavior, bugs included. `BUGS` lists the known bugs

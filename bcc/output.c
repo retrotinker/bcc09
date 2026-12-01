@@ -380,6 +380,11 @@ PUBLIC void outnl()
 		outhex(getlc());
 	}
 	outbyte('\n');
+	if (volatileline) {
+		/* (copt leaves the line before it alone) */
+		volatileline = FALSE;
+		outstr(";BCC_VOLATILE\n");
+	}
 }
 
 /* print opcode and newline, bump lc by 1 */

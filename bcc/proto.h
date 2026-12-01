@@ -376,6 +376,7 @@ struct typestruct *addstruct P((char *structname));
 struct typestruct *iscalartotype P((scalar_pt scalar));
 struct typestruct *newtype P((void));
 void outntypechar P((struct typestruct *type));
+struct typestruct *volatiletype P((struct typestruct * type));
 struct typestruct *pointype P((struct typestruct *type));
 struct typestruct *functype P((struct typestruct *type, struct proto *proto));
 struct typestruct *funcmerge P((struct typestruct *t1, struct typestruct *t2));

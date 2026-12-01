@@ -27,7 +27,7 @@ void locate(int row, int col);	/* the cursor: row 0-15, column 0-31 */
 int joystk(int n);		/* 0-63; n 0-1 right x, y, 2-3 left */
 void sound(int tone, int duration);  /* tone 1-255, in 1/15 seconds */
 
-#define peek(a)		(*(unsigned char *)(a))
-#define poke(a, v)	(*(unsigned char *)(a) = (v))
+#define peek(a)		(*(volatile unsigned char *)(a))
+#define poke(a, v)	(*(volatile unsigned char *)(a) = (v))
 
 #endif
