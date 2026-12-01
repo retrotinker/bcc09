@@ -225,6 +225,12 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
     byte for byte, and falls through as the BIOS does for the rest; `veclist.c`'s last
     Intensity_a (3F) checks them; `xvec.c`'s results[5] ($3F) on the real BIOS
     (`VIA_t1_cnt_lo` reads the timer, not its latch, so a scale can't be read back).
+    The guides and games were checked against the C99 work (2026-12-01):
+    their text now gives `volatile` for hardware and the C99 parts; the
+    games' code stays as it was (a compound literal assigned to a
+    structure is built on the stack and copied: more code and stack than
+    the member stores, in 874 bytes of RAM; `for (int i...)` costs
+    nothing, copt merging the LEAS, but gains nothing either).
     `doc/rocks.c` (2026-11-11; in bcc09-doc) is an example game (asteroids: turn,
     thrust, fire; 8.8 positions whose high bytes wrap the screen; 2K): `make check`
     builds it (`rocks.img`, its header from `asm()`), and `check-vectrex` plays it

@@ -20,8 +20,10 @@ wrote your own commands in assembly. *bcc09* is a C compiler for the
 `.CMD` file that you copy to a FLEX disk and run like any other command.
 
 * **The C is C89,** with prototypes, `void`, structure assignment and
-  the rest, and a C library with `stdio`, `string.h`, `stdlib.h`,
-  `malloc`, and `math.h`, built for FLEX.
+  the rest, and much of C99 (declarations anywhere, designated
+  initializers, compound literals, `//` comments, `_Bool`), and a C
+  library with `stdio`, `string.h`, `stdlib.h`, `malloc`, and `math.h`,
+  built for FLEX.
 * **FLEX is underneath:** the terminal through `INCH` and `PUTCHR` (so
   `P` and `O` redirect a program's output), files through the FMS, and
   FLEX's other routines through a few lines of assembly.

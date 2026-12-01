@@ -544,6 +544,13 @@ screen[0] = 42;		/* the same as poke(0x400, 42) */
 
 `0x400` is hexadecimal, as `&H400` is in BASIC: 1024.
 
+For the CoCo's own hardware, the PIAs from `&HFF00` up, say `volatile`:
+`volatile unsigned char *pia = (volatile unsigned char *)0xFF00;`. It
+tells the compiler that the memory changes by itself, so each `pia[0]`
+in the program reads it again, even with `-O`, which would otherwise
+take a value it has just stored to still be there. `peek` and `poke`
+are `volatile` already.
+
 ## The joysticks
 
 `joystk(n)` is `JOYSTK(n)`: 0 to 63, `n` 0 and 1 for the right joystick's

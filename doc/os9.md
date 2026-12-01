@@ -23,8 +23,10 @@ any other command.
 * **The modules are OS-9's own kind:** position-independent and
   reentrant, so one copy in memory serves every process that runs it.
 * **The C is C89,** with prototypes, `void`, structure assignment and
-  the rest, and a C library with `stdio`, `string.h`, `stdlib.h`,
-  `malloc`, and `math.h`, built for OS-9.
+  the rest, and much of C99 (declarations anywhere, designated
+  initializers, compound literals, `//` comments, `_Bool`), and a C
+  library with `stdio`, `string.h`, `stdlib.h`, `malloc`, and `math.h`,
+  built for OS-9.
 * **The system is there:** files and directories through RBF, the
   terminal through SCF, the heap through `F$Mem`, and any system call
   you need through a few lines of assembly.

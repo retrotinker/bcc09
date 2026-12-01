@@ -903,7 +903,9 @@ used most (section 4.1).
 
 **How do I PEEK and POKE?** Through a pointer to the address: `POKE
 1024,65` is `*(unsigned char *)1024 = 65;`, and `X=PEEK(&HFF00)` is
-`x = *(unsigned char *)0xFF00;`. `coco.h` has `peek()` and `poke()` too.
+`x = *(volatile unsigned char *)0xFF00;`: `volatile` for hardware, so
+that `-O` reads it every time. `coco.h` has `peek()` and `poke()` too,
+`volatile` both.
 
 **How do I call a ROM routine, or my own machine language?** Write a
 function in assembly (section 7.2), or put instructions in a C function
@@ -923,7 +925,9 @@ call (section 4.1).
 `interrupt` keyword. A few lines of assembly can call a C function and
 return with `RTI`; an IRQ has saved every register, but an FIRQ only PC
 and CC, so its handler must push D, X, Y and U first. Such a C function
-mustn't use `__direct` variables (section 4.1).
+mustn't use `__direct` variables (section 4.1), and a variable it shares
+with the rest of the program should be `volatile`, so that a loop waiting
+for it to change reads it each time round.
 
 **How much memory does `malloc()` get?** The heap runs from the end of the
 program up to 256 bytes below the stack pointer (on OS-9, it grows with

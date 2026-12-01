@@ -254,7 +254,8 @@ and the 128 bytes after the BIOS's variables go unused. A program without `__dir
 the routine's name, and the BIOS's variables (`Vec_Btn_State`,
 `Vec_Joy_1_X`, `VIA_t1_cnt_lo`, `Vec_Loop_Count` and the others), which
 are the bytes in the RAM themselves: `Vec_Music_Flag = 1;` stores 1 at
-`$C856`.
+`$C856`. `VIA_t1_cnt_lo` is the VIA's register itself, declared
+`volatile`, so that every store to it is made, as written.
 
 Each function takes what the routine takes in its registers, in the order
 the routine's documentation gives them, y before x:
@@ -432,7 +433,8 @@ take: `__end` is where they end, and the stack has the rest.
 
 ## Constant tables belong in the ROM
 
-bcc09's compiler doesn't know `const`, so an initialized array is data:
+bcc09's compiler accepts `const` but doesn't put such data in the ROM,
+so an initialized array is data:
 
 ```c
 signed char ship[] = { 2, -16, -7, 0, 14, 16, -7 };	/* 3 lines */
@@ -472,7 +474,10 @@ ROM already: `Print_Str_d(0, 0, "HELLO\200")` uses no RAM for the text.
 Local variables, arguments and return addresses are on the stack, which
 grows down from `$CBEA` towards the data. Nothing checks that it doesn't
 reach it: keep big arrays out of functions (make them `static`, or
-global, where the map shows their size), and recursion shallow.
+global, where the map shows their size), and recursion shallow. An
+array in a function with a list of initial values is set up on the stack
+at each call, from an image in the ROM or a store for each value: a
+table that doesn't change belongs in the ROM, as above.
 
 ## The heap
 
