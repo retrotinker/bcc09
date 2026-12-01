@@ -939,7 +939,6 @@ _classes:
 .58:
 	BRA	.54
 .29:
-..FFFF		EQU	-6
 	LDD	0,S
 		BEQ	.5A
 .5B:

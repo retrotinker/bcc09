@@ -36,6 +36,7 @@ struct switchstruct {
 	bool_t charselector;	/* tells if case selector is char */
 	label_no dfaultlab;	/* destination for default case (0 if none) */
 	struct switchstruct *prevswitch;	/* previous active switch */
+	offset_T spmark;	/* sp at the cases' labels */
 	struct casestruct {
 		value_t casevalue;	/* value giving this case */
 		label_no caselabel;	/* corresponding label */
@@ -54,6 +55,8 @@ FORWARD void deleteloop P((void));
 FORWARD void evalexpression P((struct nodestruct * exp));
 FORWARD void exprstatement P((void));
 FORWARD bool_pt isforever P((struct nodestruct * exp));
+FORWARD bool_pt isdecl P((void));
+FORWARD label_no caselabel P((void));
 FORWARD void sort P((struct casestruct * caselist, int count));
 FORWARD void dobreak P((void));
 FORWARD void docase P((void));
@@ -188,14 +191,22 @@ PUBLIC void compound()
 	if (sym != RBRACE)	/* no need for locals if empty compound */
 		reslocals();
 	returnflag = FALSE;
-	while (sym != RBRACE && sym != EOFSYM)
-		statement();
+	while (sym != RBRACE && sym != EOFSYM) {
+		if (isdecl()) {	/* (C99) a declaration after a statement */
+			decllist();
+			softsp &= alignmask;
+			if (sym != RBRACE)
+				reslocals();
+			returnflag = FALSE;
+		} else
+			statement();
+	}
 	expect_statement--;
 	oldlevel();
 	if (!returnflag) {
 		if (level != ARGLEVEL) {
-			if (switchnow == NULL) {
 #ifdef FRAMEPOINTER
+			if (switchnow == NULL) {
 				if (framep != 0) {
 					/* some args or locals, maybe at lower levels */
 					modstk(softspmark);
@@ -203,10 +214,10 @@ PUBLIC void compound()
 						/* frame was just set up */
 						popframe();
 				}
-#else
-				modstk(spmark);
-#endif
 			}
+#else
+			modstk(spmark);
+#endif
 		} else
 			ret();
 	}
@@ -260,13 +271,41 @@ PRIVATE void dobreak()
 	if (loopnow == NULL)
 		badloop();
 	else {
-		if (switchnow == NULL) {
+#ifdef FRAMEPOINTER
+		if (switchnow == NULL)
+#endif
+		{
 			spmark = sp;
 			modstk(loopnow->spmark);
 			sp = spmark;
 		}
 		jump(loopnow->breaklab);
 	}
+}
+
+/* a case's (or default's) label: the switch jumps to it with the stack
+   as it was at the switch, so a label inside a block that has local
+   variables reserves them there, and what falls through to it goes past */
+
+PRIVATE label_no caselabel()
+{
+	label_no lab;
+#ifndef FRAMEPOINTER
+	label_no pastlab;
+	offset_T spmark;
+
+	if (sp != switchnow->spmark) {
+		jump(pastlab = getlabel());
+		deflabel(lab = getlabel());
+		spmark = sp;
+		sp = switchnow->spmark;
+		modstk(spmark);
+		deflabel(pastlab);
+		return lab;
+	}
+#endif
+	deflabel(lab = getlabel());
+	return lab;
 }
 
 PRIVATE void docase()
@@ -311,7 +350,7 @@ PRIVATE void docase()
 				    switchnow->caseptr + GROWCASES;
 			}
 			switchnow->caseptr->casevalue = caseval;
-			deflabel(switchnow->caseptr->caselabel = getlabel());
+			switchnow->caseptr->caselabel = caselabel();
 			++switchnow->caseptr;
 		}
 	}
@@ -333,6 +372,7 @@ PRIVATE void docont()
 		if (contloop->contlab != 0)
 			break;
 	}
+#ifdef FRAMEPOINTER
 	if (switchnow == NULL) {
 		spmark = sp;
 		modstk(contloop->spmark);
@@ -345,6 +385,11 @@ PRIVATE void docont()
 		outcregname(LOCAL);
 		outnl();
 	}
+#else
+	spmark = sp;
+	modstk(contloop->spmark);
+	sp = spmark;
+#endif
 	jump(contloop->contlab);
 }
 
@@ -356,7 +401,7 @@ PRIVATE void dodefault()
 	else if (switchnow->dfaultlab != 0)
 		error("multiple defaults");
 	else
-		deflabel(switchnow->dfaultlab = getlabel());
+		switchnow->dfaultlab = caselabel();
 }
 
 PRIVATE void dodowhile()
@@ -380,6 +425,38 @@ PRIVATE void dodowhile()
 	deleteloop();
 }
 
+/* isdecl() - tell if a declaration starts here (a typedef's name with a
+   ":" after it is a label) */
+
+PRIVATE bool_pt isdecl()
+{
+	switch (sym) {
+	case AUTODECL:
+	case DIRECTDECL:
+	case ENUMDECL:
+	case EXTERNDECL:
+	case INLINEDECL:
+	case REGDECL:
+	case SIGNDECL:
+	case STATICDECL:
+	case STRUCTDECL:
+	case TYPEDECL:
+	case TYPEDEFDECL:
+	case UNIONDECL:
+	case UNSIGNDECL:
+		return TRUE;
+	case TYPEDEFNAME:
+		blanks();
+		while (ch == EOL && !eofile) {
+			skipeol();
+			blanks();
+		}
+		return ch != COLONCHAR;
+	default:
+		return FALSE;
+	}
+}
+
 PRIVATE void dofor()
 {
 	struct loopstruct forloop;
@@ -387,11 +464,26 @@ PRIVATE void dofor()
 	label_no fortestlab = 0;	/* for -Wall */
 	struct nodestruct *testexp;
 	struct nodestruct *loopexp;
+	bool_t declared;
+	struct symstruct *locmark = NULL;	/* for -Wall */
+	store_t regmark = 0;
+	offset_T spmark = 0;
 
 	lparen();
-	if (sym != SEMICOLON)
-		exprstatement();
-	semicolon();
+	if ((declared = isdecl())) {
+		/* (C99) a declaration, whose scope is the for statement */
+		locmark = locptr;
+		regmark = reguse;
+		spmark = sp;
+		newlevel();
+		decl1();	/* (and its ";") */
+		softsp &= alignmask;
+		reslocals();
+	} else {
+		if (sym != SEMICOLON)
+			exprstatement();
+		semicolon();
+	}
 	addloop(&forloop);
 	if (sym == SEMICOLON)
 		testexp = NULL;
@@ -418,6 +510,13 @@ PRIVATE void dofor()
 	}
 	deflabel(forloop.breaklab);
 	deleteloop();
+	if (declared) {
+		oldlevel();
+		modstk(spmark);
+		softsp = sp = spmark;
+		reguse = regmark;
+		locptr = locmark;
+	}
 }
 
 PRIVATE void dogoto()
@@ -496,9 +595,12 @@ PRIVATE void doswitch()
 	sw->dfaultlab = switchloop.contlab = 0;	/* kill to show this is a switch */
 	sw->casetop = (sw->caseptr = sw->caselist) + INITIALCASES;
 	sw->prevswitch = switchnow;
+	sw->spmark = sp;
 	jump(sdecidelab = getlabel());	/* to case decision label */
+#ifdef FRAMEPOINTER
 	if (switchnow == NULL)
 		swstacklab = gethighlabel();
+#endif
 	switchnow = sw;
 	statement();		/* cases */
 	sw = switchnow;
@@ -509,8 +611,10 @@ PRIVATE void doswitch()
 	jumptocases();
 	deflabel(switchloop.breaklab);
 	if ((switchnow = sw->prevswitch) == NULL) {
+#ifdef FRAMEPOINTER
 		equlab(swstacklab, lowsp);
 		clearswitchlabels();
+#endif
 		modstk(spmark);
 	}
 	deleteloop();
@@ -750,9 +854,12 @@ more:
 				error("redefined label");
 			else {
 				deflabel(symptr->offset.offlabel);
+#ifdef FRAMEPOINTER
 				if (switchnow != NULL)
 					symptr->indcount = 3;
-				else {
+				else
+#endif
+				{
 					symptr->indcount = 4;
 					outbyte(LOCALSTARTCHAR);
 					outlabel(symptr->offset.offlabel);

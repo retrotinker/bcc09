@@ -30,7 +30,7 @@
 #define MAXEXPR 500
 #endif
 #define MAXLOCAL 100
-#define NKEYWORDS 40
+#define NKEYWORDS 43
 #ifdef NOFLOAT
 #define NSCALTYPES 11
 #else
@@ -95,6 +95,9 @@ PRIVATE struct keywordstruct keywords[NKEYWORDS] = {
 
 	{"typedef", TYPEDEFDECL,},
 	{"__direct", DIRECTDECL,},
+	{"inline", INLINEDECL,},
+	{"__inline", INLINEDECL,},
+	{"__inline__", INLINEDECL,},
 
 	{"asm", ASMSYM,},
 	{"break", BREAKSYM,},

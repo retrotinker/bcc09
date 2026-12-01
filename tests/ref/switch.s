@@ -63,7 +63,6 @@ _dense:
 	FDB	.9
 .A:
 .1:
-..FFFF		EQU	-2
 	LDX	#-1
 	PULS	Y,PC
 ;BCC_EOS

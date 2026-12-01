@@ -335,10 +335,13 @@ label_no label;
 	outaddsp();
 	outbyte(LOCALSTARTCHAR);
 	outlabel(label);
+#ifdef FRAMEPOINTER
 	if (switchnow != NULL) {
 		outminus();
 		outswstacklab();
-	} else {
+	} else
+#endif
+	{
 		outplus();
 		outhex((uoffset_T) - sp);
 	}

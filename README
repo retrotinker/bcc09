@@ -31,7 +31,8 @@ prototypes into the K&R C the compiler reads, keeping their types),
 cc1 (the compiler) and copt (the peephole optimizer, with -O).
 
 The C it compiles is C89 with prototypes, less const and volatile (which
-the headers define away), plus _Bool, and __direct for variables in the
+the headers define away), plus _Bool, declarations after statements and in a for, inline (accepted and
+ignored), and __direct for variables in the
 6809's direct page (a byte smaller and a cycle faster to reach); char is
 unsigned, int is 16 bits, long 32, float and double IEEE single and
 double precision.  The C

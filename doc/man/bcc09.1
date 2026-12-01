@@ -47,7 +47,11 @@ and
 and an unsigned
 .BR char ;
 .B _Bool
-is C99's.
+is C99's, as are declarations after statements and in a
+.BR for ,
+and
+.B inline
+(which is ignored).
 The compiler doesn't know
 .B const
 and

@@ -113,6 +113,7 @@ void dbnodeswap P((void));
 /* declare.c */
 void colon P((void));
 void decllist P((void));
+void decl1 P((void));
 void lparen P((void));
 void needvarname P((void));
 void program P((void));

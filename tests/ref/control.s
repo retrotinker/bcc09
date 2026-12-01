@@ -84,7 +84,6 @@ _select:
 	BEQ	.9
 	BRA	.A
 .1:
-..FFFF		EQU	-2
 	LDX	0,S
 	PULS	Y,PC
 ;BCC_EOS
@@ -203,8 +202,8 @@ _loops:
 		BGT	.1F
 .20:
 ; 47 			goto out;
-	LEAS	..FFFE+8,S
-	BRA	.FFFE
+	LEAS	..FFFF+8,S
+	BRA	.FFFF
 ;BCC_EOS
 ; 48 	}
 .1F:
@@ -212,8 +211,8 @@ _loops:
 .1D:
 	BRA	.1E
 .1C:
-.FFFE:
-..FFFE		=	-8
+.FFFF:
+..FFFF		=	-8
 ; 50 	for (i = 0,j = n; i < j; i++,j--)
 ; Debug: eq int = const 0 to int i = [S+8-4] (used reg = )
 	LDD	#0
@@ -282,12 +281,12 @@ _gotoloop:
 ;BCC_EOS
 ; 61 
 ; 62 	goto again;
-	LEAS	..FFFD+6,S
-	BRA	.FFFD
+	LEAS	..FFFE+6,S
+	BRA	.FFFE
 ;BCC_EOS
 ; 63 again:
-.FFFD:
-..FFFD		=	-6
+.FFFE:
+..FFFE		=	-6
 ; 64 	t += i;
 ; Debug: addab int i = [S+6-4] to int t = [S+6-6] (used reg = )
 	LDD	0,S
@@ -304,8 +303,8 @@ _gotoloop:
 		BGE	.29
 .2A:
 ; 66 		goto again;
-	LEAS	..FFFD+6,S
-	BRA	.FFFD
+	LEAS	..FFFE+6,S
+	BRA	.FFFE
 ;BCC_EOS
 ; 67 	return t;
 .29:

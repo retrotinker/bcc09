@@ -26,3 +26,5 @@ ok   voidcond runs the same with -O
 ok   c89test runs the same with -O
 ok   timetest runs the same with -O
 ok   declarator runs the same with -O
+ok   swlocal runs the same with -O
+ok   c99test runs the same with -O

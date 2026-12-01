@@ -245,7 +245,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   functions (`read`/`write` through `I$ReadLn`/`I$WritLn`, with no newline translation:
   decided 2026-11-09, OS-9's lines end with CR; files; `unlink`). `run.sh`
   runs `-Mo` code under `simcrt0.s` with U 0, and modules under `sim6809 --os9`
-  (`os9io.c`, `os9dir.c`, `os9path.c`, and nine programs that must run as with `-Mi`: `os9.result`),
+  (`os9io.c`, `os9dir.c`, `os9path.c`, and fourteen programs that must run as with `-Mi`: `os9.result`),
   and `make check-nitros9` runs the same twelve on real NitrOS-9 Level 2 (all the same, since
   2026-11-09). The heap grows after the data area with `F$Mem` (`os9/sbrk.c`; crt0
   keeps `__dbase`/`__dtop`), and the stack has the data area's rest (`objcopy09 -d`).
@@ -487,6 +487,25 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   others are pushed, so a structure a call in it returned stayed between them and the
   call: ROOTLISTOP now pops back to `lastargsp` (or its mark) once the argument is in
   X. `structret.c` (host-compared, -O, and -Mo by hand) tests them.
+- Blocks with local variables in a switch (fixed 2026-12-01): cc1 made
+  them "compiler bug? - local variables in switch statement don't work"
+  (its scheme, every block's locals reserved at the case decision, needs
+  a frame pointer, which the 6809's cc1 hasn't). Now a block in a switch
+  reserves and frees its own, as anywhere (`compound()`, `dobreak()`,
+  `docont()`, `adjsp()` and labels no longer special to a switch: no
+  `swstacklab`), and a case's label inside such a block gets an `LEAS`
+  stub that what falls through to it jumps past (`caselabel()`, the
+  switch's `spmark`). libc lost 48 bytes of `LEAS 0,S` in its switches'
+  breaks. `swlocal.c`.
+- C99 (2026-12-01; TODO's "Add features from C99"): a declaration after
+  statements (`compound()`'s loop: `isdecl()`, then `decllist()` and
+  `reslocals()`; a typedef's name before `:` is a label) and as a for's
+  first clause (`dofor()`: `decl1()` in a level of its own, popped after
+  the loop); `inline`, `__inline`, `__inline__` (`INLINEDECL`) accepted
+  in `declspec()` and ignored. `c99test.c` (the host's with `-std=gnu99`).
+  Not yet: designated initializers, compound literals, `long long`,
+  `restrict`; and an automatic array or structure still can't have an
+  initializer list (C89's; "bad expression"; TODO).
 - C89's library completed (2026-11-12, phase 1): assert.h (`__assert`; `__ASSERT_DECLARED`
   so it can come again inside a function), setjmp.h (`stdlib/setjmp.s`: S, return
   address, U; PIC), signal.h (`__sighandler_t` typedef, as glibc's; raise() only; SIG_DFL `_exit(128 + sig)`; a handler is reset to SIG_DFL), locale.h
@@ -531,7 +550,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) runs the regression tests. They build the sources in
-  `tests/src/` with this tree's tools and compare every result with the 933 reference
+  `tests/src/` with this tree's tools and compare every result with the 945 reference
   files in `tests/ref/`. `tests/run.sh -u` refreshes the references; read the changed
   files before committing them.
 - The references record current behavior, bugs included. `BUGS` lists the known bugs
@@ -644,7 +663,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   script (also as bcc09 links `-Mi` and `-Mo`) give the same output and map as without.
   `splitprog.c` with `split.ld` (code at $0E00, data at $6000, no symbols defined)
   runs on sim6809, its init functions found through the provided `__seg5DL`.
-- Twenty-one test programs are built again with `-O` and must run the same
+- Twenty-three test programs are built again with `-O` and must run the same
   (`optimize.result`), which checks the copt rules.
 - `pathlen.result`: as09 assembles a file of a 250-character name (it stopped at 64
   characters, and overflowed a buffer for a long module name: fixed 2026-11-09, found

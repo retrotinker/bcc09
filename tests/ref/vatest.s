@@ -722,7 +722,6 @@ _show:
 	SUBB	#2
 	BEQ	.2D
 .29:
-..FFFF		EQU	-6
 .26:
 ; Debug: postinc * char f = [S+6-2] (used reg = )
 	LDX	4,S

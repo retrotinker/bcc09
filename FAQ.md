@@ -51,9 +51,10 @@ loads of a byte are. Write `signed char` for -128 to 127.
 **Is there a 64-bit integer?** No: `long`, 32 bits, is the largest
 integer type (and `intmax_t` in `stdint.h`).
 
-**Which C does it compile?** C89, with prototypes, `//` comments and C99's
-`_Bool`. Declarations go at the start of a block, before its statements
-(not in a `for`), and there is no `inline`. `const` and `volatile` aren't
+**Which C does it compile?** C89, with prototypes, and from C99 `//`
+comments, `_Bool`, declarations after statements and in a `for`, and
+`inline` (ignored). An array or structure in a function can't have a list
+of initial values unless it is `static`. `const` and `volatile` aren't
 known to the compiler: the library's headers define them away. `-kr`
 compiles K&R C.
 

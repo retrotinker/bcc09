@@ -285,21 +285,17 @@ PUBLIC void reslocals()
 # endif
 #endif
 
-	if (switchnow != NULL) {
 #ifdef FRAMEPOINTER
+	if (switchnow != NULL) {
 		if (framep == 0 && softsp != sp)
 			bugerror
 			    ("local variables in switch statement messed up, sorry");
-#else
-		if (sp != softsp)
-			bugerror
-			    ("local variables in switch statement don't work, sorry");
-#endif
 		if (lowsp > softsp)
 			lowsp = softsp;
 		sp = softsp;
 		return;
 	}
+#endif
 #ifdef FRAMEPOINTER
 	if (framep == 0) {
 # ifdef STUPIDFRAME

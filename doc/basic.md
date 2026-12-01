@@ -210,8 +210,8 @@ int main()
 
 In BASIC, a variable comes into being when you first use it, and holds
 a number with a fraction (or, with a `$`, a string). In C, you *declare*
-each variable first, at the start of a function, saying what *type* of
-value it holds:
+each variable before you use it, usually at the start of a function,
+saying what *type* of value it holds:
 
 ```c
 int lives;		/* a whole number, -32768 to 32767 */

@@ -149,6 +149,7 @@ enum scan_states
     STATICDECL,
     TYPEDEFDECL,
     DIRECTDECL,
+    INLINEDECL,
 
     ASMSYM,
     BREAKSYM,

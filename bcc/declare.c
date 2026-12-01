@@ -92,6 +92,17 @@ PUBLIC void decllist()
 	}
 }
 
+/* decl1() - one local declaration, the first clause of a for statement */
+
+PUBLIC void decl1()
+{
+	if (declspec()) {
+		if (gvarsc == NULLDECL)
+			gvarsc = AUTODECL;
+		idecllist();
+	}
+}
+
 PRIVATE void declaf()
 {
 	uoffset_T asize;
@@ -476,6 +487,7 @@ PRIVATE bool_pt declspec()
 	unsigned nsigned;
 	unsigned ntype;
 	unsigned nunsigned;
+	bool_t inlinespec = FALSE;
 
 	gvarsc = NULLDECL;
 	gvardirect = FALSE;
@@ -551,6 +563,10 @@ PRIVATE bool_pt declspec()
 			gvardirect = TRUE;
 			nextsym();
 			break;
+		case INLINEDECL:	/* (accepted, and ignored) */
+			inlinespec = TRUE;
+			nextsym();
+			break;
 		case TYPEDEFNAME:
 			if (ntype != 0)
 				goto break2;
@@ -599,7 +615,7 @@ break2:
 		if (nsc > 1)
 			error("multiple storage classes in declaration");
 	}
-	if (gvardirect && ntype == 0)
+	if ((gvardirect || inlinespec) && ntype == 0)
 		ntype = 1;
 	if (ntype > 1)
 		error("multiple types in declaration");
