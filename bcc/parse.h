@@ -20,4 +20,3 @@ EXTERN scopelev_t level;	/* scope level */
 EXTERN unsigned insizeof;	/* nest level for getsizeof */
 EXTERN unsigned inlitstatic;	/* in a static initializer (no compound
 				   literals) */
-EXTERN unsigned inlitloop;	/* in a do-while's condition (none) */

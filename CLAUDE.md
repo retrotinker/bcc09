@@ -245,7 +245,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   functions (`read`/`write` through `I$ReadLn`/`I$WritLn`, with no newline translation:
   decided 2026-11-09, OS-9's lines end with CR; files; `unlink`). `run.sh`
   runs `-Mo` code under `simcrt0.s` with U 0, and modules under `sim6809 --os9`
-  (`os9io.c`, `os9dir.c`, `os9path.c`, and sixteen programs that must run as with `-Mi`: `os9.result`),
+  (`os9io.c`, `os9dir.c`, `os9path.c`, and seventeen programs that must run as with `-Mi`: `os9.result`),
   and `make check-nitros9` runs the same on real NitrOS-9 Level 2 (all the same, since
   2026-11-09; the C99 ones and c89test too since 2026-12-01). The heap grows after the data area with `F$Mem` (`os9/sbrk.c`; crt0
   keeps `__dbase`/`__dtop`), and the stack has the data area's rest (`objcopy09 -d`).
@@ -540,8 +540,15 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   and zeros copied, its other items assigned, the object) with COMMAOP,
   `LVALUE` set. The bodies of if, while, for, do and switch are blocks
   (C99), so `substatement()` gives back what a literal in one took.
-  Errors: at file scope and in static initializers (`inlitstatic`), in a
-  do-while's condition (`inlitloop`: its space would be taken each turn).
+  At file scope and in static initializers (`inlitstatic`; C23's static
+  literals, an error in GCC's C99) one is a static object (2026-12-01):
+  its items kept in `pendlits`, its data defined after the declaration's
+  (`flushlits()`, `staticdata()` split from `staticinit()`), its value a
+  LABELLED leaf like a static local's (through U with -Mo; its address in
+  static data set by an init function there). In a do-while's condition
+  (2026-12-01) the space a literal takes each time round is given back
+  before going round again, and after the loop (`dodowhile()`), so break
+  and the loop's end agree. `complit.c` (and on NitrOS-9).
   Found with them: a structure passed by value (not a function's result)
   lost its copy's address (`blockpush()` put S in D, then loaded the
   length into D: memcpy wrote to address 4 or so); fixed. `desig.c`.
@@ -604,7 +611,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) runs the regression tests. They build the sources in
-  `tests/src/` with this tree's tools and compare every result with the 966 reference
+  `tests/src/` with this tree's tools and compare every result with the 972 reference
   files in `tests/ref/`. `tests/run.sh -u` refreshes the references; read the changed
   files before committing them.
 - The references record current behavior, bugs included. `BUGS` lists the known bugs
@@ -701,7 +708,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 - `make check-nitros9` (`tests/nitros9/run.sh`, optional: needs `xroar`, toolshed's `os9`,
   a NitrOS-9 Level 2 boot disk, `$NITROS9_DISK` or `~/coco/nitros9.os9`, and the CoCo 3
   ROM, `$COCO3_ROM` or `/usr/share/mame/roms/coco3.rom`) boots NitrOS-9 on a CoCo 3 in
-  XRoar with the `-Mo` modules (`os9io`, `os9dir`, `os9path` and the sixteen of
+  XRoar with the `-Mo` modules (`os9io`, `os9dir`, `os9path` and the seventeen of
   `os9.result`) on a blank disk in
   drive 1 (40 tracks, double sided, as the boot's `D1` is: the boot disk is full); that
   disk holds twelve programs' modules and outputs, so they run a batch of twelve at a
@@ -722,7 +729,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   script (also as bcc09 links `-Mi` and `-Mo`) give the same output and map as without.
   `splitprog.c` with `split.ld` (code at $0E00, data at $6000, no symbols defined)
   runs on sim6809, its init functions found through the provided `__seg5DL`.
-- Twenty-five test programs are built again with `-O` and must run the same
+- Twenty-six test programs are built again with `-O` and must run the same
   (`optimize.result`), which checks the copt rules.
 - `pathlen.result`: as09 assembles a file of a 250-character name (it stopped at 64
   characters, and overflowed a buffer for a long module name: fixed 2026-11-09, found

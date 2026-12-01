@@ -46,6 +46,8 @@ FORWARD void idecllist P((void));
 struct autoitem;
 FORWARD void autoinit P((void));
 FORWARD void staticinit P((void));
+FORWARD void staticdata P((uoffset_T size));
+FORWARD void flushlits P((void));
 FORWARD void autoread P((struct typestruct * type));
 FORWARD bool_pt isdesig P((void));
 FORWARD struct autoitem **autoowners P((uoffset_T size));
@@ -1013,6 +1015,7 @@ PRIVATE void idecllist()
 				--inlitstatic;
 				dataoffset += (gvarsymptr->type =
 					       gvartype)->typesize;
+				flushlits();	/* (compound literals in it) */
 				if (gvarsymptr->level == GLBLEVEL)
 					gvarsymptr->flags |= INITIALIZED;
 				if (level != GLBLEVEL)
@@ -1411,17 +1414,26 @@ PRIVATE void staticinit()
 {
 	struct nodestruct *etmark;
 	struct symstruct *exprmark;
-	struct autoitem *item;
-	struct autoitem **owners;
-	uoffset_T size;
-	uoffset_T i;
-	uoffset_T j;
 
 	etmark = etptr;
 	exprmark = exprptr;
 	autoread(gvartype);
 	gvartype = as.type;
-	size = gvartype->typesize;
+	staticdata(gvartype->typesize);
+	etptr = etmark;
+	exprptr = exprmark;
+}
+
+/* the data of the items read (as), for an object of the given size */
+
+PRIVATE void staticdata(size)
+uoffset_T size;
+{
+	struct autoitem *item;
+	struct autoitem **owners;
+	uoffset_T i;
+	uoffset_T j;
+
 	owners = autoowners(size);
 	for (i = 0; i < size; i = j) {
 		item = owners[i];
@@ -1447,8 +1459,43 @@ PRIVATE void staticinit()
 		}
 	}
 	autofree(owners);
-	etptr = etmark;
-	exprptr = exprmark;
+}
+
+/* compound literals outside a function's code, or in a static
+   initializer: static objects, whose data are defined after the
+   declaration's (flushlits()) */
+
+struct pendlit {
+	struct pendlit *next;
+	label_no label;
+	struct typestruct *type;
+	struct autoitem *items;
+};
+
+PRIVATE struct pendlit *pendlits;
+
+PRIVATE void flushlits()
+{
+	struct autostate oas;
+	struct pendlit *pl;
+	uoffset_T newoffset;
+
+	oas = as;
+	while ((pl = pendlits) != NULL) {
+		pendlits = pl->next;
+		dseg();
+		newoffset = (dataoffset + ~pl->type->alignmask) &
+		    pl->type->alignmask;
+		defnulls(newoffset - dataoffset);
+		dataoffset = newoffset;
+		outnlabel(pl->label);
+		as.first = pl->items;	/* (those of a literal in it, too, are
+					   put in pendlits) */
+		staticdata(pl->type->typesize);
+		dataoffset += pl->type->typesize;
+		ourfree(pl);
+	}
+	as = oas;
 }
 
 /* a compound literal, (type){ ... }, having seen the "{" */
@@ -1481,16 +1528,26 @@ struct typestruct *type;
 		return leafnode(symptr);
 	}
 	if (level == GLBLEVEL || inlitstatic) {
-		error("compound literal outside a function's code");
-		autofree(autoowners(size));
+		/* a static object (whose items are constants, or addresses) */
+		struct pendlit *pl;
+
+		pl = ourmalloc(sizeof *pl);
+		pl->label = getlabel();
+		pl->type = type;
+		pl->items = as.first;	/* (kept, for flushlits()) */
+		pl->next = pendlits;
+		pendlits = pl;
 		as = oas;
-		return leafnode(constsym((value_t) 0));
-	}
-	if (inlitloop) {
-		error("compound literal in a do-while's condition");
-		autofree(autoowners(size));
-		as = oas;
-		return leafnode(constsym((value_t) 0));
+		symptr = constsym((value_t) 0);
+		symptr->storage = GLOBAL;
+		symptr->flags = LABELLED;	/* (as a static local) */
+		symptr->name.label = pl->label;
+		symptr->type = type;
+		symptr->indcount = type->constructor & ARRAY ? 0 : 1;
+		value = leafnode(symptr);
+		if (!(type->constructor & ARRAY))
+			value->flags = LVALUE;
+		return value;
 	}
 
 	/* the object, as a local variable of the block (its name unusable) */

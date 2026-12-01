@@ -190,9 +190,10 @@ There is no 64-bit integer type.
   automatic array's or structure's list, designated initializers
   (`{ [3] = 5, .name = "x", .pos.y = 2 }`, for any object), compound
   literals (`(struct pt){ 1, 2 }`, `&(struct pt){ .y = n }`, `(int[]){ 1,
-  2, 3 }`: an unnamed object of the block, or of the `if`'s or loop's
-  body, set each time it is evaluated; not outside a function, in a
-  static variable's initializer, or in a `do`-`while`'s condition), and
+  2, 3 }`: in a function, an unnamed object of the block, or of the
+  `if`'s or loop's body, set each time it is evaluated; outside one, a
+  static object, as it is in a static variable's initializer too, which
+  C99 doesn't allow but C23 does), and
   `inline` and `restrict`, which are accepted and ignored (a `static
   inline` function is an ordinary `static` one).
 * **An automatic array or structure** (one in a function, not `static`)
@@ -862,7 +863,7 @@ integer type (and `intmax_t` in `stdint.h`).
 **Which C does it compile?** C89, with prototypes, and from C99 `//`
 comments, `_Bool`, declarations after statements and in a `for`, lists of
 initial values that aren't constants, designated initializers, compound
-literals (in a function's code), and `inline` and `restrict` (ignored).
+literals, and `inline` and `restrict` (ignored).
 `volatile` works; `const` is accepted and ignored. `-kr` compiles K&R C.
 
 **A program that reads a hardware register gets the wrong value with `-O`.**

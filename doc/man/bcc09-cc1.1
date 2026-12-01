@@ -116,12 +116,12 @@ and
 , chained, a later item overriding an earlier one.
 A compound literal,
 .BI ( type ){ ...\& }\c
-, is an unnamed automatic object (of the block, or of the
+, is, in a function's code, an unnamed automatic object (of the block, or
+of the
 .BR if 's
-or loop's body), set each time it is evaluated; it can't be outside a
-function's code, in a static variable's initializer, or in a
-.BR do \- while 's
-condition.
+or loop's body), set each time it is evaluated; outside one, or in a
+static variable's initializer (which C99 doesn't allow), a static
+object, whose data follow the declaration's.
 .PP
 Its own preprocessor
 .RB ( \-E )

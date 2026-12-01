@@ -1,9 +1,8 @@
 - Add features from C99
   - done: declarations after statements and in a for, inline and
     restrict (ignored), initializer lists that aren't constants,
-    designated initializers, compound literals (in a function's code)
-  - long long; compound literals at file scope and in static
-    initializers, and in a do-while's condition
+    designated initializers, compound literals
+  - long long
 - Add code generation option for 6309
 - Implement more/better copt rules
 - Plenty more...

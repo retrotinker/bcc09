@@ -417,6 +417,8 @@ PRIVATE void dodowhile()
 	struct loopstruct dwhileloop;
 	label_no dolab;
 	struct nodestruct *testexp;
+	offset_T spmark;
+	offset_T softspmark;
 
 	addloop(&dwhileloop);
 	deflabel(dolab = getlabel());
@@ -427,10 +429,26 @@ PRIVATE void dodowhile()
 		error("missing while at end of do-while");
 	deflabel(dwhileloop.contlab);
 	lparen();
-	++inlitloop;	/* (its space would be taken at each turn) */
+	spmark = sp;
+	softspmark = softsp;
 	testexp = expression();
-	--inlitloop;
-	jumptrue(testexp, dolab);
+	if (sp == spmark)
+		jumptrue(testexp, dolab);
+	else {
+		/* a compound literal in it took space (each time round): it
+		   goes before going round again, and after the loop, where
+		   break comes with the space the body had */
+		offset_T litsp = sp;
+		label_no exitlab;
+
+		jumpfalse(testexp, exitlab = getlabel());
+		modstk(spmark);
+		jump(dolab);
+		sp = litsp;
+		deflabel(exitlab);
+		modstk(spmark);
+		softsp = softspmark;
+	}
 	rparen();
 	semicolon();
 	deflabel(dwhileloop.breaklab);

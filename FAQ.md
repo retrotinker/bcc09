@@ -54,7 +54,7 @@ integer type (and `intmax_t` in `stdint.h`).
 **Which C does it compile?** C89, with prototypes, and from C99 `//`
 comments, `_Bool`, declarations after statements and in a `for`, lists of
 initial values that aren't constants, designated initializers, compound
-literals (in a function's code), and `inline` and `restrict` (ignored).
+literals, and `inline` and `restrict` (ignored).
 `volatile` works; `const` is accepted and ignored. `-kr` compiles K&R C.
 
 **A program that reads a hardware register gets the wrong value with `-O`.**

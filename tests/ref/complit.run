@@ -1,0 +1,10 @@
+gp 10 20 30
+gp 61
+gpt 0 7
+words one two thr
+words thre
+pts 1 2 3 4
+pp 5 6 7
+counter 3
+do 5 10
+do2 7 19
