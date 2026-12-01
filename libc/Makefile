@@ -62,7 +62,7 @@ STDIO_OBJS = stdio/_stdio_init.o stdio/fputc.o stdio/fgetc.o \
 	  stdio/setvbuf.o stdio/ungetc.o
 PRINTF_OBJS = stdio/__vformat.o stdio/vfprintf.o stdio/vprintf.o \
 	  stdio/printf.o stdio/fprintf.o stdio/vsnprintf.o \
-	  stdio/vsprintf.o stdio/sprintf.o stdio/snprintf.o
+	  stdio/vsprintf.o stdio/sprintf.o stdio/snprintf.o stdio/__fmtlong.o
 SCANF_OBJS = stdio/__vscan.o stdio/vfscanf.o stdio/vscanf.o \
 	  stdio/vsscanf.o stdio/scanf.o stdio/fscanf.o stdio/sscanf.o
 MATH_OBJS = math/e_acos.o math/e_asin.o math/s_atan.o math/e_atan2.o \
@@ -95,7 +95,7 @@ OBJS	= bcc/imul.o bcc/idiv.o bcc/ishift.o \
 	  bcc/fpconv.o bcc/fpincdec.o \
 	  ctype/ctype.o ctype/ctypefn.o \
 	  $(MALLOC_OBJS) $(STDIO_OBJS) $(GETDELIM_OBJS) \
-	  $(PRINTF_OBJS) stdio/fpfmt.o stdio/xfpcvt.o \
+	  $(PRINTF_OBJS) stdio/fpfmt.o stdio/xfpcvt.o stdio/xlngcvt.o \
 	  $(SCANF_OBJS) stdio/scanfp.o stdio/xfptvc.o stdio/remove.o \
 	  stdlib/exit.o stdlib/atexit.o stdlib/errno.o stdlib/bignum.o \
 	  stdlib/strtod.o stdlib/atof.o \
@@ -143,8 +143,8 @@ OS9_SYS_OBJS = os9/__os9errno.o os9/_exit.o os9/write.o os9/read.o \
 	  os9/open.o os9/close.o os9/lseek.o os9/isatty.o os9/unlink.o \
 	  os9/mkdir.o os9/chdir.o os9/rmdir.o os9/getcwd.o os9/opendir.o \
 	  os9/readdir.o os9/rewinddir.o os9/closedir.o os9/rename.o
-OS9_OBJS = $(filter-out stdlib/sbrk.o stdio/xfpcvt.o stdio/xfptvc.o,$(OBJS)) \
-	  os9/call.o os9/start.o os9/sbrk.o os9/xfpcvt.o os9/xfptvc.o \
+OS9_OBJS = $(filter-out stdlib/sbrk.o stdio/xfpcvt.o stdio/xfptvc.o stdio/xlngcvt.o,$(OBJS)) \
+	  os9/call.o os9/start.o os9/sbrk.o os9/xfpcvt.o os9/xfptvc.o os9/xlngcvt.o \
 	  os9/eol.o os9/time.o $(OS9_SYS_OBJS)
 OS9_DIRS = bcc ctype malloc stdio stdlib string math time os9
 

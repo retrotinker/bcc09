@@ -132,7 +132,13 @@ symbols, and their init functions point printf and scanf at fpfmt.c and
 scanfp.c; a program without them doesn't carry that code, and prints
 %f as it is written, or fails to match it in scanf.  (A program that
 formats a double some other way, through vsprintf in a function of its
-own, say, can refer to __xfpcvt itself.)
+own, say, can refer to __xfpcvt itself.)  printf's long conversions are
+the same: __fmtlong (printf.c) makes a long's digits, through
+__fmtlong_hook, which stdio/xlngcvt.s's init function sets in a program
+that refers to __xlngcvt, as bcc09 makes a module that passes a long to
+a printf function, or to a function with a variadic prototype; without
+it %ld prints as it is written, and printf does its ints in 16 bits,
+with no 32-bit division (a plain printf program is 456 bytes smaller).
 putchar and getchar are only macros (as in dev86).
 
 The heap

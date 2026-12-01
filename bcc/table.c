@@ -424,6 +424,8 @@ PUBLIC void dumpglbs()
 	dumpdpimports();
 	if (printf_fp)
 		globl("__xfpcvt");
+	if (printf_long)
+		globl("__xlngcvt");
 	if (scanf_fp)
 		globl("__xfptvc");
 }

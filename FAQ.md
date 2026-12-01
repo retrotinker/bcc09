@@ -66,17 +66,19 @@ already.
 ## Size and speed
 
 **Why is my program so big?** Mostly `printf()`: its formatting is about
-4K, and floating point formats about 6K more, linked only when a program
-prints a `float` or `double`. For a CoCo program that prints one line
-(`HELLO, WORLD`; `-Me -O`, as `size09` counts it):
+3.5K, a `long`'s conversions about 0.5K more, linked only when a program
+prints a `long`, and floating point formats about 6K more, linked only
+when it prints a `float` or `double`. For a CoCo program that prints one
+line (`HELLO, WORLD`; `-Me -O`, as `size09` counts it):
 
 | Using | Program size |
 |---|---|
 | nothing (`return 0`) | 124 bytes |
 | `write()` | 320 bytes |
 | `puts()` | 1.8K |
-| `printf()` | 4.3K |
-| `printf()` of a `double` | 10K |
+| `printf()` | 3.9K |
+| `printf()` of a `long` | 4.4K |
+| `printf()` of a `double` | 9.8K |
 
 `-O` makes the code smaller too. `bcc09 -X-M` prints the link map, which
 lists every module linked and its size; `size09` gives a program's code,

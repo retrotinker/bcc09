@@ -1426,4 +1426,5 @@ RTS
 LOC	3
 _checks		COMM	2
 _failures		COMM	2
+GLOBL	___xlngcvt
 ; 0 errors detected

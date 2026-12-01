@@ -13,7 +13,13 @@
  * and a, through __fmtfp_hook, which xfpcvt.s sets only in a program that
  * has a printf with a floating point argument (bcc09 makes such a module
  * refer to __xfpcvt), so that others don't carry the code; without it,
- * these conversions print as they are written.
+ * these conversions print as they are written.  Longs (%ld and the
+ * other l conversions) are the same: __fmtlong makes their digits,
+ * through __fmtlong_hook, which xlngcvt.s sets only in a program that
+ * passes a long to a printf (or a function with a variadic prototype:
+ * bcc09 makes such a module refer to __xlngcvt); without it, they print
+ * as they are written, so that the others are done in 16 bits, with no
+ * 32-bit division.
  * What the standard leaves to the implementation is as in the GNU C
  * library: %p is 0x and the hex digits, or (nil); %s of a null pointer is
  * (null); infinity and NaN are inf and nan (INF and NAN for E, F, G and A),
@@ -30,6 +36,7 @@ extern int __vformat();
 
 #ifdef L___vformat
 int (*__fmtfp_hook)();		/* __fmtfp, if it is linked (xfpcvt.s) */
+char *(*__fmtlong_hook)();	/* __fmtlong, if it is linked (xlngcvt.s) */
 
 #define F_MINUS	0x01		/* - */
 #define F_PLUS	0x02		/* + */
@@ -47,10 +54,8 @@ register const char *fmt;
 va_list ap;
 {
    int count = 0, flags, width, prec, size, len, zeros, pad, i, neg;
-   int base, upper;
-   unsigned long ul;
+   int base, upper, sign;
    unsigned int u;
-   long l;
    char *s, *prefix;
    char digits[12];		/* 32 bits in octal, backwards */
    register char *d;
@@ -132,6 +137,7 @@ va_list ap;
       }
 
       neg = 0;
+      sign = 0;
       prefix = "";
       base = 10;
       upper = 0;
@@ -143,54 +149,35 @@ va_list ap;
 
       case 'd':
       case 'i':
-	 if (size > 0)
-	    l = va_arg(ap, long);
-	 else
-	 {
-	    i = va_arg(ap, int);
-	    if (size == -1)
-	       i = (short) i;
-	    else if (size == -2)
-	       i = (signed char) i;
-	    l = i;
-	 }
-	 if (l < 0)
-	 {
-	    neg = 1;
-	    ul = -(unsigned long) l;
-	 }
-	 else
-	    ul = l;
-	 if (neg)
-	    prefix = "-";
-	 else if (flags & F_PLUS)
-	    prefix = "+";
-	 else if (flags & F_SPACE)
-	    prefix = " ";
-	 goto number;
-
+	 sign = 1;
+	 goto integer;
       case 'o':
 	 base = 8;
-	 goto unsig;
+	 goto integer;
       case 'X':
 	 upper = 1;
       case 'x':
 	 base = 16;
       case 'u':
-       unsig:
-	 if (size > 0)
-	    ul = va_arg(ap, unsigned long);
-	 else
+       integer:
+	 if (size > 0)		/* a long: __fmtlong's digits */
 	 {
-	    u = va_arg(ap, unsigned int);
-	    if (size == -1)
-	       u = (unsigned short) u;
-	    else if (size == -2)
-	       u = (unsigned char) u;
-	    ul = u;
+	    if (__fmtlong_hook == 0)
+	       goto along;
+	    d = (*__fmtlong_hook)(ap, digits,
+				  base | (upper << 5) | (sign << 6), prec, &neg);
+	    ap += sizeof(long);
+	    goto number;
 	 }
-	 if ((flags & F_HASH) && base == 16 && ul != 0)
-	    prefix = upper ? "0X" : "0x";
+	 u = va_arg(ap, unsigned int);	/* (h: a short is an int) */
+	 if (size == -2)
+	    u = sign ? (int) (signed char) u : (unsigned char) u;
+	 if (sign && (int) u < 0)
+	 {
+	    neg = 1;
+	    u = -u;
+	 }
+	 d = 0;
 	 goto number;
 
       case 'p':
@@ -201,24 +188,28 @@ va_list ap;
 	    prec = -1;
 	    goto string;
 	 }
-	 ul = (unsigned int) s;
+	 u = (unsigned int) s;
 	 base = 16;
 	 prefix = "0x";
 	 prec = -1;
 	 flags &= ~F_ZERO;
+	 d = 0;
        number:
-	 /* the digits, backwards; none for 0 with a precision of 0 */
-	 d = digits;
-	 if ((ul >> 16) == 0)	/* (16 bits are quicker) */
+	 /* the digits, backwards (a long's made already, d at their end);
+	    none for 0 with a precision of 0 */
+	 if (d == 0)
 	 {
-	    for (u = ul; u != 0 || (d == digits && prec != 0); u /= base)
+	    d = digits;
+	    for (; u != 0 || (d == digits && prec != 0); u /= base)
 	       *d++ = "0123456789abcdef0123456789ABCDEF"[u % base + upper * 16];
 	 }
-	 else
-	    for (; ul != 0; ul /= base)
-	       *d++ = "0123456789abcdef0123456789ABCDEF"
-		  [(int) (ul % base) + upper * 16];
 	 len = d - digits;
+	 if (sign)
+	    prefix = neg ? "-" : (flags & F_PLUS) ? "+" :
+	       (flags & F_SPACE) ? " " : "";
+	 else if ((flags & F_HASH) && base == 16
+		  && (len > 1 || (len == 1 && digits[0] != '0')))
+	    prefix = upper ? "0X" : "0x";	/* (not for 0) */
 	 zeros = (prec > len) ? prec - len : 0;
 	 /* # with o: the first digit must be a 0 */
 	 if ((flags & F_HASH) && base == 8 && zeros == 0
@@ -302,6 +293,9 @@ va_list ap;
 	 count++;
 	 continue;
 
+      along:			/* a long, with no __fmtlong: as it is */
+	 ap += sizeof(long);
+	 /* (and on: written as it is) */
       default:			/* not a conversion: as it is */
        other:
 	 (*out)('%', arg);
@@ -311,6 +305,37 @@ va_list ap;
       }
    }
    return count;
+}
+#endif
+
+#ifdef L___fmtlong
+/* the digits of the long at argp, backwards from d, as __vformat makes
+   an int's: in base (mode & 31), with capitals (mode & 32), signed (mode
+   & 64: *pneg 1 for a negative one); returns where the digits end */
+char *
+__fmtlong(argp, d, mode, prec, pneg)
+char *argp;
+register char *d;
+int mode;
+int prec;
+int *pneg;
+{
+   unsigned long ul;
+   char *digits;
+   int base, upper;
+
+   digits = d;
+   base = mode & 31;
+   upper = mode & 32 ? 16 : 0;
+   ul = *(unsigned long *) argp;
+   if ((mode & 64) && (long) ul < 0)
+   {
+      *pneg = 1;
+      ul = -ul;
+   }
+   for (; ul != 0 || (d == digits && prec != 0); ul /= base)
+      *d++ = "0123456789abcdef0123456789ABCDEF"[(int) (ul % base) + upper];
+   return d;
 }
 #endif
 

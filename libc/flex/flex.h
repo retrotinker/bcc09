@@ -16,10 +16,11 @@ extern int __flex_fms();	/* (fcb, a): A, or -error */
 
 struct __flex_fileops
 {
-   int (*read) ();		/* (fd, buf, n) */
-   int (*write) ();		/* (fd, buf, n) */
-   long (*lseek) ();		/* (fd, offset, whence) */
-   int (*close) ();		/* (fd) */
+   int (*read) (int, char *, int);
+   int (*write) (int, char *, int);
+   long (*lseek) (int, long, int);	/* (a prototype: no printf, for
+					   bcc09's long conversions) */
+   int (*close) (int);
 };
 
 extern struct __flex_fileops *__flex_files;

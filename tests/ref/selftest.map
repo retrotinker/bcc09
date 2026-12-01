@@ -4,51 +4,69 @@ control         +control.o
 switch          +switch.o
 ptr             +ptr.o
 float           +float.o
+idiv            +libc.a(idiv.o)
 laddsub         +libc.a(laddsub.o)
 lcmp            +libc.a(lcmp.o)
+lunary          +libc.a(lunary.o)
+ldiv            +libc.a(ldiv.o)
 fpcore          +libc.a(fpcore.o)
 fpops           +libc.a(fpops.o)
 fparith         +libc.a(fparith.o)
 fpcmp           +libc.a(fpcmp.o)
 fppush          +libc.a(fppush.o)
 fpconv          +libc.a(fpconv.o)
+printf          +libc.a(__vformat.o)
+printf          +libc.a(__fmtlong.o)
+xlngcvt         +libc.a(xlngcvt.o)
+string          +libc.a(strlen.o)
 Section         Address  Size     Load
-.text           00001000 00001524
+.text           00001000 00001f54
     00001000 0000003c simcrt0.o(LOC0)
     0000103c 000006aa selftest.o(LOC0)
     000016e8 00000121 control.o(LOC0)
     0000180c 00000049 switch.o(LOC0)
     00001858 000000ce ptr.o(LOC0)
     00001928 000000b6 float.o(LOC0)
-    000019e0 0000001e ../prefix.tmp/share/bcc09/libc.a:laddsub.o(LOC0)
-    00001a00 00000027 ../prefix.tmp/share/bcc09/libc.a:lcmp.o(LOC0)
-    00001a28 00000457 ../prefix.tmp/share/bcc09/libc.a:fpcore.o(LOC0)
-    00001e80 00000327 ../prefix.tmp/share/bcc09/libc.a:fpops.o(LOC0)
-    000021a8 0000009b ../prefix.tmp/share/bcc09/libc.a:fparith.o(LOC0)
-    00002244 00000127 ../prefix.tmp/share/bcc09/libc.a:fpcmp.o(LOC0)
-    0000236c 00000075 ../prefix.tmp/share/bcc09/libc.a:fppush.o(LOC0)
-    000023e4 000000d6 ../prefix.tmp/share/bcc09/libc.a:fpconv.o(LOC0)
-    000024bc 0000004a selftest.o(LOC1)
-    00002508 0000001b ptr.o(LOC1)
-.data           00002524 00000088
-    00002524 00000025 selftest.o(LOC3)
-    0000254c 0000001a ptr.o(LOC3)
-    00002568 0000000c float.o(LOC3)
-    00002574 00000008 selftest.o(COMMON3)
-    0000257c 00000028 ptr.o(COMMON3)
-    000025a4 00000008 float.o(COMMON3)
+    000019e0 0000006b ../prefix.tmp/share/bcc09/libc.a:idiv.o(LOC0)
+    00001a4c 0000001e ../prefix.tmp/share/bcc09/libc.a:laddsub.o(LOC0)
+    00001a6c 00000027 ../prefix.tmp/share/bcc09/libc.a:lcmp.o(LOC0)
+    00001a94 0000001c ../prefix.tmp/share/bcc09/libc.a:lunary.o(LOC0)
+    00001ab0 000000d0 ../prefix.tmp/share/bcc09/libc.a:ldiv.o(LOC0)
+    00001b80 00000457 ../prefix.tmp/share/bcc09/libc.a:fpcore.o(LOC0)
+    00001fd8 00000327 ../prefix.tmp/share/bcc09/libc.a:fpops.o(LOC0)
+    00002300 0000009b ../prefix.tmp/share/bcc09/libc.a:fparith.o(LOC0)
+    0000239c 00000127 ../prefix.tmp/share/bcc09/libc.a:fpcmp.o(LOC0)
+    000024c4 00000075 ../prefix.tmp/share/bcc09/libc.a:fppush.o(LOC0)
+    0000253c 000000d6 ../prefix.tmp/share/bcc09/libc.a:fpconv.o(LOC0)
+    00002614 000007a2 ../prefix.tmp/share/bcc09/libc.a:__vformat.o(LOC0)
+    00002db8 000000b1 ../prefix.tmp/share/bcc09/libc.a:__fmtlong.o(LOC0)
+    00002e6c 00000007 ../prefix.tmp/share/bcc09/libc.a:xlngcvt.o(LOC0)
+    00002e74 00000014 ../prefix.tmp/share/bcc09/libc.a:strlen.o(LOC0)
+    00002e88 0000004a selftest.o(LOC1)
+    00002ed4 0000001b ptr.o(LOC1)
+    00002ef0 0000003f ../prefix.tmp/share/bcc09/libc.a:__vformat.o(LOC1)
+    00002f30 00000021 ../prefix.tmp/share/bcc09/libc.a:__fmtlong.o(LOC1)
+.data           00002f54 00000094
+    00002f54 00000025 selftest.o(LOC3)
+    00002f7c 0000001a ptr.o(LOC3)
+    00002f98 0000000c float.o(LOC3)
+    00002fa4 00000008 selftest.o(COMMON3)
+    00002fac 00000028 ptr.o(COMMON3)
+    00002fd4 00000008 float.o(COMMON3)
+    00002fdc 00000008 ../prefix.tmp/share/bcc09/libc.a:__vformat.o(COMMON3)
+    00002fe4 00000002 ../prefix.tmp/share/bcc09/libc.a:xlngcvt.o(LOC5)
 
              simcrt0                clear2  0  00001013  r
              simcrt0               _putnum  0  00001038  R
              simcrt0                  stop  0  0000102b  r
              simcrt0                  init  0  00001016  r
              simcrt0                io_out  0  0000ff00  a
-             simcrt0              __seg5DH  3  000025ac  R
-             simcrt0              __seg5DL  3  000025ac  R
-             simcrt0                 __end  3  000025ac  R
+             simcrt0              __seg5DH  3  00002fe8  R
+             simcrt0              __seg5DL  3  00002fe4  R
+             simcrt0                 __end  3  00002fe8  R
              simcrt0                    go  0  00001028  r
              simcrt0              _putchar  0  00001032  R
-             simcrt0               __edata  3  00002574  R
+             simcrt0               __edata  3  00002fe8  R
              simcrt0                 clear  0  0000100a  r
              simcrt0                 start  0  00001000  R N
              simcrt0               io_numh  0  0000ff04  a
@@ -57,249 +75,293 @@ Section         Address  Size     Load
             selftest                _puts1  0  000010b0  R
             selftest                _ldiff  0  00001066  R
             selftest                 _main  0  000010f9  R
-            selftest                 _lops  3  00002526  R
-            selftest                  _one  3  00002524  R
-            selftest               _checks  3  00002574  R C
+            selftest                 _lops  3  00002f56  R
+            selftest                  _one  3  00002f54  R
+            selftest               _checks  3  00002fa4  R C
             selftest              _lsecond  0  0000103c  R
             selftest                 _lodd  0  00001044  R
             selftest              _lviaptr  0  00001073  R
             selftest                _check  0  000010c8  R
-            selftest             _failures  3  00002578  R C
+            selftest             _failures  3  00002fa8  R C
              control             _gotoloop  0  000017d9  R
              control                _loops  0  0000173b  R
              control               _select  0  000016e8  R
               switch                _dense  0  0000180c  R
                  ptr              _strlen1  0  00001858  R
-                 ptr                 _grid  3  0000257c  R C
+                 ptr                 _grid  3  00002fac  R C
                  ptr                 _copy  0  00001872  R
-                 ptr                   _ip  3  00002564  R
-                 ptr                  _tab  3  0000254c  R
-                 ptr                 _msgs  3  0000255e  R
+                 ptr                   _ip  3  00002f94  R
+                 ptr                  _tab  3  00002f7c  R
+                 ptr                 _msgs  3  00002f8e  R
                  ptr                  _sum  0  0000188c  R
-                 ptr                  _buf  3  00002594  R C
+                 ptr                  _buf  3  00002fc4  R C
                  ptr                 _ptrs  0  000018b4  R
-                 ptr                  _msg  3  0000255c  R
-               float                   _f1  3  00002568  R
-               float                   _d1  3  0000256c  R
-               float                   _d2  3  000025a4  R C
+                 ptr                  _msg  3  00002f8c  R
+               float                   _f1  3  00002f98  R
+               float                   _d1  3  00002f9c  R
+               float                   _d2  3  00002fd4  R C
                float                 _fops  0  00001928  R
                float                _fconv  0  000019a1  R
-             laddsub                lsub_b  0  000019ef  R
-             laddsub                ladd_b  0  000019e0  R
-             laddsub               laddu_b  0  000019e0  R
-             laddsub               lsubu_b  0  000019ef  R
-                lcmp                lcdone  0  00001a12  r
-                lcmp                lcmore  0  00001a0b  r
-                lcmp                lcless  0  00001a0e  r
-                lcmp                lcmp_b  0  00001a00  R
-                lcmp                ltst_b  0  00001a1b  R
-                lcmp               lcmpu_b  0  00001a13  R
+                idiv                 sdpos  0  00001a01  r
+                idiv                sdvpos  0  00001a0c  r
+                idiv                sdqpos  0  00001a18  r
+                idiv                sdrpos  0  00001a24  r
+                idiv                udloop  0  00001a2f  r
+                idiv                  imod  0  000019e3  R
+                idiv               udivmod  0  00001a27  r
+                idiv               sdivmod  0  000019f0  r
+                idiv                  idiv  0  000019e0  R
+                idiv                udnext  0  00001a40  r
+                idiv                 imodu  0  000019eb  R
+                idiv                 udsub  0  00001a3c  r
+                idiv                 idivu  0  000019e8  R
+             laddsub                lsub_b  0  00001a5b  R
+             laddsub                ladd_b  0  00001a4c  R
+             laddsub               laddu_b  0  00001a4c  R
+             laddsub               lsubu_b  0  00001a5b  R
+                lcmp                lcdone  0  00001a7e  r
+                lcmp                lcmore  0  00001a77  r
+                lcmp                lcless  0  00001a7a  r
+                lcmp                lcmp_b  0  00001a6c  R
+                lcmp                ltst_b  0  00001a87  R
+                lcmp               lcmpu_b  0  00001a7f  R
+              lunary                lneg_b  0  00001a94  R
+              lunary                lcom_b  0  00001aa7  R
+                ldiv                  RNEG  0  0000000e  a
+                ldiv                  QNEG  0  0000000d  a
+                ldiv                 COUNT  0  0000000c  a
+                ldiv                     Q  0  00000000  a
+                ldiv                     R  0  00000004  a
+                ldiv                     V  0  00000008  a
+                ldiv                  SIZE  0  0000000f  a
+                ldiv                sdvpos  0  00001b22  r
+                ldiv                udloop  0  00001b38  r
+                ldiv                lmod_b  0  00001ae9  R
+                ldiv                   ldq  0  00001ae3  r
+                ldiv                   ldr  0  00001afc  r
+                ldiv                udnext  0  00001b6a  r
+                ldiv                udiv32  0  00001b2d  r
+                ldiv                sdiv32  0  00001b11  r
+                ldiv                 neg32  0  00001b6f  r
+                ldiv               ldivu_b  0  00001ab0  R
+                ldiv               lmodu_b  0  00001ac0  R
+                ldiv                ldiv_b  0  00001ad0  R
+                ldiv               ldsetup  0  00001b04  r
+                ldiv                ldexit  0  00001b00  r
+                ldiv                 udsub  0  00001b5a  r
               fpcore                   MAN  0  00000004  a
-              fpcore                   mz1  0  00001a36  r
+              fpcore                   mz1  0  00001b8e  r
               fpcore                   SGN  0  00000000  a
-              fpcore                  rs2a  0  00001bc4  r
+              fpcore                  rs2a  0  00001d1c  r
               fpcore                   CLS  0  00000001  a
-              fpcore                   rs0  0  00001b80  r
-              fpcore                   rs3  0  00001bc8  r
-              fpcore                   rs4  0  00001bd2  r
-              fpcore                   rs1  0  00001b84  r
-              fpcore                   rs2  0  00001ba8  r
-              fpcore                   rs5  0  00001b7f  r
-              fpcore                   nm3  0  00001b6a  r
-              fpcore                   nm1  0  00001b35  r
-              fpcore                   nm2  0  00001b58  r
-              fpcore                  d2f8  0  00001e5c  r
+              fpcore                   rs0  0  00001cd8  r
+              fpcore                   rs3  0  00001d20  r
+              fpcore                   rs4  0  00001d2a  r
+              fpcore                   rs1  0  00001cdc  r
+              fpcore                   rs2  0  00001d00  r
+              fpcore                   rs5  0  00001cd7  r
+              fpcore                   nm3  0  00001cc2  r
+              fpcore                   nm1  0  00001c8d  r
+              fpcore                   nm2  0  00001cb0  r
+              fpcore                  d2f8  0  00001fb4  r
               fpcore                   EXP  0  00000002  a
-              fpcore                  d2f9  0  00001e6c  r
-              fpcore                   pn3  0  00001c85  r
-              fpcore                   pn1  0  00001c4f  r
-              fpcore               __fpf2d  0  00001da3  R
-              fpcore                   pd4  0  00001cee  r
-              fpcore                   pd1  0  00001cdc  r
-              fpcore                   pd2  0  00001c25  r
-              fpcore               __fpml1  0  00001a37  R
-              fpcore                   rd2  0  00001c03  r
-              fpcore               __fpmr1  0  00001a48  R
-              fpcore                   pf0  0  00001d51  r
-              fpcore               __fpd2f  0  00001dfd  R
-              fpcore                   pf5  0  00001d9c  r
-              fpcore                   pf3  0  00001d5f  r
-              fpcore                   pf4  0  00001d8b  r
-              fpcore                   pf1  0  00001d5b  r
-              fpcore                   pf2  0  00001d33  r
-              fpcore              __fpnorm  0  00001b2d  R
-              fpcore                 pdinf  0  00001c1f  r
-              fpcore                 pfinf  0  00001d2d  r
-              fpcore                 round  0  00001bd5  r
-              fpcore                 udinf  0  00001ace  r
-              fpcore                  uinf  0  00001ad8  r
-              fpcore                __fpuf  0  00001add  R
-              fpcore                __fpud  0  00001a59  R
-              fpcore                __fppd  0  00001c09  R
-              fpcore                 pdfin  0  00001c30  r
-              fpcore                 pffin  0  00001d3a  r
-              fpcore                __fppf  0  00001d17  R
-              fpcore                 pdden  0  00001ce3  r
-              fpcore                 pfden  0  00001d82  r
-              fpcore                  d2fs  0  00001e6d  r
-              fpcore                  f2ds  0  00001deb  r
-              fpcore                 pdnan  0  00001c15  r
-              fpcore                pdzero  0  00001c1a  r
-              fpcore                pfzero  0  00001d28  r
-              fpcore                 uzero  0  00001acb  r
-              fpcore                 mzero  0  00001a28  r
-              fpcore               __fprsh  0  00001b6b  R
-              fpcore                 udsub  0  00001abb  r
-              fpcore                 ufsub  0  00001b1c  r
-              fpcore                 pdsub  0  00001cce  r
+              fpcore                  d2f9  0  00001fc4  r
+              fpcore                   pn3  0  00001ddd  r
+              fpcore                   pn1  0  00001da7  r
+              fpcore               __fpf2d  0  00001efb  R
+              fpcore                   pd4  0  00001e46  r
+              fpcore                   pd1  0  00001e34  r
+              fpcore                   pd2  0  00001d7d  r
+              fpcore               __fpml1  0  00001b8f  R
+              fpcore                   rd2  0  00001d5b  r
+              fpcore               __fpmr1  0  00001ba0  R
+              fpcore                   pf0  0  00001ea9  r
+              fpcore               __fpd2f  0  00001f55  R
+              fpcore                   pf5  0  00001ef4  r
+              fpcore                   pf3  0  00001eb7  r
+              fpcore                   pf4  0  00001ee3  r
+              fpcore                   pf1  0  00001eb3  r
+              fpcore                   pf2  0  00001e8b  r
+              fpcore              __fpnorm  0  00001c85  R
+              fpcore                 pdinf  0  00001d77  r
+              fpcore                 pfinf  0  00001e85  r
+              fpcore                 round  0  00001d2d  r
+              fpcore                 udinf  0  00001c26  r
+              fpcore                  uinf  0  00001c30  r
+              fpcore                __fpuf  0  00001c35  R
+              fpcore                __fpud  0  00001bb1  R
+              fpcore                __fppd  0  00001d61  R
+              fpcore                 pdfin  0  00001d88  r
+              fpcore                 pffin  0  00001e92  r
+              fpcore                __fppf  0  00001e6f  R
+              fpcore                 pdden  0  00001e3b  r
+              fpcore                 pfden  0  00001eda  r
+              fpcore                  d2fs  0  00001fc5  r
+              fpcore                  f2ds  0  00001f43  r
+              fpcore                 pdnan  0  00001d6d  r
+              fpcore                pdzero  0  00001d72  r
+              fpcore                pfzero  0  00001e80  r
+              fpcore                 uzero  0  00001c23  r
+              fpcore                 mzero  0  00001b80  r
+              fpcore               __fprsh  0  00001cc3  R
+              fpcore                 udsub  0  00001c13  r
+              fpcore                 ufsub  0  00001c74  r
+              fpcore                 pdsub  0  00001e26  r
                fpops                   MAN  0  00000004  a
                fpops                   SGN  0  00000000  a
-               fpops                  mu4a  0  00001fec  r
-               fpops                  mu4b  0  00001ff2  r
-               fpops                  ad3a  0  00001ef4  r
+               fpops                  mu4a  0  00002144  r
+               fpops                  mu4b  0  0000214a  r
+               fpops                  ad3a  0  0000204c  r
                fpops                   CLS  0  00000001  a
-               fpops                  ad2b  0  00001ee6  r
-               fpops                   mr1  0  0000207c  r
-               fpops                   mr2  0  00002089  r
-               fpops                   mr3  0  00002096  r
-               fpops                   mr4  0  000020a3  r
-               fpops                   mr5  0  000020b0  r
-               fpops                   mr6  0  000020bd  r
-               fpops                   mr7  0  000020ca  r
+               fpops                  ad2b  0  0000203e  r
+               fpops                   mr1  0  000021d4  r
+               fpops                   mr2  0  000021e1  r
+               fpops                   mr3  0  000021ee  r
+               fpops                   mr4  0  000021fb  r
+               fpops                   mr5  0  00002208  r
+               fpops                   mr6  0  00002215  r
+               fpops                   mr7  0  00002222  r
                fpops                  MROW  0  0000000d  a
-               fpops                   mu9  0  00002068  r
-               fpops                   dv7  0  00002160  r
-               fpops                   dv8  0  00002192  r
-               fpops                   dv5  0  0000211a  r
-               fpops                   dv6  0  00002142  r
-               fpops                   dv3  0  000020f3  r
-               fpops                   dv4  0  00002100  r
-               fpops                   dv1  0  000020eb  r
-               fpops                   dv2  0  000020ec  r
-               fpops                   mu1  0  00001fb9  r
-               fpops                   mu2  0  00001fc3  r
-               fpops                   mu3  0  00001fc8  r
-               fpops                   mu4  0  00001fcd  r
-               fpops                   mu5  0  00002024  r
-               fpops                   mu8  0  00002035  r
+               fpops                   mu9  0  000021c0  r
+               fpops                   dv7  0  000022b8  r
+               fpops                   dv8  0  000022ea  r
+               fpops                   dv5  0  00002272  r
+               fpops                   dv6  0  0000229a  r
+               fpops                   dv3  0  0000224b  r
+               fpops                   dv4  0  00002258  r
+               fpops                   dv1  0  00002243  r
+               fpops                   dv2  0  00002244  r
+               fpops                   mu1  0  00002111  r
+               fpops                   mu2  0  0000211b  r
+               fpops                   mu3  0  00002120  r
+               fpops                   mu4  0  00002125  r
+               fpops                   mu5  0  0000217c  r
+               fpops                   mu8  0  0000218d  r
                fpops                   EXP  0  00000002  a
-               fpops                   ad1  0  00001ec1  r
-               fpops                   ad2  0  00001ed4  r
-               fpops                   ad3  0  00001eef  r
-               fpops                   ad4  0  00001efb  r
-               fpops                   ad5  0  00001f2e  r
-               fpops                   ad6  0  00001f81  r
-               fpops                   ad9  0  00001ec0  r
-               fpops                   mc1  0  000020cd  r
-               fpops                   sg3  0  00001fa1  r
-               fpops               __fpmul  0  00001fa4  R
-               fpops                  copy  0  00001e85  r
-               fpops                 signs  0  00001f8d  r
-               fpops                  mrow  0  0000206f  r
-               fpops                   nan  0  00001e80  r
-               fpops               __fpadd  0  00001e9e  R
-               fpops               __fpdiv  0  000020d5  R
-               fpops                mcarry  0  000020cb  r
+               fpops                   ad1  0  00002019  r
+               fpops                   ad2  0  0000202c  r
+               fpops                   ad3  0  00002047  r
+               fpops                   ad4  0  00002053  r
+               fpops                   ad5  0  00002086  r
+               fpops                   ad6  0  000020d9  r
+               fpops                   ad9  0  00002018  r
+               fpops                   mc1  0  00002225  r
+               fpops                   sg3  0  000020f9  r
+               fpops               __fpmul  0  000020fc  R
+               fpops                  copy  0  00001fdd  r
+               fpops                 signs  0  000020e5  r
+               fpops                  mrow  0  000021c7  r
+               fpops                   nan  0  00001fd8  r
+               fpops               __fpadd  0  00001ff6  R
+               fpops               __fpdiv  0  0000222d  R
+               fpops                mcarry  0  00002223  r
              fparith                    RA  0  00000000  a
              fparith                    RB  0  0000000c  a
              fparith                  LEFT  0  0000001f  a
              fparith                 RIGHT  0  00000027  a
-             fparith                   ar1  0  000021eb  r
-             fparith                   ar2  0  000021f0  r
-             fparith                   ar3  0  000021f6  r
-             fparith                   ar4  0  00002215  r
-             fparith                   ar5  0  00002210  r
-             fparith                   ar6  0  0000221d  r
-             fparith                   ar7  0  00002220  r
-             fparith                   ar8  0  0000222d  r
-             fparith                   ar9  0  0000223d  r
+             fparith                   ar1  0  00002343  r
+             fparith                   ar2  0  00002348  r
+             fparith                   ar3  0  0000234e  r
+             fparith                   ar4  0  0000236d  r
+             fparith                   ar5  0  00002368  r
+             fparith                   ar6  0  00002375  r
+             fparith                   ar7  0  00002378  r
+             fparith                   ar8  0  00002385  r
+             fparith                   ar9  0  00002395  r
              fparith                   OPF  0  00000004  a
              fparith                    OP  0  00000018  a
              fparith                   OPS  0  00000008  a
-             fparith                  Fdiv  0  000021b4  R
-             fparith                 Fmulf  0  000021cf  R
-             fparith                 Fmuld  0  000021bf  R
-             fparith                 Faddf  0  000021c7  R
-             fparith                  Fadd  0  000021a8  R
-             fparith                 Faddd  0  000021b8  R
-             fparith                 Fsubf  0  000021cb  R
-             fparith                 Fsubd  0  000021bb  R
-             fparith                 arith  0  000021d5  r
-             fparith                 Fdivf  0  000021d3  R
-             fparith                 Fdivd  0  000021c3  R
-             fparith                  Fmul  0  000021b0  R
-             fparith                  Fsub  0  000021ac  R
-               fpcmp                   ts0  0  0000233c  r
-               fpcmp                   ts1  0  00002332  r
-               fpcmp                   ts2  0  00002337  r
-               fpcmp                   fl1  0  00002287  r
-               fpcmp                   fl2  0  0000228a  r
-               fpcmp                   cm0  0  000022ba  r
-               fpcmp                   in1  0  00002268  r
-               fpcmp                   cm5  0  000022d0  r
-               fpcmp                   in2  0  00002269  r
-               fpcmp                   cm6  0  000022da  r
-               fpcmp                   cm1  0  000022b4  r
-               fpcmp                   cm2  0  000022aa  r
-               fpcmp                   cm3  0  000022bf  r
-               fpcmp                   cm4  0  000022c3  r
-               fpcmp                   tf1  0  00002359  r
-               fpcmp                Fcompf  0  00002309  R
-               fpcmp                 Fcomp  0  000022e0  R
-               fpcmp                Fcompd  0  000022f5  R
-               fpcmp                 flags  0  0000227d  r
-               fpcmp               compare  0  0000228e  r
-               fpcmp                   cmm  0  000022bc  r
-               fpcmp                   cmn  0  000022b7  r
-               fpcmp                iszero  0  0000226a  r
-               fpcmp                 isnan  0  00002244  r
-               fpcmp                   tsn  0  00002340  r
-               fpcmp                 Ftstf  0  00002345  R
-               fpcmp                 Ftstd  0  00002324  R
-              fppush                  room  0  0000236c  r
-              fppush                Fpullf  0  000023d0  R
-              fppush                Fpulld  0  000023ba  R
-              fppush                  dtof  0  000023b5  R
-              fppush                   cpd  0  00002377  r
-              fppush                 Fnegd  0  0000239f  R
-              fppush                 Fnegf  0  000023af  R
-              fppush                  Fneg  0  000023a3  R
-              fppush                   cvf  0  00002388  r
-              fppush                   cvd  0  00002391  r
-              fppush                Fpushf  0  000023aa  R
-              fppush                Fpushd  0  0000239a  R
+             fparith                  Fdiv  0  0000230c  R
+             fparith                 Fmulf  0  00002327  R
+             fparith                 Fmuld  0  00002317  R
+             fparith                 Faddf  0  0000231f  R
+             fparith                  Fadd  0  00002300  R
+             fparith                 Faddd  0  00002310  R
+             fparith                 Fsubf  0  00002323  R
+             fparith                 Fsubd  0  00002313  R
+             fparith                 arith  0  0000232d  r
+             fparith                 Fdivf  0  0000232b  R
+             fparith                 Fdivd  0  0000231b  R
+             fparith                  Fmul  0  00002308  R
+             fparith                  Fsub  0  00002304  R
+               fpcmp                   ts0  0  00002494  r
+               fpcmp                   ts1  0  0000248a  r
+               fpcmp                   ts2  0  0000248f  r
+               fpcmp                   fl1  0  000023df  r
+               fpcmp                   fl2  0  000023e2  r
+               fpcmp                   cm0  0  00002412  r
+               fpcmp                   in1  0  000023c0  r
+               fpcmp                   cm5  0  00002428  r
+               fpcmp                   in2  0  000023c1  r
+               fpcmp                   cm6  0  00002432  r
+               fpcmp                   cm1  0  0000240c  r
+               fpcmp                   cm2  0  00002402  r
+               fpcmp                   cm3  0  00002417  r
+               fpcmp                   cm4  0  0000241b  r
+               fpcmp                   tf1  0  000024b1  r
+               fpcmp                Fcompf  0  00002461  R
+               fpcmp                 Fcomp  0  00002438  R
+               fpcmp                Fcompd  0  0000244d  R
+               fpcmp                 flags  0  000023d5  r
+               fpcmp               compare  0  000023e6  r
+               fpcmp                   cmm  0  00002414  r
+               fpcmp                   cmn  0  0000240f  r
+               fpcmp                iszero  0  000023c2  r
+               fpcmp                 isnan  0  0000239c  r
+               fpcmp                   tsn  0  00002498  r
+               fpcmp                 Ftstf  0  0000249d  R
+               fpcmp                 Ftstd  0  0000247c  R
+              fppush                  room  0  000024c4  r
+              fppush                Fpullf  0  00002528  R
+              fppush                Fpulld  0  00002512  R
+              fppush                  dtof  0  0000250d  R
+              fppush                   cpd  0  000024cf  r
+              fppush                 Fnegd  0  000024f7  R
+              fppush                 Fnegf  0  00002507  R
+              fppush                  Fneg  0  000024fb  R
+              fppush                   cvf  0  000024e0  r
+              fppush                   cvd  0  000024e9  r
+              fppush                Fpushf  0  00002502  R
+              fppush                Fpushd  0  000024f2  R
               fpconv                   MAN  0  00000004  a
               fpconv                   SGN  0  00000000  a
               fpconv                   CLS  0  00000001  a
-              fpconv                   pu1  0  0000242d  r
-              fpconv                   pu0  0  0000242b  r
-              fpconv                   ti0  0  000024b0  r
-              fpconv                   ti1  0  000024aa  r
-              fpconv                   ti2  0  000024b5  r
+              fpconv                   pu1  0  00002585  r
+              fpconv                   pu0  0  00002583  r
+              fpconv                   ti0  0  00002608  r
+              fpconv                   ti1  0  00002602  r
+              fpconv                   ti2  0  0000260d  r
               fpconv                   EXP  0  00000002  a
-              fpconv                  ftos  0  0000245b  R
-              fpconv                  dtos  0  00002456  R
-              fpconv                  ftoc  0  0000245b  R
-              fpconv                 toint  0  00002474  r
-              fpconv                  dtol  0  0000246b  R
-              fpconv                  dtoi  0  00002456  R
-              fpconv                  ftol  0  00002460  R
-              fpconv                  ftoi  0  0000245b  R
-              fpconv                  dtoc  0  00002456  R
-              fpconv               Fpushul  0  000023f6  R
-              fpconv               Fpushui  0  000023f1  R
-              fpconv               Fpushuc  0  000023f0  R
-              fpconv               Fpushus  0  000023f1  R
-              fpconv                Fpushs  0  000023e5  R
-              fpconv                  push  0  000023f8  r
-              fpconv                Fpushc  0  000023e4  R
-              fpconv                Fpushl  0  000023ec  R
-              fpconv                Fpushi  0  000023e5  R
-              fpconv                 dtous  0  00002456  R
-              fpconv                 ftous  0  0000245b  R
-              fpconv                 ftoul  0  00002460  R
-              fpconv                 ftoui  0  0000245b  R
-              fpconv                 dtouc  0  00002456  R
-              fpconv                 ftouc  0  0000245b  R
-              fpconv                 dtoul  0  0000246b  R
-              fpconv                 dtoui  0  00002456  R
+              fpconv                  ftos  0  000025b3  R
+              fpconv                  dtos  0  000025ae  R
+              fpconv                  ftoc  0  000025b3  R
+              fpconv                 toint  0  000025cc  r
+              fpconv                  dtol  0  000025c3  R
+              fpconv                  dtoi  0  000025ae  R
+              fpconv                  ftol  0  000025b8  R
+              fpconv                  ftoi  0  000025b3  R
+              fpconv                  dtoc  0  000025ae  R
+              fpconv               Fpushul  0  0000254e  R
+              fpconv               Fpushui  0  00002549  R
+              fpconv               Fpushuc  0  00002548  R
+              fpconv               Fpushus  0  00002549  R
+              fpconv                Fpushs  0  0000253d  R
+              fpconv                  push  0  00002550  r
+              fpconv                Fpushc  0  0000253c  R
+              fpconv                Fpushl  0  00002544  R
+              fpconv                Fpushi  0  0000253d  R
+              fpconv                 dtous  0  000025ae  R
+              fpconv                 ftous  0  000025b3  R
+              fpconv                 ftoul  0  000025b8  R
+              fpconv                 ftoui  0  000025b3  R
+              fpconv                 dtouc  0  000025ae  R
+              fpconv                 ftouc  0  000025b3  R
+              fpconv                 dtoul  0  000025c3  R
+              fpconv                 dtoui  0  000025ae  R
+              printf         ___fmtfp_hook  3  00002fdc  R C
+              printf            ___vformat  0  00002614  R
+              printf       ___fmtlong_hook  3  00002fe0  R C
+              printf            ___fmtlong  0  00002db8  R
+             xlngcvt            ___xlngcvt  0  00002e6c  R
+             xlngcvt               lnginit  0  00002e6c  r
+              string               _strlen  0  00002e74  R

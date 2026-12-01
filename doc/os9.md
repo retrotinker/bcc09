@@ -84,11 +84,11 @@ Boot the disk, and `hello` runs from the shell like any command in
 ```
 $ os9 ident hello               (in part)
 Header for : hello
-Module size: $175D  #5981
-Module CRC : $080F57 (Good)
-Hdr parity : $2C
+Module size: $1581  #5505
+Module CRC : $99D868 (Good)
+Hdr parity : $DC
 Exec. off  : $000D  #13
-Data size  : $06D8  #1752
+Data size  : $06DC  #1756
 Ty/La At/Rv: $11 $80
 Prog mod, 6809 Obj, re-ent, R/O
 ```
@@ -99,8 +99,8 @@ running the module: the program's data and uninitialized data (BSS),
 then the stack. The start-up code copies the data's initial values from
 the module to the data area, clears the BSS, and calls `main`.
 
-Most of those 5981 bytes are `printf`, about 4K. The same program with
-`write(1, "HELLO FROM C\r", 13)` instead is a module of 1201 bytes.
+Most of those 5505 bytes are `printf`, about 3.5K. The same program with
+`write(1, "HELLO FROM C\r", 13)` instead is a module of 1213 bytes.
 
 # How the code runs
 

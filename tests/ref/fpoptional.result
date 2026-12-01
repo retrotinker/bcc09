@@ -1,3 +1,4 @@
-pftest:
-sftest:
+pftest: ___fmtlong
+sftest: ___fmtlong
 fpio: ___fmtfp ___scanfp _strtod Fpushd
+chartest:

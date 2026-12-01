@@ -38,6 +38,8 @@ EXTERN bool_t printf_fp;	/* nonzero if *printf called with FP arg  */
 EXTERN bool_t regarg;		/* nonzero to show unloaded register arg */
 				/* depends on zero init */
 EXTERN store_t reguse;		/* registers in use */
+EXTERN bool_t printf_long;	/* nonzero if a long is passed to a *printf,
+				   or to a function with ... */
 EXTERN bool_t scanf_fp;		/* nonzero if *scanf called with ptr-to-FP */
 EXTERN offset_T softsp;		/* software sp (leads sp during declares) */
 EXTERN offset_T sp;		/* hardware relative stack ptr */

@@ -122,7 +122,14 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   `cc1` makes a module that passes floating point to a `*printf` (a pointer to it to a
   `*scanf`) refer to `__xfpcvt` (`__xfptvc`), whose modules (`libc/stdio/xfp*.s`) install
   the code through an init function, so programs without floats don't carry it (decided
-  2026-11-08). `%a` (added 2026-11-10: `hexfp()` in `fpfmt.c`, about 950 bytes) is
+  2026-11-08). printf's long conversions likewise (2026-12-01): `__vformat` does ints in
+  16 bits, and `__fmtlong` (printf.c, `L___fmtlong`) a long's digits through
+  `__fmtlong_hook`, which `xlngcvt.s` (and `os9/xlngcvt.s`) sets; cc1 makes a module
+  that passes a long (`DLONG`) to a function with a variadic prototype, or without a
+  prototype to a `*printf` or through a pointer, refer to `__xlngcvt` (`printf_long`);
+  `cb.h`'s and `flex.h`'s file hooks got prototypes, so `lseek()` doesn't. A plain
+  printf program is 456 bytes smaller (3968 at `-Me -O`); without the hook `%ld` prints
+  as written. `fpoptional.result` checks `__fmtlong` too. `%a` (added 2026-11-10: `hexfp()` in `fpfmt.c`, about 950 bytes) is
   glibc's: leading 1, or 0 with `p-1022` for denormals, rounded to even, which can make
   it `0x2p+0`. `math.h` (C89's functions, and `copysign`, `scalbn`, `expm1`, `finite`) is Sun's fdlibm 5.3 in `libc/math/` (its `README` lists
   the changes: `__i32` for fdlibm's 32-bit ints, big-endian `__HI`/`__LO`, `errno` as
@@ -384,7 +391,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   sim6809 --os9 and all of them (the clock too) on NitrOS-9 in XRoar (2026-11-11);
   do that again when changing one.
 - `doc/flex.md` is "bcc09 for FLEX Programmers" (added 2026-11-11): a command
-  (`-X-T0x1000`, objcopy09 -O flex; hello 4431 bytes, with write() 755), start-up and
+  (`-X-T0x1000`, objcopy09 -O flex; hello 3931 bytes, with write() 755), start-up and
   WARMS (no exit status; sim6809's), argv (the word before LPOINT; blanks and
   commas), the terminal (PUTCHR, so P/O; INCH lines, CR LF), files (FMS: names,
   new-file writes, text compression, binary's padding, lseek reading, errno), memory
@@ -398,8 +405,8 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   BASIC's variables), CR line ends, trying programs on sim6809, 16-bit `int` and
   constants, unsigned `char`, which C (C89, `//`, `_Bool`; no declarations after
   statements, none in `for`, no `inline`), registers and `-O`, sizes (measured, `-Me -O`
-  at $3000: empty 124 bytes, `write()` 320, `puts()` 1.8K, `printf()` 4.3K, of a double
-  10K), speed, PEEK/POKE, `asm` (its CHROUT example ran in XRoar), interrupts (no
+  at $3000: empty 124 bytes, `write()` 320, `puts()` 1.8K, `printf()` 3.9K, of a long
+  4.4K, of a double 9.8K; remeasured 2026-12-01), speed, PEEK/POKE, `asm` (its CHROUT example ran in XRoar), interrupts (no
   keyword: assembly, FIRQ saves only PC and CC), the heap, data elsewhere, debugging.
   Re-check it when what it states changes. `FAQ.md`, at the top, is the chapter on its
   own (a heading, then the chapter as it is): `doc/mkfaq.sh` makes it (`make docs`),

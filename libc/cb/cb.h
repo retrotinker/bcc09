@@ -17,10 +17,11 @@ extern int __cb_hasdisk();
 
 struct __cb_fileops
 {
-   int (*read) ();		/* (fd, buf, n) */
-   int (*write) ();		/* (fd, buf, n) */
-   long (*lseek) ();		/* (fd, offset, whence) */
-   int (*close) ();		/* (fd) */
+   int (*read) (int, char *, int);
+   int (*write) (int, char *, int);
+   long (*lseek) (int, long, int);	/* (a prototype: no printf, for
+					   bcc09's long conversions) */
+   int (*close) (int);
 };
 
 extern struct __cb_fileops *__cb_files;

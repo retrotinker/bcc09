@@ -605,6 +605,11 @@ so a program carries only what it uses.
   (`0x1.8p+1`), and `strtod()`, `atof()` and `scanf` give the double
   nearest the number they read, as the GNU C library's do. This code is
   linked only into programs that print or read a floating point number.
+  Likewise `printf`'s conversions of a `long` (`%ld`, `%lx` and the rest),
+  and the 32-bit division they need, are linked only into a program that
+  passes a `long` to a `printf` function, or to a function of its own
+  whose prototype ends with `...`; without them, `%ld` prints as it is
+  written.
 * **math.h:** the C89 functions, from Sun's fdlibm, whose results are bit
   for bit what the same code gives on any IEEE host; `errno` is set as the
   GNU C library sets it.
@@ -878,17 +883,19 @@ already.
 ## Size and speed
 
 **Why is my program so big?** Mostly `printf()`: its formatting is about
-4K, and floating point formats about 6K more, linked only when a program
-prints a `float` or `double`. For a CoCo program that prints one line
-(`HELLO, WORLD`; `-Me -O`, as `size09` counts it):
+3.5K, a `long`'s conversions about 0.5K more, linked only when a program
+prints a `long`, and floating point formats about 6K more, linked only
+when it prints a `float` or `double`. For a CoCo program that prints one
+line (`HELLO, WORLD`; `-Me -O`, as `size09` counts it):
 
 | Using | Program size |
 |---|---|
 | nothing (`return 0`) | 124 bytes |
 | `write()` | 320 bytes |
 | `puts()` | 1.8K |
-| `printf()` | 4.3K |
-| `printf()` of a `double` | 10K |
+| `printf()` | 3.9K |
+| `printf()` of a `long` | 4.4K |
+| `printf()` of a `double` | 9.8K |
 
 `-O` makes the code smaller too. `bcc09 -X-M` prints the link map, which
 lists every module linked and its size; `size09` gives a program's code,

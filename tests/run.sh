@@ -722,11 +722,12 @@ done > os9.result
 
 # floating point is optional: printf and scanf without it (pftest.out,
 # sftest.out) carry none of its code, and fpio.out has it all: __fmtfp,
-# __scanfp, strtod and the helpers
-for f in pftest sftest fpio; do
+# __scanfp, strtod and the helpers; so are printf's long conversions,
+# __fmtlong (chartest.out, which prints no long, hasn't it)
+for f in pftest sftest fpio chartest; do
 	"$BCC" -Mi -o $f-opt.out -X-T0x1000 $f.c > /dev/null 2>&1
 	printf "%s:" $f
-	for s in ___fmtfp ___scanfp _strtod Fpushd; do
+	for s in ___fmtfp ___scanfp _strtod Fpushd ___fmtlong; do
 		"$OD" -n $f-opt.out | grep -q " T $s\$" && printf " %s" $s
 	done
 	echo

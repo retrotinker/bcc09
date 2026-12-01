@@ -303,6 +303,40 @@ bool_pt seenlp;
 			{
 				register struct nodestruct *np;
 
+				/* a long to a printf (by its name, through a
+				   pointer, or a function with ...: a printf
+				   of one's own): printf's long conversions
+				   are linked (__xlngcvt) */
+				for (np = nodeptr->right; np != NULL;
+				     np = np->right)
+					if (np->nodetype->scalar & DLONG) {
+						struct nodestruct *fn;
+						struct typestruct *ft;
+
+						fn = nodeptr->left.nodeptr;
+						ft = fn->nodetype;
+						if (ft->constructor & POINTER)
+							ft = ft->nexttype;
+						if (ft->constructor & FUNCTION &&
+						    ft->proto != NULL)
+							/* (a prototype: printf's
+							   kind only if with ...) */
+							printf_long |=
+							    ft->proto->varargs;
+						else if (fn->tag != LEAF)
+							printf_long = TRUE;
+						else {
+							unsigned len;
+							char *name;
+
+							name = fn->left.symptr->name.namep;
+							if ((len = strlen(name)) >= 6 &&
+							    strcmp(name + len - 6,
+								   "printf") == 0)
+								printf_long = TRUE;
+						}
+						break;
+					}
 				for (np = nodeptr->right; np != NULL;
 				     np = np->right) {
 					if (np->nodetype->scalar & RSCALAR) {
