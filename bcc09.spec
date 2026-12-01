@@ -1,5 +1,5 @@
 Name:           bcc09
-Version:        0.17.2
+Version:        0.17.3
 Release:        1%{?dist}
 Summary:        C compiler, assembler, linker and C library for the Motorola 6809
 
@@ -98,6 +98,15 @@ cp -p libc/math/README README.libm
 %doc doc/rocks.c doc/worm.c
 
 %changelog
+* Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.3-1
+- cc1: fixes from a review of the C99 and volatile work: compound
+  literals in loops lost other names; a 1-byte structure passed by value
+  was read a byte off; two aliasing cases in compound literals stored
+  straight in; designated parts in braces didn't override earlier items;
+  volatile lost in several places, and volatile at a declaration's start
+  after a statement; ?: of a volatile and a plain pointer; a comma's
+  left side wasn't read
+
 * Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.2-1
 - cc1: a structure's value (a call's result, *p) in an initializer list
   initializes that part, and a long list of values that aren't
