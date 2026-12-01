@@ -1,5 +1,5 @@
 Name:           bcc09
-Version:        0.17.3
+Version:        0.17.4
 Release:        1%{?dist}
 Summary:        C compiler, assembler, linker and C library for the Motorola 6809
 
@@ -98,6 +98,12 @@ cp -p libc/math/README README.libm
 %doc doc/rocks.c doc/worm.c
 
 %changelog
+* Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.4-1
+- cc1: a narrowed volatile int or long is read whole; ++, -- and
+  sizeof & take a compound literal; an array initialized from an
+  expression (not braces, not a string) is an error; a prototype
+  declarator after a statement or in a for (int (*fp)(int)) is read
+
 * Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.3-1
 - cc1: fixes from a review of the C99 and volatile work: compound
   literals in loops lost other names; a 1-byte structure passed by value
