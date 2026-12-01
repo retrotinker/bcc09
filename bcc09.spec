@@ -1,5 +1,5 @@
 Name:           bcc09
-Version:        0.16.2
+Version:        0.17.0
 Release:        1%{?dist}
 Summary:        C compiler, assembler, linker and C library for the Motorola 6809
 
@@ -98,6 +98,16 @@ cp -p libc/math/README README.libm
 %doc doc/rocks.c doc/worm.c
 
 %changelog
+* Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.0-1
+- cc1: from C99, declarations after statements and in a for, designated
+  initializers, compound literals, and inline and restrict (ignored)
+- cc1: initializer lists for automatic arrays, structures and unions,
+  which C89 has (and, as C99 allows, of values that aren't constants)
+- cc1: fixed blocks with local variables in a switch (an error before)
+  and structures passed by value (the callee got garbage)
+- libvec: the Vectrex BIOS's collision tests (Obj_Hit, Obj_Will_Hit),
+  Compare_Score, Print_Str_hwyx, and more vector list routines
+
 * Thu Nov 12 2026 John W. Linville <linville@tuxdriver.com> - 0.16.2-1
 - The tests need sim6809 1.3.0 (BuildRequires sim6809 >= 1.3.0), which
   renames files as OS-9's RBF does, so make check tests OS-9's rename()
