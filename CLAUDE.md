@@ -578,7 +578,10 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   a copy: every item a constant, a string, a register variable, or a
   local (`localof()`: the locsyms entry an exprsym's name points into)
   whose address hasn't been taken (`addressed`, set by `address()`) and
-  that isn't the destination, but for at most one, which is stored
+  that isn't the destination (and none in a loop or after a label in the
+  function, `inloop()` in state.c: an address taken later in the text
+  may have been taken already, the time before), but for at most one,
+  which is stored
   first (it reads before any store); at most 24 bytes, 8 of them zeros.
   Else (two calls; the destination read) the literal and a copy, as
   before. `litasg.c` (aliasing cases against GCC).

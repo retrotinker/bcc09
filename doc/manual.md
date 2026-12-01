@@ -194,9 +194,9 @@ There is no 64-bit integer type.
   `if`'s or loop's body, set each time it is evaluated; outside one, a
   static object, as it is in a static variable's initializer too, which
   C99 doesn't allow but C23 does; `s = (struct pt){ x, 0 };` stores
-  straight into `s` when its values are constants and local variables,
-  with at most one other value, such as a call, else it makes the
-  object and copies it), and
+  straight into `s` when its values are constants and local variables
+  (constants only, in a loop), with at most one other value, such as a
+  call, else it makes the object and copies it), and
   `inline` and `restrict`, which are accepted and ignored (a `static
   inline` function is an ordinary `static` one).
 * **An automatic array or structure** (one in a function, not `static`)

@@ -480,8 +480,9 @@ at each call, from an image in the ROM or a store for each value: a
 table that doesn't change belongs in the ROM, as above. Assigning a
 compound literal, `*r = (struct thing){ size, y, x, vy, vx };`, stores
 straight into `*r` when the values are constants and local variables
-(with at most one call among them); with more calls, it is built on
-the stack and copied, so put their results in locals first.
+(with at most one call among them; in a loop of the function, constants
+only); with more calls, it is built on the stack and copied, so put
+their results in locals first.
 
 ## The heap
 

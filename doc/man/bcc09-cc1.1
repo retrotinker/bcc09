@@ -125,8 +125,9 @@ object, whose data follow the declaration's.
 A compound literal that is the whole right side of an assignment is
 stored straight into the left side when that comes to the same:
 its values constants, strings, and local variables whose address
-hasn't been taken (and that aren't the left side), with at most one
-other value, stored first.
+hasn't been taken (and that aren't the left side; none in a loop, or
+after a label, where an address taken later in the text may have been
+taken before), with at most one other value, stored first.
 .PP
 Its own preprocessor
 .RB ( \-E )

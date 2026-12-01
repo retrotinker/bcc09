@@ -341,6 +341,7 @@ void softop P((op_pt op, struct symstruct *source, struct symstruct *target));
 
 /* state.c */
 void compound P((void));
+bool_pt inloop P((void));
 void outswoffset P((offset_T offset));
 void outswstacklab P((void));
 void doasm P((void));

@@ -44,6 +44,8 @@ struct switchstruct {
 };
 
 PRIVATE struct loopstruct *loopnow;	/* currently active for/switch/while */
+PRIVATE bool_t labelseen;	/* a label in the function so far (a goto
+				   to it can make a loop) */
 					/* depends on NULL init */
 PRIVATE bool_t returnflag;	/* set if last effective statement */
 				/* was a return */
@@ -192,6 +194,8 @@ PUBLIC void compound()
 	framepmark = framep;
 #endif
 	spmark = sp;
+	if (level == ARGLEVEL)	/* (a function's body) */
+		labelseen = FALSE;
 	newlevel();
 	expect_statement++;
 	decllist();
@@ -453,6 +457,22 @@ PRIVATE void dodowhile()
 	semicolon();
 	deflabel(dwhileloop.breaklab);
 	deleteloop();
+}
+
+/* inloop() - tell if code here may run again, in a loop of the function
+   (or through a goto to a label before it): what comes after it in the
+   text may then have run before it */
+
+PUBLIC bool_pt inloop()
+{
+	struct loopstruct *lp;
+
+	if (labelseen)
+		return TRUE;
+	for (lp = loopnow; lp != NULL; lp = lp->prevloop)
+		if (lp->contlab != 0)	/* (not a switch) */
+			return TRUE;
+	return FALSE;
 }
 
 /* a statement that is a loop's body, or an if's branch: C99 makes it a
@@ -897,6 +917,7 @@ more:
 			struct symstruct *symptr;
 #endif
 			symptr = namedlabel();
+			labelseen = TRUE;
 			if (symptr->indcount != 2)
 				error("redefined label");
 			else {

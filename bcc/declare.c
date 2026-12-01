@@ -1638,7 +1638,7 @@ struct nodestruct *dest;
 
 /* an item that reads no memory a store into dest (a leaf) can change:
    a constant, a string, a register variable, or a local whose address
-   hasn't been taken that isn't dest */
+   hasn't been taken that isn't dest (and not in a loop: inloop()) */
 
 PRIVATE bool_pt litsafe(item, dest)
 struct autoitem *item;
@@ -1652,7 +1652,9 @@ struct symstruct *dest;
 		return FALSE;
 	if (item->leaf.storage == CONSTANT || item->leaf.flags == REGVAR)
 		return TRUE;
-	return item->leaf.indcount == 1 && !item->leaf.isvol &&
+	/* (in a loop, an address taken later in it is taken before the
+	   next time round: no local is known to be safe) */
+	return !inloop() && item->leaf.indcount == 1 && !item->leaf.isvol &&
 	    !(item->leaf.type->constructor & (ARRAY | STRUCTU)) &&
 	    (local = localof(&item->leaf)) != NULL && !local->addressed &&
 	    local != localof(dest);
