@@ -16,7 +16,7 @@
 # NitrOS-9 Level 2 disk image ($NITROS9_DISK, ~/coco/nitros9.os9 by
 # default) and the CoCo 3's ROM ($COCO3_ROM, by default
 # /usr/share/mame/roms/coco3.rom).  XRoar runs without a window (-ui
-# null), and is stopped after 15 minutes if it hasn't finished.
+# null), and each run is stopped after 15 minutes if it hasn't finished.
 # NITROS9_KEEP=1 keeps the files (the disk, the outputs), and
 # NITROS9_PROGS="a b" runs only those programs.  ttime.c checks time()
 # there too (sim6809 has no F$Time), and trename.c rename().
@@ -27,7 +27,8 @@ disk=${NITROS9_DISK:-$HOME/coco/nitros9.os9}
 rom=${COCO3_ROM:-/usr/share/mame/roms/coco3.rom}
 # (os9io is given the parameters "one two"; the module names are the
 # programs', none of them a NitrOS-9 command)
-progs=${NITROS9_PROGS:-os9io os9dir os9path hello pftest chartest sadd fltcc fpio inttest protoarg dptest}
+progs=${NITROS9_PROGS:-os9io os9dir os9path hello pftest chartest sadd fltcc fpio inttest protoarg dptest
+	c89test structret declarator swlocal c99test autoinit desig}
 
 for prog in xroar os9; do
 	if ! command -v $prog > /dev/null 2>&1; then
@@ -61,57 +62,96 @@ ln -s "$top/libc/include" "$top/libc/crtos9.o" "$top/libc/libos9.a" \
 # the boot disk: images are often cut short after the last sector in
 # use, and XRoar would then see fewer cylinders than the file system
 # has, so it is padded to DD.TOT (LSN 0's first 3 bytes) sectors
-boot=nitros9.os9
-cp "$disk" $boot
-size=$(od -An -tu1 -N3 $boot | awk '{ print ($1 * 65536 + $2 * 256 + $3) * 256 }')
-[ "$size" -gt "$(wc -c < $boot)" ] && truncate -s "$size" $boot
-# the disk in drive 1, made as NitrOS-9's D1 has it (40 tracks, double
-# sided, 48 tpi: 360K), since a boot disk may have no room for them
-img=work.os9
-os9 format -q -e -4 -ds -t40 -nbcc09 $img > /dev/null &&
-	os9 makdir $img,CMDS > /dev/null || exit 1
-: > empty
-os9 copy -r empty $img,empty.in > /dev/null || exit 1
+cp "$disk" boot.os9
+size=$(od -An -tu1 -N3 boot.os9 | awk '{ print ($1 * 65536 + $2 * 256 + $3) * 256 }')
+[ "$size" -gt "$(wc -c < boot.os9)" ] && truncate -s "$size" boot.os9
 
-# the modules, and the startup script (-x: go on after an error)
-printf -- '-x\rchd /d1\rchx /d1/CMDS\r' > startup
+# the modules
 for f in $progs ttime trename tdone trun; do
 	src=$top/tests/src/$f.c
 	case $f in ttime|trename|tdone|trun) src=$dir/$f.c ;; esac
 	if ! BCC_PREFIX=$work/prefix "$top/bcc/bcc09" -Mo -o $f.out "$src" ||
-	   ! "$top/ld/objcopy09" -O os9 -n $f $f.out $f.mod ||
-	   ! os9 copy -r $f.mod $img,CMDS/$f > /dev/null ||
-	   ! os9 attr -e -pe $img,CMDS/$f > /dev/null; then
-		echo "FAIL $f: can't build it or put it on the disk"
+	   ! "$top/ld/objcopy09" -O os9 -n $f $f.out $f.mod; then
+		echo "FAIL $f: can't build it"
 		exit 1
 	fi
-	case $f in tdone|trun) continue ;; esac
-	params=
-	case $f in ttime|trename)
-		printf 'trun %s <empty.in >%s.run\r' $f $f >> startup
-		continue ;;
-	esac
-	[ $f = os9io ] && params=" one two"
-	printf 'trun %s%s <empty.in >%s.run\r' $f "$params" $f >> startup
 done
-printf 'echo done >done.txt\rtdone\r' >> startup
-os9 copy -r -l startup $boot,startup > /dev/null || exit 1
 
-# DOS boots NitrOS-9; -timeout (emulated seconds) only guards against a
-# hang, as the trap on tdone's read ends the run
-timeout 900 xroar -q -machine coco3 -extbas "$rom" -ui null -ao null \
-	-no-ratelimit -load-fd0 $boot -load-fd1 $img -type 'DOS\r' \
-	-trap read=0xFF6A \
-	-trap-timeout 1 -timeout 3000 > xroar.log 2>&1
-if ! os9 dir $img 2>/dev/null | grep -qw done.txt; then
-	echo "FAIL the startup script didn't finish"
-	exit 1
-fi
+# a run of NitrOS-9 with some of the programs ($1, and the others in
+# $2): their modules on a disk in drive 1, made as NitrOS-9's D1 has it
+# (40 tracks, double sided, 48 tpi: 360K, since a boot disk may have no
+# room for them; and as it is small, the programs are run a batch at a
+# time), and the startup script (-x: go on after an error) on a copy of
+# the boot disk
+boot=nitros9.os9
+img=work.os9
+runbatch() {
+	rm -f $img
+	cp boot.os9 $boot
+	os9 format -q -e -4 -ds -t40 -nbcc09 $img > /dev/null &&
+		os9 makdir $img,CMDS > /dev/null || exit 1
+	: > empty
+	os9 copy -r empty $img,empty.in > /dev/null || exit 1
+	printf -- '-x\rchd /d1\rchx /d1/CMDS\r' > startup
+	for f in $1 $2 tdone trun; do
+		if ! os9 copy -r $f.mod $img,CMDS/$f > /dev/null ||
+		   ! os9 attr -e -pe $img,CMDS/$f > /dev/null; then
+			echo "FAIL $f: can't put it on the disk"
+			exit 1
+		fi
+		case $f in tdone|trun) continue ;; esac
+		# (stderr to the file too, as run.sh's 2>&1 has it, but
+		# for os9io, which checks it is the terminal)
+		opt="-e "
+		params=
+		[ $f = os9io ] && opt= && params=" one two"
+		printf 'trun %s%s%s <empty.in >%s.run\r' "$opt" $f "$params" $f \
+			>> startup
+	done
+	printf 'echo done >done.txt\rtdone\r' >> startup
+	os9 copy -r -l startup $boot,startup > /dev/null || exit 1
+
+	# DOS boots NitrOS-9; -timeout (emulated seconds) only guards
+	# against a hang, as the trap on tdone's read ends the run
+	timeout 900 xroar -q -machine coco3 -extbas "$rom" -ui null -ao null \
+		-no-ratelimit -load-fd0 $boot -load-fd1 $img -type 'DOS\r' \
+		-trap read=0xFF6A \
+		-trap-timeout 1 -timeout 3000 > xroar.log 2>&1
+	if ! os9 dir $img 2>/dev/null | grep -qw done.txt; then
+		echo "FAIL the startup script didn't finish"
+		exit 1
+	fi
+	for f in $1; do
+		# (a line OS-9's way, ended by a CR, as perror()'s, ends
+		# with a LF, as sim6809 --os9 writes it)
+		os9 copy $img,$f.run $f.cr > /dev/null 2>&1 || : > $f.cr
+		tr '\r' '\n' < $f.cr > $f.run
+		rm -f $f.cr
+		os9 copy $img,$f.rc $f.rc > /dev/null 2>&1 || : > $f.rc
+	done
+	for f in $2; do		# (as they are: see below)
+		os9 copy $img,$f.run $f.run > /dev/null 2>&1 || : > $f.run
+	done
+}
+
+# a batch at a time (ttime and trename in the first), each of up to 12
+batch=
+n=0
+first="ttime trename"
+for f in $progs; do
+	batch="$batch $f"
+	n=$((n + 1))
+	if [ $n -eq 12 ]; then
+		runbatch "$batch" "$first"
+		batch=
+		first=
+		n=0
+	fi
+done
+[ -n "$batch$first" ] && runbatch "$batch" "$first"
 
 failed=0
 for f in $progs; do
-	os9 copy $img,$f.run $f.run > /dev/null 2>&1 || : > $f.run
-	os9 copy $img,$f.rc $f.rc > /dev/null 2>&1 || : > $f.rc
 	if ! cmp -s $f.run "$top/tests/ref/$f.run"; then
 		echo "FAIL $f: its output isn't tests/ref/$f.run"
 		diff "$top/tests/ref/$f.run" $f.run | head -10
@@ -128,7 +168,6 @@ done
 # and rename() (trename.c, which make check runs under sim6809 too)
 for t in time:ttime rename:trename; do
 	f=${t#*:}
-	os9 copy $img,$f.run $f.run > /dev/null 2>&1 || : > $f.run
 	if cmp -s $f.run "$dir/expected-${t%%:*}"; then
 		echo "ok   $f (${t%%:*}() on NitrOS-9)"
 	else

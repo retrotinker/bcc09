@@ -246,8 +246,8 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   decided 2026-11-09, OS-9's lines end with CR; files; `unlink`). `run.sh`
   runs `-Mo` code under `simcrt0.s` with U 0, and modules under `sim6809 --os9`
   (`os9io.c`, `os9dir.c`, `os9path.c`, and sixteen programs that must run as with `-Mi`: `os9.result`),
-  and `make check-nitros9` runs the same twelve on real NitrOS-9 Level 2 (all the same, since
-  2026-11-09). The heap grows after the data area with `F$Mem` (`os9/sbrk.c`; crt0
+  and `make check-nitros9` runs the same on real NitrOS-9 Level 2 (all the same, since
+  2026-11-09; the C99 ones and c89test too since 2026-12-01). The heap grows after the data area with `F$Mem` (`os9/sbrk.c`; crt0
   keeps `__dbase`/`__dtop`), and the stack has the data area's rest (`objcopy09 -d`).
   TODO's "HEAPSTART in the environment" (2014, from before libc, beside two os9copy items
   objcopy09 settled) was dropped 2026-11-11: crt0 keeps the data area's bounds and
@@ -701,14 +701,19 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 - `make check-nitros9` (`tests/nitros9/run.sh`, optional: needs `xroar`, toolshed's `os9`,
   a NitrOS-9 Level 2 boot disk, `$NITROS9_DISK` or `~/coco/nitros9.os9`, and the CoCo 3
   ROM, `$COCO3_ROM` or `/usr/share/mame/roms/coco3.rom`) boots NitrOS-9 on a CoCo 3 in
-  XRoar with the `-Mo` modules (`os9io`, `os9dir`, `os9path` and the nine of `os9.result`) on a blank
-  disk in
-  drive 1 (40 tracks, double sided, as the boot's `D1` is: the boot disk is full); the
+  XRoar with the `-Mo` modules (`os9io`, `os9dir`, `os9path` and the sixteen of
+  `os9.result`) on a blank disk in
+  drive 1 (40 tracks, double sided, as the boot's `D1` is: the boot disk is full); that
+  disk holds twelve programs' modules and outputs, so they run a batch of twelve at a
+  time, a boot each (`runbatch()`, 2026-12-01); the
   startup script runs each through `trun.c` (`F$Fork` and `F$Wait`; added 2026-11-09),
-  which writes its exit status to `NAME.rc`, with its output in a file, and `tdone.c`
-  reads `$FF6A`, which XRoar traps on to stop. Each output and status must equal
+  which writes its exit status to `NAME.rc`, with its output in a file (`trun -e`:
+  standard error too, I$Dup'd onto it, as run.sh's `2>&1`; not for os9io, which checks
+  that its standard error is a terminal), and `tdone.c`
+  reads `$FF6A`, which XRoar traps on to stop. Each output, CRs made LFs (as sim6809
+  --os9 writes them: perror()'s line ends with a CR), and status must equal
   `tests/ref/NAME.run` and `NAME.run.rc`. `NITROS9_KEEP=1` keeps the disks, and
-  `NITROS9_PROGS` picks the programs. About a minute and a half.
+  `NITROS9_PROGS` picks the programs. About three minutes.
 - Linker scripts: `tests/scripts/` has ld01's script tests, for the 6809 (sources and
   scripts, copied into `tests/out`): custom layouts, orphans, a ROM (MEMORY, AT>,
   NOLOAD, KEEP, FILL, BYTE/WORD, ASSERT, INCLUDE, srec and ihex output),
