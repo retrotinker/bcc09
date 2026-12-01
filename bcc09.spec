@@ -1,5 +1,5 @@
 Name:           bcc09
-Version:        0.17.4
+Version:        0.18.0
 Release:        1%{?dist}
 Summary:        C compiler, assembler, linker and C library for the Motorola 6809
 
@@ -98,6 +98,11 @@ cp -p libc/math/README README.libm
 %doc doc/rocks.c doc/worm.c
 
 %changelog
+* Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.18.0-1
+- libc, cc1: printf's long conversions are linked only into a program
+  that passes a long to a printf function (or to a function with a
+  variadic prototype): a plain printf program is 456 bytes smaller
+
 * Tue Dec 01 2026 John W. Linville <linville@tuxdriver.com> - 0.17.4-1
 - cc1: a narrowed volatile int or long is read whole; ++, -- and
   sizeof & take a compound literal; an array initialized from an
