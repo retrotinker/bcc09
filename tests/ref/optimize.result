@@ -31,3 +31,4 @@ ok   c99test runs the same with -O
 ok   autoinit runs the same with -O
 ok   desig runs the same with -O
 ok   complit runs the same with -O
+ok   initedge runs the same with -O

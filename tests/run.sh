@@ -601,12 +601,13 @@ rm -f dpret.srec
 # statements, in for statements) and inline; autoinit.c initializer
 # lists for automatic arrays and structures, and restrict; desig.c
 # designated initializers and compound literals; complit.c compound
-# literals that are static, and in a do-while's condition; and a target
+# literals that are static, and in a do-while's condition; initedge.c
+# initializer lists' edge cases; and a target
 # with no
 # start-up code yet can't be linked
 for f in hello echo pftest siotest chartest sadd sftest fltcc fpio mtest inttest protoarg gltest \
 	 atexitio dptest charcmp nancmp structret voidcond c89test asserttest \
-	 timetest declarator swlocal c99test autoinit desig complit; do
+	 timetest declarator swlocal c99test autoinit desig complit initedge; do
 	run $f.bcc "$BCC" -Mi -o $f.out -X-T0x1000 $f.c
 	"$OC" -O srec $f.out $f.srec
 	input=/dev/null
@@ -618,19 +619,19 @@ done
 # pftest.c, chartest.c, sadd.c, sftest.c, fltcc.c, fpio.c, mtest.c,
 # inttest.c, protoarg.c, gltest.c, charcmp.c, nancmp.c, structret.c,
 # voidcond.c, c89test.c, timetest.c (TZ=UTC), declarator.c, swlocal.c,
-# c99test.c, autoinit.c, desig.c and complit.c (the last four as C99)
-# must print
+# c99test.c, autoinit.c, desig.c, complit.c and initedge.c (the last
+# five as C99) must print
 # the same with the host's compiler and C library (but for the count of
 # checks, which differs); mtest.c with libc/math, the same
 # fdlibm code built on the host, without fused multiply-adds or builtins,
 # which must give the same results bit for bit
 for f in pftest chartest sadd sftest fltcc fpio mtest inttest protoarg gltest charcmp \
 	 nancmp structret voidcond c89test timetest declarator swlocal c99test \
-	 autoinit desig complit; do
+	 autoinit desig complit initedge; do
 	input=/dev/null
 	[ -f $f.in ] && input=$f.in
 	std=gnu89
-	case $f in c99test|autoinit|desig|complit) std=gnu99;; esac
+	case $f in c99test|autoinit|desig|complit|initedge) std=gnu99;; esac
 	extra=
 	[ $f = mtest ] && extra="-fno-builtin -ffp-contract=off -I$top/libc/math $top/libc/math/*.c"
 	if ${CC:-cc} -std=$std -w -o $f-host $f.c $extra > /dev/null 2>&1 &&
@@ -702,7 +703,8 @@ mv c89file-os9.run.rc c89file.run.rc
 ls TMP* > /dev/null 2>&1 && echo "TMP files left: $(ls TMP*)" >> c89file.run
 rm -f c89file.tmp TMP[0-9]*
 for f in hello pftest chartest sadd fltcc fpio inttest protoarg dptest \
-	 c89test structret declarator swlocal c99test autoinit desig complit; do
+	 c89test structret declarator swlocal c99test autoinit desig complit \
+	 initedge; do
 	os9run $f
 	if cmp -s $f.run $f-os9.run &&
 	   cmp -s $f.run.rc $f-os9.run.rc; then
@@ -1102,7 +1104,7 @@ for f in ops longops fptest strtest stdtest maltest vatest; do
 done > optimize.result
 for f in hello echo pftest siotest chartest sadd sftest fltcc fpio mtest inttest protoarg gltest \
 	 dptest charcmp nancmp structret voidcond c89test timetest declarator \
-	 swlocal c99test autoinit desig complit; do
+	 swlocal c99test autoinit desig complit initedge; do
 	"$BCC" -Mi -O -o $f-O.out -X-T0x1000 $f.c > /dev/null 2>&1
 	"$OC" -O srec $f-O.out $f-O.srec > /dev/null 2>&1
 	input=/dev/null

@@ -48,7 +48,8 @@ FORWARD void autoinit P((void));
 FORWARD void staticinit P((void));
 FORWARD void staticdata P((uoffset_T size));
 FORWARD void flushlits P((void));
-FORWARD void autoread P((struct typestruct * type));
+FORWARD void autoread P((struct typestruct * type,
+			  struct symstruct * var));
 FORWARD bool_pt isdesig P((void));
 FORWARD struct autoitem **autoowners P((uoffset_T size));
 FORWARD uoffset_T autoowned P((struct autoitem * item,
@@ -1085,6 +1086,7 @@ struct autoitem {
 	struct nodestruct *exp;	/* the value, or NULL if it is in leaf */
 	struct symstruct leaf;	/* a leaf (constant, variable, string) */
 	char *string;		/* a string's bytes (size of them) */
+	bool_t done;		/* stored already (as.var) */
 };
 
 struct autostate {
@@ -1093,6 +1095,15 @@ struct autostate {
 	struct typestruct *type;	/* the object's (an array's size set) */
 	bool_t listflag;	/* the initializer is in braces */
 	bool_t desigpending;	/* a designator after a consumed comma */
+	struct nodestruct *pendexp;	/* an item read, which wasn't a
+					   structure's value: the first
+					   scalar's of that structure */
+	struct nodestruct *pendetmark;	/* (the tree's marks before it) */
+	struct symstruct *pendexprmark;
+	struct symstruct *var;	/* an automatic variable whose place is
+				   known: an item that isn't a leaf is
+				   stored as it is read, so that a long
+				   list needn't fit in the tree */
 };
 
 PRIVATE struct autostate as;
@@ -1104,14 +1115,17 @@ PRIVATE bool_pt isdesig()
 
 /* read an initializer for an object of the given type, into as */
 
-PRIVATE void autoread(type)
+PRIVATE void autoread(type, var)
 struct typestruct *type;
+struct symstruct *var;
 {
+	as.var = var;
 	as.first = NULL;
 	as.last = &as.first;
 	as.type = type;
 	as.listflag = sym == LBRACE;
 	as.desigpending = FALSE;
+	as.pendexp = NULL;
 	autoitem(type, (uoffset_T) 0);
 }
 
@@ -1194,7 +1208,7 @@ struct autoitem **owners;
 	image = ourmalloc(size + 1);
 	memset(image, 0, size + 1);
 	for (item = as.first; item != NULL; item = item->next) {
-		if (item->exp != NULL || (item->string == NULL &&
+		if (item->done || item->exp != NULL || (item->string == NULL &&
 		    item->leaf.storage != CONSTANT))
 			continue;
 		if (item->string != NULL) {
@@ -1278,7 +1292,7 @@ bool_pt comma;
 		if (!all && item->exp == NULL && (item->string != NULL ||
 		    item->leaf.storage == CONSTANT))
 			continue;
-		if (autoowned(item, owners) == 0)
+		if (item->done || autoowned(item, owners) == 0)
 			continue;
 		for (i = 0; i < item->size; i = j) {
 			for (j = i; j < item->size &&
@@ -1342,7 +1356,10 @@ PRIVATE void autoinit()
 	}
 	etmark = etptr;
 	exprmark = exprptr;
-	autoread(type);
+	if (type->typesize != 0)
+		reslocals();	/* (its place known: items can be stored as
+				   they are read) */
+	autoread(type, type->typesize != 0 ? var : (struct symstruct *) NULL);
 	if (as.type != type) {	/* an array's size, from its items */
 		var->type = gvartype = type = as.type;
 		var->offset.offi = softsp =
@@ -1360,7 +1377,8 @@ PRIVATE void autoinit()
 			continue;
 		if (item->string != NULL)
 			elemcost += n <= 16 ? (n + 1) / 2 * 5 : 14;
-		else if (item->exp != NULL || item->leaf.storage != CONSTANT)
+		else if (item->done || item->exp != NULL ||
+			 item->leaf.storage != CONSTANT)
 			allconst = FALSE;
 		else
 			elemcost += n <= 2 ? 5 : 5 * n / 2;
@@ -1417,7 +1435,7 @@ PRIVATE void staticinit()
 
 	etmark = etptr;
 	exprmark = exprptr;
-	autoread(gvartype);
+	autoread(gvartype, (struct symstruct *) NULL);
 	gvartype = as.type;
 	staticdata(gvartype->typesize);
 	etptr = etmark;
@@ -1517,7 +1535,7 @@ struct typestruct *type;
 	char name[16];
 
 	oas = as;
-	autoread(type);
+	autoread(type, (struct symstruct *) NULL);
 	type = as.type;
 	size = type->typesize;
 	if (insizeof) {
@@ -1659,6 +1677,7 @@ uoffset_T size;
 	item->size = size;
 	item->exp = NULL;
 	item->string = NULL;
+	item->done = FALSE;
 	*as.last = item;
 	as.last = &item->next;
 	return item;
@@ -1672,6 +1691,16 @@ uoffset_T offset;
 {
 	sym_t startsym;
 
+	if (as.pendexp != NULL) {	/* (an expression read: see below) */
+		if (type->constructor & ARRAY)
+			autoarray(type, offset, FALSE);
+		else if (type->constructor & STRUCTU &&
+			 as.pendexp->nodetype != type)
+			autostruct(type, offset, FALSE);
+		else
+			autoscalar(type, offset);
+		return;
+	}
 	if ((startsym = sym) == LBRACE)
 		nextsym();
 	switch (type->constructor) {
@@ -1679,11 +1708,18 @@ uoffset_T offset;
 		autoarray(type, offset, startsym == LBRACE);
 		break;
 	case STRUCTU:
-		/* (a structure's value, from a variable) */
-		if (startsym != LBRACE && sym == IDENT && gsymptr != NULL &&
-		    gsymptr->type == type)
-			autoscalar(type, offset);
-		else
+		/* a structure's part not in braces: its value (C99 6.7.8:
+		   an expression of its type), or its first scalar's, so the
+		   expression is read first */
+		if (startsym != LBRACE && sym != STRINGCONST) {
+			as.pendetmark = etptr;
+			as.pendexprmark = exprptr;
+			as.pendexp = assignment_exp();
+			if (as.pendexp->nodetype == type)
+				autoscalar(type, offset);
+			else
+				autostruct(type, offset, FALSE);
+		} else
 			autostruct(type, offset, startsym == LBRACE);
 		break;
 	case FUNCTION:
@@ -1907,6 +1943,7 @@ bool_pt braced;
 			}
 		} else if (tl == NULL) {
 			error("too many initializers");
+			as.pendexp = NULL;
 			break;
 		} else
 			autoitem(tl->tltype, offset + moffset);
@@ -1926,9 +1963,16 @@ uoffset_T offset;
 	struct symstruct *exprmark;
 	struct autoitem *item;
 
-	etmark = etptr;
-	exprmark = exprptr;
-	exp = assignment_exp();
+	if (as.pendexp != NULL) {	/* (read already) */
+		etmark = as.pendetmark;
+		exprmark = as.pendexprmark;
+		exp = as.pendexp;
+		as.pendexp = NULL;
+	} else {
+		etmark = etptr;
+		exprmark = exprptr;
+		exp = assignment_exp();
+	}
 	if (type == btype)		/* (0 or 1, from any scalar) */
 		exp = castnode(btype, exp);
 	if (exp->tag == LEAF && exp->left.symptr->storage == CONSTANT &&
@@ -1938,6 +1982,12 @@ uoffset_T offset;
 	if (exp->tag == LEAF) {
 		/* (kept here, so that a long list needn't fit in the tree) */
 		item->leaf = *exp->left.symptr;
+		etptr = etmark;
+		exprptr = exprmark;
+	} else if (as.var != NULL) {
+		/* (stored now, in turn: one after overrides it still) */
+		makeleaf(node(ASSIGNOP, autolhs(as.var, type, offset), exp));
+		item->done = TRUE;
 		etptr = etmark;
 		exprptr = exprmark;
 	} else
