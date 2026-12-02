@@ -123,8 +123,9 @@ FILE *fp;
    register int v;
    Inline_init;
 
-   /* If last op was a read ... note fflush may change fp->mode and ret OK */
-   if ((fp->mode & __MODE_READING) && fflush(fp))
+   /* If last op was a read ... note fflush may change fp->mode and ret OK
+      (bcc09: a read that hit EOF is one too: C allows a write after it) */
+   if ((fp->mode & (__MODE_READING | __MODE_EOF)) && fflush(fp))
       return EOF;
 
    v = fp->mode;
@@ -179,9 +180,14 @@ FILE *fp;
          fflush(stdout);
 
       fp->bufpos = fp->bufread = fp->bufstart;
-      ch = fread(fp->bufpos, 1, fp->bufend - fp->bufstart, fp);
-      if (ch == 0)
+      /* (one read: a terminal's line, not a whole buffer, as fread()
+	 would wait for) */
+      ch = read(fp->fd, fp->bufpos, fp->bufend - fp->bufstart);
+      if (ch <= 0)
+      {
+	 fp->mode |= ch < 0 ? __MODE_ERR : __MODE_EOF;
 	 return EOF;
+      }
       fp->bufread += ch;
       fp->mode |= __MODE_READING;
       fp->mode &= ~__MODE_UNGOT;
@@ -201,18 +207,16 @@ FILE *fp;
    char * bstart;
    if (fp == NULL)		/* On NULL flush the lot. */
    {
-      if (fflush(stdin))
-	 return EOF;
-      if (fflush(stdout))
-	 return EOF;
-      if (fflush(stderr))
-	 return EOF;
-
+      /* (bcc09: the output streams only, as C says, and all of them,
+	 even after one fails: an input stream's unread data stays) */
+      if ((stdout->mode & __MODE_WRITING) && fflush(stdout))
+	 rv = EOF;
+      if ((stderr->mode & __MODE_WRITING) && fflush(stderr))
+	 rv = EOF;
       for (fp = __IO_list; fp; fp = fp->next)
-	 if (fflush(fp))
-	    return EOF;
-
-      return 0;
+	 if ((fp->mode & __MODE_WRITING) && fflush(fp))
+	    rv = EOF;
+      return rv;
    }
 
    /* If there's output data pending */
@@ -388,6 +392,8 @@ FILE *fp;
 
    /* This could be long, doesn't seem much point tho */
    bytes = size * nelm;
+   if (bytes == 0)
+      return 0;			/* (bcc09: as C says) */
 
    len = fp->bufread - fp->bufpos;
    if (len >= bytes)		/* Enough buffered */
@@ -403,19 +409,26 @@ FILE *fp;
       got = len;
    }
 
-   /* Need more; do it with a direct read */
-   len = read(fp->fd, buf + got, (unsigned) (bytes - got));
-
-   /* Possibly for now _or_ later */
-   if (len < 0)
+   /* Need more; do it with direct reads (bcc09: until there are enough,
+      or the end, or an error: a read of a terminal, or of OS-9's
+      I$ReadLn, gives a line at a time) */
+   while (got < bytes)
    {
-      fp->mode |= __MODE_ERR;
-      len = 0;
+      len = read(fp->fd, buf + got, (unsigned) (bytes - got));
+      if (len < 0)
+      {
+	 fp->mode |= __MODE_ERR;
+	 break;
+      }
+      if (len == 0)
+      {
+	 fp->mode |= __MODE_EOF;
+	 break;
+      }
+      got += len;
    }
-   else if (len == 0)
-      fp->mode |= __MODE_EOF;
 
-   return (got + len) / size;
+   return got / size;
 }
 #endif
 
@@ -439,8 +452,9 @@ FILE *fp;
    int   len;
    unsigned bytes, put;
 
-   /* If last op was a read ... note fflush may change fp->mode and ret OK */
-   if ((fp->mode & __MODE_READING) && fflush(fp))
+   /* If last op was a read ... note fflush may change fp->mode and ret OK
+      (as in fputc(): a read that hit EOF too) */
+   if ((fp->mode & (__MODE_READING | __MODE_EOF)) && fflush(fp))
       return 0;
 
    v = fp->mode;
@@ -450,6 +464,8 @@ FILE *fp;
 
    /* This could be long, doesn't seem much point tho */
    bytes = size * nelm;
+   if (bytes == 0)
+      return 0;			/* (bcc09: as C says) */
 
    len = fp->bufend - fp->bufpos;
 
@@ -490,9 +506,11 @@ FILE *fp;
 	    buf+=len; bytes-=len;
 	 }
       }
-      while (len > 0 || (len == -1 && errno == EINTR));
+      while (bytes > 0 && (len > 0 || (len == -1 && errno == EINTR)));
+      /* (bcc09: not again once all is written: a write of 0 bytes was
+	 one too many, and Disk BASIC's gave -1) */
 
-      if (len < 0)
+      if (bytes > 0)
 	 fp->mode |= __MODE_ERR;
 
       put -= bytes;
@@ -560,9 +578,15 @@ long ftell(fp)
 FILE * fp;
 {
    long rv;
-   if (fflush(fp) == EOF)
-      return EOF;
-   return lseek(fp->fd, 0L, SEEK_CUR);
+
+   /* (bcc09: without flushing, which would drop a character ungetc()
+      put back: the file's position, less what is buffered and unread,
+      or plus what is buffered and unwritten) */
+   if ((rv = lseek(fp->fd, 0L, SEEK_CUR)) < 0)
+      return -1L;
+   if (fp->mode & __MODE_WRITING)
+      return rv + (fp->bufpos - fp->bufstart);
+   return rv - (fp->bufread - fp->bufpos);
 }
 #endif
 
@@ -752,8 +776,8 @@ FILE *fp;
    }
    if (fp->fd != -1)
    {
-      if (fflush(fp))
-	 return EOF;
+      if (fflush(fp))		/* (bcc09: closed all the same, as C says) */
+	 rv = EOF;
 
       if (close(fp->fd))
 	 rv = EOF;

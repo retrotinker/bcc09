@@ -527,7 +527,7 @@ int n;
 	 f->changed = 1;
       }
    }
-   return done ? done : -1;
+   return done || n == 0 ? done : -1;	/* (0 bytes: 0) */
 }
 
 static long

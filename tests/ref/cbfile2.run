@@ -1,0 +1,4 @@
+write 0: 0
+fwrite 600: 600 ferror 0 putc 97
+fclose of a full disk: -1 errno 28
+the next file's descriptor: 3 (the first)

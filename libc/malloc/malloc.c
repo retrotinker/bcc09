@@ -198,6 +198,8 @@ size_t size;
 
    if (size == 0)
       return 0;			/* ANSI STD */
+   if (size > (size_t) -1 - sizeof(mem) * 2)
+      return 0;			/* (bcc09: the size would wrap round) */
 
    sz = size + sizeof(mem) * 2 - 1;
    sz /= sizeof(mem);

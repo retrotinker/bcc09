@@ -1,0 +1,4 @@
+fread 100: 100, 100 in order, eof 0
+ftell after ungetc: 0, then Xb
+size 0: 0 0
+empty: getc -1, then putc 120, file holds x

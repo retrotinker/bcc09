@@ -2,7 +2,7 @@
 0000616c D __seg5DL
 000063b4 D __end
 00006170 D __edata
-00004fd4 T __exit
+00004f0d T __exit
 00000e00 T __btext
-00005095 T __etext
+00004fce T __etext
 00006000 D __bdata

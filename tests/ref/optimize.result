@@ -35,3 +35,4 @@ ok   initedge runs the same with -O
 ok   litasg runs the same with -O
 ok   review runs the same with -O
 ok   review2 runs the same with -O
+ok   stdfix runs the same with -O

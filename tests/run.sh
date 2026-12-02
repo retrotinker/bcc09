@@ -606,13 +606,14 @@ rm -f dpret.srec
 # literals that are static, and in a do-while's condition; initedge.c
 # initializer lists' edge cases; litasg.c compound literals stored
 # straight into what they are assigned to; review.c the bugs a review
-# of those found, and review2.c the rest; and a target
+# of those found, and review2.c the rest; stdfix.c stdio and malloc
+# bugs a review of libc found (with stdfix.in); and a target
 # with no
 # start-up code yet can't be linked
 for f in hello echo pftest siotest chartest sadd sftest fltcc fpio mtest inttest protoarg gltest \
 	 atexitio dptest charcmp nancmp structret voidcond c89test asserttest \
 	 timetest declarator swlocal c99test autoinit desig complit initedge \
-	 litasg review review2; do
+	 litasg review review2 stdfix; do
 	run $f.bcc "$BCC" -Mi -o $f.out -X-T0x1000 $f.c
 	"$OC" -O srec $f.out $f.srec
 	input=/dev/null
@@ -632,7 +633,7 @@ done
 # which must give the same results bit for bit
 for f in pftest chartest sadd sftest fltcc fpio mtest inttest protoarg gltest charcmp \
 	 nancmp structret voidcond c89test timetest declarator swlocal c99test \
-	 autoinit desig complit initedge litasg review review2; do
+	 autoinit desig complit initedge litasg review review2 stdfix; do
 	input=/dev/null
 	[ -f $f.in ] && input=$f.in
 	std=gnu89
@@ -707,6 +708,12 @@ mv c89file-os9.run c89file.run
 mv c89file-os9.run.rc c89file.run.rc
 ls TMP* > /dev/null 2>&1 && echo "TMP files left: $(ls TMP*)" >> c89file.run
 rm -f c89file.tmp TMP[0-9]*
+# stdio on files (stdfile.c): fread past a CR, ftell after ungetc, a
+# write after a read that hit the end, size 0
+os9run stdfile
+mv stdfile-os9.run stdfile.run
+mv stdfile-os9.run.rc stdfile.run.rc
+rm -f stdfile.tmp
 for f in hello pftest chartest sadd fltcc fpio inttest protoarg dptest \
 	 c89test structret declarator swlocal c99test autoinit desig complit \
 	 initedge litasg review review2; do
@@ -1047,6 +1054,16 @@ grep -hv '^S[059]' cbrom.srec cbdisk.srec | cat - cbfile.srec > cbfile-rom.srec
 "$SIM" -n 100000000 --entry "0x$entry" cbfile-rom.srec < /dev/null \
 	> cbfile.run 2>&1
 echo $? > cbfile.run.rc
+# write() of 0 bytes, fwrite() of more than a buffer, and fclose() of a
+# full disk (cbfile2.c)
+run cbfile2.bcc "$BCC" -Me -o cbfile2.out -X-T0x3000 loader.s cbfile2.c
+"$OC" -O srec cbfile2.out cbfile2.srec
+entry=$("$OD" -n cbfile2.out | awk '$3 == "loader" { print $1 }')
+grep -hv '^S[059]' cbrom.srec cbdisk.srec | cat - cbfile2.srec > cbfile2-rom.srec
+"$SIM" -n 100000000 --entry "0x$entry" cbfile2-rom.srec < /dev/null \
+	> cbfile2.run 2>&1
+echo $? > cbfile2.run.rc
+rm -f cbfile2.srec cbfile2-rom.srec
 # __direct variables in a Color BASIC program: dpcb.c prints, reads a
 # line, reads the joysticks and writes and reads a file, with DP the
 # variables' page between the calls into the ROM (cbrom.s and cbdisk.s
@@ -1089,6 +1106,12 @@ run flexfile.bcc "$BCC" -Mf -o flexfile.out -X-T0x1000 flexfile.c
 "$SIM" -n 100000000 --flex FLEXFILE.CMD < /dev/null > flexfile.run 2>&1
 echo $? > flexfile.run.rc
 rm -f FLEXFILE.CMD
+# a failed lseek() leaves the position as it was (flexseek.c)
+run flexseek.bcc "$BCC" -Mf -o flexseek.out -X-T0x1000 flexseek.c
+"$OC" -O flex flexseek.out FLEXSEEK.CMD
+"$SIM" -n 100000000 --flex FLEXSEEK.CMD < /dev/null > flexseek.run 2>&1
+echo $? > flexseek.run.rc
+rm -f FLEXSEEK.CMD
 
 # copt's rules, checked by running code: each program above that runs
 # on sim6809 is built again with -O (libc is always built with -O), and
@@ -1110,7 +1133,8 @@ for f in ops longops fptest strtest stdtest maltest vatest; do
 done > optimize.result
 for f in hello echo pftest siotest chartest sadd sftest fltcc fpio mtest inttest protoarg gltest \
 	 dptest charcmp nancmp structret voidcond c89test timetest declarator \
-	 swlocal c99test autoinit desig complit initedge litasg review review2; do
+	 swlocal c99test autoinit desig complit initedge litasg review review2 \
+	 stdfix; do
 	"$BCC" -Mi -O -o $f-O.out -X-T0x1000 $f.c > /dev/null 2>&1
 	"$OC" -O srec $f-O.out $f-O.srec > /dev/null 2>&1
 	input=/dev/null

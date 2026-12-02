@@ -665,7 +665,9 @@ DIR *d;
    the entry in the directory (opened for update, as a directory) and
    writes the new name over the old (up to 29 characters, the last with
    bit 7 set; RBF compares names without case).  new must be in the same
-   directory as old (EINVAL if not), a name OS-9 takes (letters, digits,
+   directory as old (EINVAL if not: a new with a path naming another
+   directory), or a name alone, which is taken as one in old's directory,
+   as OS-9's rename takes it (trename.c relies on it), a name OS-9 takes (letters, digits,
    '.', '_' and '$'; EINVAL), and not there (EEXIST), as FLEX's rename()
    wants.  An open file goes on as it was. */
 

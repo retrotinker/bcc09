@@ -337,9 +337,11 @@ int whence;
 {
    struct ffile *f;
    char c;
+   long was;
 
    if ((f = fileof(fd)) == 0)
       return -1L;
+   was = f->pos;		/* (where it goes back to, if it fails) */
    if (whence == SEEK_CUR)
       offset += f->pos;
    else if (whence == SEEK_END)
@@ -359,6 +361,15 @@ int whence;
    if (offset < 0)
    {
       errno = EINVAL;
+      offset = was;		/* (SEEK_END read to the end: go back) */
+      if (!f->write && f->pos != was && call(f->fcb, F_REWIND, 0) == 0)
+      {
+	 if (f->binary)
+	    f->fcb[COMP] = 0xff;
+	 f->pos = 0;
+	 while (f->pos < was && fread1(fd, &c, 1) == 1)
+	    ;
+      }
       return -1L;
    }
    if (f->write)
@@ -381,7 +392,17 @@ int whence;
    while (f->pos < offset)
       if (fread1(fd, &c, 1) != 1)
       {
-	 errno = EINVAL;	/* (past the end) */
+	 /* past the end: back where it was (as POSIX says), by reading
+	    from the start again */
+	 if (call(f->fcb, F_REWIND, 0) == 0)
+	 {
+	    if (f->binary)
+	       f->fcb[COMP] = 0xff;
+	    f->pos = 0;
+	    while (f->pos < was && fread1(fd, &c, 1) == 1)
+	       ;
+	 }
+	 errno = EINVAL;
 	 return -1L;
       }
    return offset;
