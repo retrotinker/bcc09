@@ -1,5 +1,5 @@
 Name:           bcc09
-Version:        0.18.2
+Version:        1.0.0
 Release:        1%{?dist}
 Summary:        C compiler, assembler, linker and C library for the Motorola 6809
 
@@ -98,6 +98,17 @@ cp -p libc/math/README README.libm
 %doc doc/rocks.c doc/worm.c
 
 %changelog
+* Wed Dec 02 2026 John W. Linville <linville@tuxdriver.com> - 1.0.0-1
+- Version 1.0.0
+- as09: an error (status 1) if it can't write its object, listing or
+  symbol file; the failure was ignored
+- ar09: a member name over 15 characters keeps its ".o" when the file
+  is in a directory
+- objdump09: its read of an a.out's string table is checked, and the
+  table ends with a NUL
+- The host code builds without compiler warnings (-Wall, and Fedora's
+  flags)
+
 * Wed Dec 02 2026 John W. Linville <linville@tuxdriver.com> - 0.18.2-1
 - libc: realloc(p, 0) frees p and returns 0; OS-9's getcwd(NULL, size)
   frees its buffer when it fails; OS-9's lseek() refuses an unknown
