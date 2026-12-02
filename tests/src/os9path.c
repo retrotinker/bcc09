@@ -46,8 +46,8 @@ char *name;
 
 int main()
 {
-	char *m;
-	int fd;
+	char *m, *n;
+	int fd, err;
 
 	cwd("at the start");
 	mkdir("QA", 0777);
@@ -58,6 +58,13 @@ int main()
 	m = getcwd(buf, 4);		/* (before printf reads errno) */
 	printf("getcwd(buf, 4): %s, errno %d (ERANGE %d)\n",
 	       m ? "a path" : "0", errno, ERANGE);
+	m = malloc(4);			/* a failure frees its buffer */
+	free(m);
+	errno = 0;
+	n = getcwd((char *)0, 4);
+	err = errno;
+	printf("getcwd(0, 4): %s, errno %d, freed %d\n", n ? "a path" : "0",
+	       err, malloc(4) == m);
 	if ((m = getcwd((char *)0, 0)) != 0) {
 		printf("getcwd(0, 0): %s\n", strchr(m + 1, '/'));
 		free(m);

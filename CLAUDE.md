@@ -169,8 +169,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   `atexit()` functions, then stdio's flush (`__stdio_exit`), then the target's
   `_exit()`. The heap grows from `__end` to the stack pointer minus `__heap_margin`
   (256 bytes), enforced by `sbrk()`/`brk()`.
-- Left (TODO): `realloc(p, 0)` should free p; `getcwd(NULL, ...)` leaks on errors;
-  OS-9's `lseek()` should refuse an unknown whence.
+- `realloc(p, 0)` frees p and returns 0, as glibc's does.
 
 ## Targets
 

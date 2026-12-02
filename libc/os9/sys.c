@@ -196,6 +196,11 @@ int whence;
    off_t base = 0;
 
    OS9_CLEAR(&r);
+   if (whence != SEEK_SET && whence != SEEK_CUR && whence != SEEK_END)
+   {
+      errno = EINVAL;
+      return -1L;
+   }
    if (whence != SEEK_SET)
    {
       r.a = fd;
@@ -459,11 +464,40 @@ const char *name;
    are the same, the device's root; then the device's name (I$GetStt
    SS.DevNm) goes first: "/D1/USR/SRC".  The relative paths up ("..",
    "../.." ...) are at most 96 levels.  ERANGE if size is too small;
-   with buf 0, a buffer of size bytes (or 256) from malloc */
+   with buf 0, a buffer of size bytes (or 256) from malloc, freed again
+   if getcwd() fails */
 #define MAXUP	96
+
+static char *cwd();
 
 char *
 getcwd(buf, size)
+char *buf;
+size_t size;
+{
+   char *mem, *res;
+   int err;
+
+   if (buf)
+      return cwd(buf, size);
+   if (size == 0)
+      size = 256;
+   if ((mem = malloc(size)) == 0)
+   {
+      errno = ENOMEM;
+      return 0;
+   }
+   if ((res = cwd(mem, size)) == 0)
+   {
+      err = errno;
+      free(mem);
+      errno = err;
+   }
+   return res;
+}
+
+static char *
+cwd(buf, size)
 char *buf;
 size_t size;
 {
@@ -474,16 +508,6 @@ size_t size;
    long self, parent;
    int p, n, i, len, levels, found;
 
-   if (buf == 0)
-   {
-      if (size == 0)
-	 size = 256;
-      if ((buf = malloc(size)) == 0)
-      {
-	 errno = ENOMEM;
-	 return 0;
-      }
-   }
    if (size < 2)
    {
       errno = size ? ERANGE : EINVAL;

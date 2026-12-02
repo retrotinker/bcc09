@@ -502,6 +502,12 @@ size_t size;
    unsigned int osize;
    if (ptr == 0)
       return malloc(size);
+   if (size == 0)
+   {
+      /* as glibc's: p is freed, and the result is 0 */
+      free(ptr);
+      return 0;
+   }
 
    osize = (m_size(((mem *) ptr) - 1) - 1) * sizeof(mem);
    if (size <= osize)

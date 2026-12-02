@@ -54,6 +54,8 @@ void unixio()
 	ok(10, lseek(fd, 0L, SEEK_CUR) == 4L);
 	ok(11, lseek(fd, 0L, SEEK_END) == 8L);
 	ok(12, lseek(fd, -3L, SEEK_CUR) == 5L);
+	errno = 0;				/* (and it doesn't move) */
+	ok(35, lseek(fd, 0L, 7) == -1L && errno == EINVAL);
 	n = read(fd, buf, sizeof(buf));
 	ok(13, n == 3 && memcmp(buf, "ef\n", 3) == 0);
 	ok(14, read(fd, buf, sizeof(buf)) == 0);

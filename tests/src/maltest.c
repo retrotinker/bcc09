@@ -97,7 +97,7 @@ void basics()
 	ok(7, p != 0 && intact(p, 3, 16, 16));
 	p = realloc(p, 8);
 	ok(8, p != 0 && intact(p, 3, 16, 8));
-	free(p);
+	ok(52, realloc(p, 0) == 0);		/* frees p */
 	free(q);
 
 	p = strdup("hello, world");

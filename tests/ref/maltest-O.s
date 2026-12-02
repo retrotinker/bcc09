@@ -919,11 +919,32 @@ LDX	#8
 JSR	>_ok
 LEAS	2,S
 ;BCC_EOS
-; 100 	free(p);
-; Debug: rootlist * void p = [S+8-2] (used reg = )
-LDX	6,S
-; Debug: func () void = free+0 (used reg = )
-JSR	>_free
+; 100 	ok(52,realloc(p,0)== 0);		 
+; Debug: list unsigned int = const 0 (used reg = )
+CLRA
+CLRB
+PSHS	D
+; Debug: rootlist * void p = [S+$A-2] (used reg = )
+LDX	8,S
+; Debug: func () * void = realloc+0 (used reg = )
+JSR	>_realloc
+LEAS	2,S
+; Debug: logeq int = const 0 to * void = X+0 (used reg = )
+LEAX	0,X
+BNE	.37
+LDB	#1
+BRA	.38
+.37:
+CLRB
+.38:
+; Debug: list char = B+0 (used reg = )
+CLRA
+PSHS	D
+; Debug: rootlist int = const $34 (used reg = )
+LDX	#$34
+; Debug: func () void = ok+0 (used reg = )
+JSR	>_ok
+LEAS	2,S
 ;BCC_EOS
 ; 101 	free(q);
 ; Debug: rootlist * void q = [S+8-4] (used reg = )
@@ -934,12 +955,12 @@ JSR	>_free
 ; 102 
 ; 103 	p = strdup("hello, world");
 LOC	1
-.37:
+.39:
 FCC	"hello, world"
 FCB	0
 LOC	0
-; Debug: rootlist * char = .37+0 (used reg = )
-LDX	#.37
+; Debug: rootlist * char = .39+0 (used reg = )
+LDX	#.39
 ; Debug: func () * char = strdup+0 (used reg = )
 JSR	>_strdup
 ; Debug: eq * char = X+0 to * char p = [S+8-2] (used reg = )
@@ -947,16 +968,16 @@ STX	6,S
 ;BCC_EOS
 ; 104 	ok(9,p != 0 && strcmp(p,"hello, world")== 0);
 LOC	1
-.38:
+.3A:
 FCC	"hello, world"
 FCB	0
 LOC	0
 ; Debug: ne int = const 0 to * char p = [S+8-2] (used reg = )
 LDD	6,S
-BEQ	.39
-.3B:
-; Debug: list * char = .38+0 (used reg = )
-LDX	#.38
+BEQ	.3B
+.3D:
+; Debug: list * char = .3A+0 (used reg = )
+LDX	#.3A
 PSHS	X
 ; Debug: rootlist * char p = [S+$A-2] (used reg = )
 LDX	8,S
@@ -965,13 +986,13 @@ JSR	>_strcmp
 LEAS	2,S
 ; Debug: logeq int = const 0 to int = X+0 (used reg = )
 LEAX	0,X
-BNE	.39
-.3A:
-LDB	#1
-BRA	.3C
-.39:
-CLRB
+BNE	.3B
 .3C:
+LDB	#1
+BRA	.3E
+.3B:
+CLRB
+.3E:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -983,11 +1004,11 @@ LEAS	2,S
 ;BCC_EOS
 ; 105 	q = strdup("");
 LOC	1
-.3D:
+.3F:
 FCB	0
 LOC	0
-; Debug: rootlist * char = .3D+0 (used reg = )
-LDX	#.3D
+; Debug: rootlist * char = .3F+0 (used reg = )
+LDX	#.3F
 ; Debug: func () * char = strdup+0 (used reg = )
 JSR	>_strdup
 ; Debug: eq * char = X+0 to * char q = [S+8-4] (used reg = )
@@ -996,23 +1017,23 @@ STX	4,S
 ; 106 	ok(10,q != 0 && q[0] == 0 && q != p);
 ; Debug: ne int = const 0 to * char q = [S+8-4] (used reg = )
 LDD	4,S
-BEQ	.3E
-.41:
+BEQ	.40
+.43:
 ; Debug: ptradd int = const 0 to * char q = [S+8-4] (used reg = )
 ; Debug: logeq int = const 0 to char q = [[S+8-4]] (used reg = )
 LDB	[4,S]
-BNE	.3E
-.40:
+BNE	.40
+.42:
 ; Debug: ne * char p = [S+8-2] to * char q = [S+8-4] (used reg = )
 LDX	4,S
 CMPX	6,S
-BEQ	.3E
-.3F:
+BEQ	.40
+.41:
 LDB	#1
-BRA	.42
-.3E:
+BRA	.44
+.40:
 CLRB
-.42:
+.44:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -1129,8 +1150,8 @@ STD	2,S
 ;BCC_EOS
 ;BCC_EOS
 ; 132 		for (j = i + 1; j < 40 ; j++)
-JMP	.45
-.46:
+JMP	.47
+.48:
 ; Debug: add int = const 1 to int i = [S+4-2] (used reg = )
 LDD	2,S
 ; Debug: eq int = D+1 to int j = [S+4-4] (used reg = )
@@ -1139,8 +1160,8 @@ STD	0,S
 ;BCC_EOS
 ;BCC_EOS
 ; 133 			if (slot[i] && slot[j]
-BRA	.49
-.4A:
+BRA	.4B
+.4C:
 ; 134 			    && slot[i] < slot[j] + size[j]
 ; 135 			    && slot[j] < slot[i] + size[i])
 ; Debug: ptradd int i = [S+4-2] to [$28] * char = slot+0 (used reg = )
@@ -1150,8 +1171,8 @@ ROLA
 LDX	#_slot
 LEAX	D,X
 LDD	0,X
-BEQ	.4B
-.4F:
+BEQ	.4D
+.51:
 ; Debug: ptradd int j = [S+4-4] to [$28] * char = slot+0 (used reg = )
 LDD	0,S
 LSLB
@@ -1159,8 +1180,8 @@ ROLA
 LDX	#_slot
 LEAX	D,X
 LDD	0,X
-BEQ	.4B
-.4E:
+BEQ	.4D
+.50:
 ; Debug: ptradd int j = [S+4-4] to [$28] int = size+0 (used reg = )
 LDD	0,S
 LSLB
@@ -1186,8 +1207,8 @@ LEAX	D,X
 ; Debug: lt * char (temp) = [S+6-6] to * char = [X+0] (used reg = )
 LDX	0,X
 CMPX	,S++
-BHS	.4B
-.4D:
+BHS	.4D
+.4F:
 ; Debug: ptradd int i = [S+4-2] to [$28] int = size+0 (used reg = )
 LDD	2,S
 LSLB
@@ -1213,38 +1234,38 @@ LEAX	D,X
 ; Debug: lt * char (temp) = [S+6-6] to * char = [X+0] (used reg = )
 LDX	0,X
 CMPX	,S++
-BHS	.4B
-.4C:
+BHS	.4D
+.4E:
 ; 136 				return 1;
 LDX	#1
 PULS	U,Y,PC
 ;BCC_EOS
 ; 137 	return 0;
-.4B:
-.48:
+.4D:
+.4A:
 ; Debug: postinc int j = [S+4-4] (used reg = )
 LDD	0,S
 ADDD	#1
 STD	0,S
-.49:
+.4B:
 ; Debug: lt int = const $28 to int j = [S+4-4] (used reg = )
 LDD	0,S
 SUBD	#$28
-BLT	.4A
-.50:
-.47:
-.44:
+BLT	.4C
+.52:
+.49:
+.46:
 ; Debug: postinc int i = [S+4-2] (used reg = )
 LDD	2,S
 ADDD	#1
 STD	2,S
-.45:
+.47:
 ; Debug: lt int = const $28 to int i = [S+4-2] (used reg = )
 LDD	2,S
 SUBD	#$28
-LBLT	.46
-.51:
-.43:
+LBLT	.48
+.53:
+.45:
 LDX	#0
 PULS	U,Y,PC
 ;BCC_EOS
@@ -1273,8 +1294,8 @@ STD	4,S
 STD	$A,S
 ;BCC_EOS
 ;BCC_EOS
-JMP	.54
-.55:
+JMP	.56
+.57:
 ; 148 		s = rnd(40 );
 ; Debug: rootlist int = const $28 (used reg = )
 LDX	#$28
@@ -1291,8 +1312,8 @@ ROLA
 LDX	#_slot
 LEAX	D,X
 LDD	0,X
-LBEQ	.56
-.57:
+LBEQ	.58
+.59:
 ; 150 			if (!intact(slot[s],s,size[s],size[s]))
 ; Debug: ptradd int s = [S+$C-4] to [$28] int = size+0 (used reg = )
 LDD	8,S
@@ -1327,8 +1348,8 @@ LDX	0,X
 JSR	>_intact
 LEAS	6,S
 LEAX	0,X
-BNE	.58
-.59:
+BNE	.5A
+.5B:
 ; 151 				good = 0;
 ; Debug: eq int = const 0 to int good = [S+$C-6] (used reg = )
 CLRA
@@ -1336,15 +1357,15 @@ CLRB
 STD	6,S
 ;BCC_EOS
 ; 152 			if (rnd(4)== 0) {	 
-.58:
+.5A:
 ; Debug: rootlist int = const 4 (used reg = )
 LDX	#4
 ; Debug: func () int = rnd+0 (used reg = )
 JSR	>_rnd
 ; Debug: logeq int = const 0 to int = X+0 (used reg = )
 LEAX	0,X
-LBNE	.5A
-.5B:
+LBNE	.5C
+.5D:
 ; 153 				sz = 1 + rnd(300);
 ; Debug: rootlist int = const $12C (used reg = )
 LDX	#$12C
@@ -1378,8 +1399,8 @@ STX	0,S
 ; 155 				if (p == 0) {
 ; Debug: logeq int = const 0 to * char p = [S+$C-$C] (used reg = )
 LDD	0,S
-BNE	.5C
-.5D:
+BNE	.5E
+.5F:
 ; 156 					nomem++;
 ; Debug: postinc int nomem = [S+$C-8] (used reg = )
 LDD	4,S
@@ -1387,11 +1408,11 @@ ADDD	#1
 STD	4,S
 ;BCC_EOS
 ; 157 					continue;
-JMP	.53
+JMP	.55
 ;BCC_EOS
 ; 158 				}
 ; 159 				if (!intact(p,s,size[s],
-.5C:
+.5E:
 ; 160 sz < size[s] ? sz : size[s]))
 ; Debug: ptradd int s = [S+$C-4] to [$28] int = size+0 (used reg = )
 LDD	8,S
@@ -1402,11 +1423,11 @@ LEAX	D,X
 ; Debug: lt int = [X+0] to int sz = [S+$C-$A] (used reg = )
 LDD	2,S
 SUBD	0,X
-BGE	.60
-.61:
+BGE	.62
+.63:
 LDD	2,S
-BRA	.62
-.60:
+BRA	.64
+.62:
 ; Debug: ptradd int s = [S+$C-4] to [$28] int = size+0 (used reg = )
 LDD	8,S
 LSLB
@@ -1414,7 +1435,7 @@ ROLA
 LDX	#_size
 LEAX	D,X
 LDD	0,X
-.62:
+.64:
 ; Debug: list int = D+0 (used reg = )
 PSHS	D
 ; Debug: ptradd int s = [S+$E-4] to [$28] int = size+0 (used reg = )
@@ -1435,8 +1456,8 @@ LDX	6,S
 JSR	>_intact
 LEAS	6,S
 LEAX	0,X
-BNE	.5E
-.5F:
+BNE	.60
+.61:
 ; 161 					good = 0;
 ; Debug: eq int = const 0 to int good = [S+$C-6] (used reg = )
 CLRA
@@ -1444,7 +1465,7 @@ CLRB
 STD	6,S
 ;BCC_EOS
 ; 162 				slot[s] = p;
-.5E:
+.60:
 ; Debug: ptradd int s = [S+$C-4] to [$28] * char = slot+0 (used reg = )
 LDD	8,S
 LSLB
@@ -1480,8 +1501,8 @@ JSR	>_fill
 LEAS	4,S
 ;BCC_EOS
 ; 165 			} else {
-BRA	.63
-.5A:
+BRA	.65
+.5C:
 ; 166 				free(slot[s]);
 ; Debug: ptradd int s = [S+$C-4] to [$28] * char = slot+0 (used reg = )
 LDD	8,S
@@ -1509,9 +1530,9 @@ STD	0,X
 ;BCC_EOS
 ; 168 			}
 ; 169 		} else {
-.63:
-BRA	.64
-.56:
+.65:
+BRA	.66
+.58:
 ; 170 			sz = 1 + rnd(300);
 ; Debug: rootlist int = const $12C (used reg = )
 LDX	#$12C
@@ -1530,8 +1551,8 @@ STX	0,S
 ; 172 			if (p == 0) {
 ; Debug: logeq int = const 0 to * char p = [S+$C-$C] (used reg = )
 LDD	0,S
-BNE	.65
-.66:
+BNE	.67
+.68:
 ; 173 				nomem++;
 ; Debug: postinc int nomem = [S+$C-8] (used reg = )
 LDD	4,S
@@ -1539,11 +1560,11 @@ ADDD	#1
 STD	4,S
 ;BCC_EOS
 ; 174 				continue;
-BRA	.53
+BRA	.55
 ;BCC_EOS
 ; 175 			}
 ; 176 			slot[s] = p;
-.65:
+.67:
 ; Debug: ptradd int s = [S+$C-4] to [$28] * char = slot+0 (used reg = )
 LDD	8,S
 LSLB
@@ -1580,20 +1601,20 @@ LEAS	4,S
 ;BCC_EOS
 ; 179 		}
 ; 180 		if (n % 100 == 0 && overlaps())
-.64:
+.66:
 ; Debug: mod int = const $64 to int n = [S+$C-2] (used reg = )
 LDD	$A,S
 LDX	#$64
 JSR	>imod
 ; Debug: logeq int = const 0 to int = D+0 (used reg = )
 SUBD	#0
-BNE	.67
-.69:
+BNE	.69
+.6B:
 ; Debug: func () int = overlaps+0 (used reg = )
 JSR	>_overlaps
 LEAX	0,X
-BEQ	.67
-.68:
+BEQ	.69
+.6A:
 ; 181 			good = 0;
 ; Debug: eq int = const 0 to int good = [S+$C-6] (used reg = )
 CLRA
@@ -1601,20 +1622,20 @@ CLRB
 STD	6,S
 ;BCC_EOS
 ; 182 	}
-.67:
+.69:
 ; 183 	ok(20,good);
-.53:
+.55:
 ; Debug: postinc int n = [S+$C-2] (used reg = )
 LDD	$A,S
 ADDD	#1
 STD	$A,S
-.54:
+.56:
 ; Debug: lt int = const $BB8 to int n = [S+$C-2] (used reg = )
 LDD	$A,S
 SUBD	#$BB8
-LBLT	.55
-.6A:
-.52:
+LBLT	.57
+.6C:
+.54:
 ; Debug: list int good = [S+$C-6] (used reg = )
 LDD	6,S
 PSHS	D
@@ -1628,13 +1649,13 @@ LEAS	2,S
 ; Debug: func () int = overlaps+0 (used reg = )
 JSR	>_overlaps
 LEAX	0,X
-BNE	.6B
-.6C:
+BNE	.6D
+.6E:
 LDB	#1
-BRA	.6D
-.6B:
-CLRB
+BRA	.6F
 .6D:
+CLRB
+.6F:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -1647,12 +1668,12 @@ LEAS	2,S
 ; 185 	ok(22,nomem == 0);
 ; Debug: logeq int = const 0 to int nomem = [S+$C-8] (used reg = )
 LDD	4,S
-BNE	.6E
+BNE	.70
 LDB	#1
-BRA	.6F
-.6E:
+BRA	.71
+.70:
 CLRB
-.6F:
+.71:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -1670,8 +1691,8 @@ STD	8,S
 ;BCC_EOS
 ;BCC_EOS
 ; 187 		if (slot[s]) {
-BRA	.72
-.73:
+BRA	.74
+.75:
 ; Debug: ptradd int s = [S+$C-4] to [$28] * char = slot+0 (used reg = )
 LDD	8,S
 LSLB
@@ -1679,8 +1700,8 @@ ROLA
 LDX	#_slot
 LEAX	D,X
 LDD	0,X
-BEQ	.74
-.75:
+BEQ	.76
+.77:
 ; 188 			if (!intact(slot[s],s,size[s],size[s]))
 ; Debug: ptradd int s = [S+$C-4] to [$28] int = size+0 (used reg = )
 LDD	8,S
@@ -1715,8 +1736,8 @@ LDX	0,X
 JSR	>_intact
 LEAS	6,S
 LEAX	0,X
-BNE	.76
-.77:
+BNE	.78
+.79:
 ; 189 				good = 0;
 ; Debug: eq int = const 0 to int good = [S+$C-6] (used reg = )
 CLRA
@@ -1724,7 +1745,7 @@ CLRB
 STD	6,S
 ;BCC_EOS
 ; 190 			free(slot[s]);
-.76:
+.78:
 ; Debug: ptradd int s = [S+$C-4] to [$28] * char = slot+0 (used reg = )
 LDD	8,S
 LSLB
@@ -1751,19 +1772,19 @@ STD	0,X
 ;BCC_EOS
 ; 192 		}
 ; 193 	ok(23,good);
-.74:
-.71:
+.76:
+.73:
 ; Debug: postinc int s = [S+$C-4] (used reg = )
 LDD	8,S
 ADDD	#1
 STD	8,S
-.72:
+.74:
 ; Debug: lt int = const $28 to int s = [S+$C-4] (used reg = )
 LDD	8,S
 SUBD	#$28
-BLT	.73
-.78:
-.70:
+BLT	.75
+.7A:
+.72:
 ; Debug: list int good = [S+$C-6] (used reg = )
 LDD	6,S
 PSHS	D
@@ -1807,8 +1828,8 @@ STD	0,S
 STD	>_errno
 ;BCC_EOS
 ; 208 	while ((p = malloc(100))!= 0) {
-BRA	.7A
-.7B:
+BRA	.7C
+.7D:
 ; 209 		*(char **) p = list;
 ; Debug: eq * char list = [S+$B-2] to * char p = [[S+$B-4]] (used reg = )
 LDX	9,S
@@ -1833,7 +1854,7 @@ STD	0,S
 ;BCC_EOS
 ; 213 	}
 ; 214 	ok(30,errno == 12		  );
-.7A:
+.7C:
 ; Debug: rootlist unsigned int = const $64 (used reg = )
 LDX	#$64
 ; Debug: func () * void = malloc+0 (used reg = )
@@ -1842,18 +1863,18 @@ JSR	>_malloc
 STX	7,S
 ; Debug: ne int = const 0 to * char = X+0 (used reg = )
 LEAX	0,X
-BNE	.7B
-.7C:
-.79:
+BNE	.7D
+.7E:
+.7B:
 ; Debug: logeq int = const $C to int = [errno+0] (used reg = )
 LDX	>_errno
 LEAX	-$C,X
-BNE	.7D
+BNE	.7F
 LDB	#1
-BRA	.7E
-.7D:
+BRA	.80
+.7F:
 CLRB
-.7E:
+.80:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -1867,12 +1888,12 @@ LEAS	2,S
 ; Debug: gt int = const $2710 to unsigned int total = [S+$B-9] (used reg = )
 LDD	2,S
 SUBD	#$2710
-BLS	.7F
+BLS	.81
 LDB	#1
-BRA	.80
-.7F:
+BRA	.82
+.81:
 CLRB
-.80:
+.82:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -1890,7 +1911,8 @@ JSR	>_sbrk
 ; Debug: eq * void = X+0 to * char top = [S+$B-6] (used reg = )
 STX	5,S
 ;BCC_EOS
-; 217 	ok(32,top <= &here - __heap_margin && top > _end);
+; 217 	ok(32,top <= &here - __heap_margin && top > 
+; 217 _end);
 ; Debug: neg unsigned int = [__heap_margin+0] (used reg = )
 CLRA
 CLRB
@@ -1900,18 +1922,18 @@ LEAX	D,S
 ; Debug: le * char = X+4 to * char top = [S+$B-6] (used reg = )
 LEAX	4,X
 CMPX	5,S
-BLO	.81
-.83:
+BLO	.83
+.85:
 ; Debug: gt * char = _end+0 to * char top = [S+$B-6] (used reg = )
 LDX	#__end
 CMPX	5,S
-BHS	.81
-.82:
-LDB	#1
-BRA	.84
-.81:
-CLRB
+BHS	.83
 .84:
+LDB	#1
+BRA	.86
+.83:
+CLRB
+.86:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -1921,20 +1943,19 @@ LDX	#$20
 JSR	>_ok
 LEAS	2,S
 ;BCC_EOS
-; 218 	ok(33,mallo
-; 218 c(100)== 0);	 
+; 218 	ok(33,malloc(100)== 0);	 
 ; Debug: rootlist unsigned int = const $64 (used reg = )
 LDX	#$64
 ; Debug: func () * void = malloc+0 (used reg = )
 JSR	>_malloc
 ; Debug: logeq int = const 0 to * void = X+0 (used reg = )
 LEAX	0,X
-BNE	.85
+BNE	.87
 LDB	#1
-BRA	.86
-.85:
+BRA	.88
+.87:
 CLRB
-.86:
+.88:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -1945,8 +1966,8 @@ JSR	>_ok
 LEAS	2,S
 ;BCC_EOS
 ; 219 	while (list) {
-BRA	.88
-.89:
+BRA	.8A
+.8B:
 ; 220 		p = *(char **) list;
 ; Debug: eq * char list = [[S+$B-2]] to * char p = [S+$B-4] (used reg = )
 LDX	[9,S]
@@ -1965,11 +1986,11 @@ STX	9,S
 ;BCC_EOS
 ; 223 	}
 ; 224 	p = malloc(total - 400);	 
-.88:
-LDD	9,S
-BNE	.89
 .8A:
-.87:
+LDD	9,S
+BNE	.8B
+.8C:
+.89:
 ; Debug: sub int = const $190 to unsigned int total = [S+$B-9] (used reg = )
 LDD	2,S
 ; Debug: rootlist unsigned int = D-$190 (used reg = )
@@ -1983,12 +2004,12 @@ STX	7,S
 ; 225 	ok(34,p != 0);
 ; Debug: ne int = const 0 to * char p = [S+$B-4] (used reg = )
 LDD	7,S
-BEQ	.8B
+BEQ	.8D
 LDB	#1
-BRA	.8C
-.8B:
+BRA	.8E
+.8D:
 CLRB
-.8C:
+.8E:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2019,12 +2040,12 @@ STX	7,S
 ; 228 	ok(35,p != 0);
 ; Debug: ne int = const 0 to * char p = [S+$B-4] (used reg = )
 LDD	7,S
-BEQ	.8D
+BEQ	.8F
 LDB	#1
-BRA	.8E
-.8D:
+BRA	.90
+.8F:
 CLRB
-.8E:
+.90:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2066,12 +2087,12 @@ STX	4,S
 ; Debug: ge * char = _end+0 to * char start = [S+6-2] (used reg = )
 LDX	#__end
 CMPX	4,S
-BHI	.8F
+BHI	.91
 LDB	#1
-BRA	.90
-.8F:
+BRA	.92
+.91:
 CLRB
-.90:
+.92:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2088,8 +2109,8 @@ LDX	#$A
 JSR	>_sbrk
 ; Debug: logeq * char start = [S+6-2] to * void = X+0 (used reg = )
 CMPX	4,S
-BNE	.91
-.93:
+BNE	.93
+.95:
 ; Debug: expression subtree swapping
 ; Debug: rootlist int = const 0 (used reg = )
 LDX	#0
@@ -2101,13 +2122,13 @@ LDU	4,S
 PSHS	X
 LEAU	$A,U
 CMPU	,S++
-BNE	.91
-.92:
-LDB	#1
-BRA	.94
-.91:
-CLRB
+BNE	.93
 .94:
+LDB	#1
+BRA	.96
+.93:
+CLRB
+.96:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2129,21 +2150,21 @@ LDU	4,S
 PSHS	X
 LEAU	$A,U
 CMPU	,S++
-BNE	.95
-.97:
+BNE	.97
+.99:
 ; Debug: rootlist int = const 0 (used reg = )
 LDX	#0
 ; Debug: func () * void = sbrk+0 (used reg = )
 JSR	>_sbrk
 ; Debug: logeq * char start = [S+6-2] to * void = X+0 (used reg = )
 CMPX	4,S
-BNE	.95
-.96:
-LDB	#1
-BRA	.98
-.95:
-CLRB
+BNE	.97
 .98:
+LDB	#1
+BRA	.9A
+.97:
+CLRB
+.9A:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2166,18 +2187,18 @@ LDX	#$7530
 JSR	>_sbrk
 ; Debug: logeq * char = const -1 to * void = X+0 (used reg = )
 LEAX	1,X
-BNE	.99
-.9B:
+BNE	.9B
+.9D:
 ; Debug: logeq int = const $C to int = [errno+0] (used reg = )
 LDX	>_errno
 LEAX	-$C,X
-BNE	.99
-.9A:
-LDB	#1
-BRA	.9C
-.99:
-CLRB
+BNE	.9B
 .9C:
+LDB	#1
+BRA	.9E
+.9B:
+CLRB
+.9E:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2194,12 +2215,12 @@ LDX	#0
 JSR	>_sbrk
 ; Debug: logeq * char start = [S+6-2] to * void = X+0 (used reg = )
 CMPX	4,S
-BNE	.9D
+BNE	.9F
 LDB	#1
-BRA	.9E
-.9D:
+BRA	.A0
+.9F:
 CLRB
-.9E:
+.A0:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2222,18 +2243,18 @@ LDX	#-$7530
 JSR	>_sbrk
 ; Debug: logeq * char = const -1 to * void = X+0 (used reg = )
 LEAX	1,X
-BNE	.9F
-.A1:
+BNE	.A1
+.A3:
 ; Debug: logeq int = const $C to int = [errno+0] (used reg = )
 LDX	>_errno
 LEAX	-$C,X
-BNE	.9F
-.A0:
-LDB	#1
-BRA	.A2
-.9F:
-CLRB
+BNE	.A1
 .A2:
+LDB	#1
+BRA	.A4
+.A1:
+CLRB
+.A4:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2250,21 +2271,21 @@ LDX	#__end-1
 JSR	>_brk
 ; Debug: logeq int = const -1 to int = X+0 (used reg = )
 LEAX	1,X
-BNE	.A3
-.A5:
+BNE	.A5
+.A7:
 ; Debug: rootlist int = const 0 (used reg = )
 LDX	#0
 ; Debug: func () * void = sbrk+0 (used reg = )
 JSR	>_sbrk
 ; Debug: logeq * char start = [S+6-2] to * void = X+0 (used reg = )
 CMPX	4,S
-BNE	.A3
-.A4:
-LDB	#1
-BRA	.A6
-.A3:
-CLRB
+BNE	.A5
 .A6:
+LDB	#1
+BRA	.A8
+.A5:
+CLRB
+.A8:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2284,8 +2305,8 @@ LEAX	$32,X
 JSR	>_brk
 ; Debug: logeq int = const 0 to int = X+0 (used reg = )
 LEAX	0,X
-BNE	.A7
-.A9:
+BNE	.A9
+.AB:
 ; Debug: expression subtree swapping
 ; Debug: rootlist int = const 0 (used reg = )
 LDX	#0
@@ -2297,13 +2318,13 @@ LDU	4,S
 PSHS	X
 LEAU	$32,U
 CMPU	,S++
-BNE	.A7
-.A8:
-LDB	#1
-BRA	.AA
-.A7:
-CLRB
+BNE	.A9
 .AA:
+LDB	#1
+BRA	.AC
+.A9:
+CLRB
+.AC:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2320,12 +2341,12 @@ LDX	4,S
 JSR	>_brk
 ; Debug: logeq int = const 0 to int = X+0 (used reg = )
 LEAX	0,X
-BNE	.AB
+BNE	.AD
 LDB	#1
-BRA	.AC
-.AB:
+BRA	.AE
+.AD:
 CLRB
-.AC:
+.AE:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2354,12 +2375,12 @@ LDX	#$3E8
 JSR	>_malloc
 ; Debug: logeq int = const 0 to * void = X+0 (used reg = )
 LEAX	0,X
-BNE	.AD
+BNE	.AF
 LDB	#1
-BRA	.AE
-.AD:
+BRA	.B0
+.AF:
 CLRB
-.AE:
+.B0:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2385,12 +2406,12 @@ STX	2,S
 ; 256 	ok(50,p != 0);
 ; Debug: ne int = const 0 to * char p = [S+6-4] (used reg = )
 LDD	2,S
-BEQ	.AF
+BEQ	.B1
 LDB	#1
-BRA	.B0
-.AF:
+BRA	.B2
+.B1:
 CLRB
-.B0:
+.B2:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2425,18 +2446,18 @@ JSR	>_calloc
 LEAS	2,S
 ; Debug: logeq int = const 0 to * void = X+0 (used reg = )
 LEAX	0,X
-BNE	.B1
-.B3:
+BNE	.B3
+.B5:
 ; Debug: logeq int = const $C to int = [errno+0] (used reg = )
 LDX	>_errno
 LEAX	-$C,X
-BNE	.B1
-.B2:
-LDB	#1
-BRA	.B4
-.B1:
-CLRB
+BNE	.B3
 .B4:
+LDB	#1
+BRA	.B6
+.B3:
+CLRB
+.B6:
 ; Debug: list char = B+0 (used reg = )
 CLRA
 PSHS	D
@@ -2472,12 +2493,12 @@ JSR	>_heap
 ; 272 
 ; 273 	say("checks ");
 LOC	1
-.B5:
+.B7:
 FCC	"checks "
 FCB	0
 LOC	0
-; Debug: rootlist * char = .B5+0 (used reg = )
-LDX	#.B5
+; Debug: rootlist * char = .B7+0 (used reg = )
+LDX	#.B7
 ; Debug: func () void = say+0 (used reg = )
 JSR	>_say
 ;BCC_EOS
@@ -2489,12 +2510,12 @@ JSR	>_putnum
 ;BCC_EOS
 ; 275 	say("failures ");
 LOC	1
-.B6:
+.B8:
 FCC	"failures "
 FCB	0
 LOC	0
-; Debug: rootlist * char = .B6+0 (used reg = )
-LDX	#.B6
+; Debug: rootlist * char = .B8+0 (used reg = )
+LDX	#.B8
 ; Debug: func () void = say+0 (used reg = )
 JSR	>_say
 ;BCC_EOS

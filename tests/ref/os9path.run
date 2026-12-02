@@ -1,6 +1,7 @@
 at the start: []
 in QA/QB: [/QA/QB]
 getcwd(buf, 4): 0, errno 34 (ERANGE 34)
+getcwd(0, 4): 0, errno 34, freed 1
 getcwd(0, 0): /QA/QB
 back up: []
 rmdir QA: -1, errno 39
