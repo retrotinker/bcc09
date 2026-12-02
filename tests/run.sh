@@ -452,6 +452,34 @@ run prog-Lddos.oc "$OC" -O ddos -p prog-L.out prog-L.ddos
 run prog-Lnop.oc "$OC" -O cas -n PROG prog-L.out bad.out
 run overlap.oc "$OC" -O binary -p -T 0x1000 -D 0x1004 prog-D.out bad.out
 rm -f bad.out
+# objcopy09, what a review found (fixed): data linked just after the
+# code (-D at __etext, where ld09 pads the code to 16 bytes) is one block
+# at its address, not after the padding (decb, flex, srec, binary -p);
+# data that follows the code moves with it (-T); -T 0 is an address;
+# code alone linked with -D is one block (cas, decb); an OS-9 module's
+# entry is its offset in the code wherever it was linked; and errors: an
+# empty module name, the code past $FFFF, and the directory left out of
+# the default name
+run ocdata.as "$AS" -o ocdata.o ocdata.s
+run occode.as "$AS" -o occode.o occode.s
+"$LD" -T3000 -D300C -o ocdata.out ocdata.o > /dev/null 2>&1
+for f in decb flex srec; do
+	run ocdata-$f.oc "$OC" -O $f -n D ocdata.out ocdata.$f
+done
+run ocdata-p.oc "$OC" -O binary -p ocdata.out ocdata.binary
+run ocmove.oc "$OC" -O srec -n M -T 0x1000 ocdata.out ocmove.srec
+run oczero.oc "$OC" -O srec -n Z -T 0 ocdata.out oczero.srec
+"$LD" -T3000 -D6000 -o occode.out occode.o > /dev/null 2>&1
+run occode-cas.oc "$OC" -O cas -n C occode.out occode.cas
+run occode-decb.oc "$OC" -O decb occode.out occode.decb
+"$LD" -T100 -i -o ocexec.out occode.o > /dev/null 2>&1
+run ocexec.oc "$OC" -O os9 -n prog ocexec.out ocexec.os9
+run ocnoname.oc "$OC" -O os9 -n "" ocexec.out bad.out
+run ocwrap.oc "$OC" -O srec -T 0xFFF8 ocdata.out bad.out
+mkdir -p ocsub
+run ocdir.oc "$OC" -O srec ocdata.out ocsub/name.srec
+mv ocsub/name.srec ocdir.srec
+rm -rf ocsub bad.out ocdata.o occode.o ocdata.out occode.out ocexec.out
 
 # programs run on sim6809: selftest.c calls code from control.c,
 # switch.c, ptr.c and float.c and checks the results against the host compiler's,

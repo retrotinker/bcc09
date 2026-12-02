@@ -312,6 +312,22 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   and `trename.c` relies on it (its comment now says so). Tests: `stdfix.c` (-Mi,
   host), `stdfile.c` (OS-9 module, and NitrOS-9), `cbfile2.c`, `flexseek.c`. Left
   (TODO): `realloc(p, 0)`, `getcwd(NULL, ...)`'s leak, OS-9 `lseek()`'s whence.
+- A review of objcopy09 (2026-12-01) found, fixed: data linked just after the code
+  (`-D` at `__etext`) went after ld09's padding of the code (to 16), 4 bytes off, in
+  decb, flex, ddos and cas (`main()` now works out the layout once: `textsize`, the
+  code's bytes less the padding where the data was linked; `textaddr`/`dataaddr`, the
+  data moving with `-T` when it follows the code; `oneblock`; and every format uses
+  them); `-p` refused some of those and code alone linked with `-D`, and wrote the data
+  over the code or a 4 GB file when the data followed it (`flatten()` now whenever
+  they aren't one block; `raw_output()` no longer seeks); srec and ihex left the data
+  behind when `-T` moved the code; an OS-9 module's entry ignored where the code was
+  linked (`a_entry - textstart`); an empty module name crashed; a module over 64K got
+  a wrapped size; nothing checked the code and data fit below $10000; `-T 0`, `-D 0`
+  and `-d 0` were taken as not given (`*_set`); S0 names over 252 characters made a
+  bad record; the default name had the directory. Tests: `ocdata.s`, `occode.s` and
+  the `oc*` cases in run.sh. Not changed: `-O`'s prefixes, a stripped input, the
+  output left on an error, Intel HEX's entry in the EOF record. objcopy01
+  (mc6801-tools) shares this code: the layout fixes apply to its srec, ihex, binary.
 - Next: see TODO.
 - Licensing: `libc/` is under the GNU Library GPL v2 (`libc/COPYING.LIB`), because it is
   linked into users' programs; the rest of bcc09 is GPL. Every libc source carries a
@@ -713,7 +729,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) runs the regression tests. They build the sources in
-  `tests/src/` with this tree's tools and compare every result with the 1016 reference
+  `tests/src/` with this tree's tools and compare every result with the 1054 reference
   files in `tests/ref/`. `tests/run.sh -u` refreshes the references; read the changed
   files before committing them.
 - The references record current behavior, bugs included. `BUGS` lists the known bugs
