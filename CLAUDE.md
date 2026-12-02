@@ -261,7 +261,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   functions (`read`/`write` through `I$ReadLn`/`I$WritLn`, with no newline translation:
   decided 2026-11-09, OS-9's lines end with CR; files; `unlink`). `run.sh`
   runs `-Mo` code under `simcrt0.s` with U 0, and modules under `sim6809 --os9`
-  (`os9io.c`, `os9dir.c`, `os9path.c`, and twenty-one programs that must run as with `-Mi`: `os9.result`),
+  (`os9io.c`, `os9dir.c`, `os9path.c`, and twenty-one programs that must run as with `-Mi` (and `stdfile`, `c89file` and the rename tests on their own): `os9.result`),
   and `make check-nitros9` runs the same on real NitrOS-9 Level 2 (all the same, since
   2026-11-09; the C99 ones and c89test too since 2026-12-01). The heap grows after the data area with `F$Mem` (`os9/sbrk.c`; crt0
   keeps `__dbase`/`__dtop`), and the stack has the data area's rest (`objcopy09 -d`).
@@ -295,6 +295,23 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   Vectrex's RAM is 874 bytes). A random stress check against the host's arithmetic
   (12,000 cases, -Mi and -Mo) found nothing `fptest` doesn't; `gen-fpdata.py` gained
   short-mantissa products and conversion ties decided by the last bit.
+- A review of libc's per-target code and stdio (2026-12-01, a reviewer with sim6809's
+  targets) found, fixed: Disk BASIC's `write()` of 0 bytes gave -1, and stdio's
+  `fwrite()` of more than a buffer ended with such a write, so every fwrite over 256
+  bytes set the error (its loop now stops when all is written); `fclose()` whose flush
+  failed returned before closing (the descriptor, the FILE, a tmpfile kept); `fread()`
+  made one `read()` (OS-9's I$ReadLn gives a line, so a binary file stopped at a CR):
+  it reads until it has the count, the end or an error, and `fgetc()` fills its buffer
+  with one `read()` itself; `ftell()` flushed, dropping an `ungetc()` character (it
+  computes the position now); a write after a read that hit EOF failed (`fputc()` and
+  `fwrite()` flush on `__MODE_EOF` too); `fflush(NULL)` flushed input, dropping what
+  was read ahead, and stopped at the first failure; `fread`/`fwrite` of size 0 gave
+  the count; `malloc()` of 65533-65535 wrapped to a tiny block; FLEX's failed `lseek()`
+  moved the position (`flseek1()` reads back to it). OS-9's `rename("SUB/X", "Y")`
+  renaming within SUB was reported and kept: OS-9's rename takes a bare new name so,
+  and `trename.c` relies on it (its comment now says so). Tests: `stdfix.c` (-Mi,
+  host), `stdfile.c` (OS-9 module, and NitrOS-9), `cbfile2.c`, `flexseek.c`. Left
+  (TODO): `realloc(p, 0)`, `getcwd(NULL, ...)`'s leak, OS-9 `lseek()`'s whence.
 - Next: see TODO.
 - Licensing: `libc/` is under the GNU Library GPL v2 (`libc/COPYING.LIB`), because it is
   linked into users' programs; the rest of bcc09 is GPL. Every libc source carries a
@@ -696,7 +713,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) runs the regression tests. They build the sources in
-  `tests/src/` with this tree's tools and compare every result with the 998 reference
+  `tests/src/` with this tree's tools and compare every result with the 1016 reference
   files in `tests/ref/`. `tests/run.sh -u` refreshes the references; read the changed
   files before committing them.
 - The references record current behavior, bugs included. `BUGS` lists the known bugs
@@ -814,7 +831,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   script (also as bcc09 links `-Mi` and `-Mo`) give the same output and map as without.
   `splitprog.c` with `split.ld` (code at $0E00, data at $6000, no symbols defined)
   runs on sim6809, its init functions found through the provided `__seg5DL`.
-- Thirty test programs are built again with `-O` and must run the same
+- Thirty-one test programs are built again with `-O` and must run the same
   (`optimize.result`), which checks the copt rules.
 - `pathlen.result`: as09 assembles a file of a 250-character name (it stopped at 64
   characters, and overflowed a buffer for a long module name: fixed 2026-11-09, found

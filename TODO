@@ -3,6 +3,9 @@
     restrict (ignored), initializer lists that aren't constants,
     designated initializers, compound literals
   - long long
+- From the review of libc (2026-12-01; see CLAUDE.md): realloc(p, 0)
+  should free p; getcwd(NULL, size) leaks its buffer on errors; OS-9's
+  lseek() should refuse a whence it doesn't know (EINVAL)
 - Add code generation option for 6309
 - Implement more/better copt rules
 - Plenty more...
