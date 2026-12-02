@@ -1446,7 +1446,7 @@ int is_vararg;
 {
 	char *mac_text = 0;
 	struct arg_store *arg_list;
-	int ac, ch, cc, len;
+	int ac, ch, cc = 0, len = 0;
 
 	int paren_count = 0;
 	int in_quote = 0;

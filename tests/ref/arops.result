@@ -16,3 +16,5 @@ x main.o: the same
 x control.o: the same
 x ptr.o: the same
 x crt0.o: the same
+ar09: member name `arsub/averyveryverylongname.o' truncated to `averyveryvery.o'
+long name: averyveryvery.o 

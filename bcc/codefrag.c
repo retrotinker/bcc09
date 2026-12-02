@@ -865,13 +865,8 @@ PUBLIC bool_pt modeasy(divisor, uflag)
 value_t divisor;
 bool_pt uflag;
 {
-	bool_t sign;
-
-	sign = FALSE;
-	if (divisor < 0 && !(bool_t) uflag) {
-		sign = TRUE;
+	if (divisor < 0 && !(bool_t) uflag)
 		divisor = -divisor;
-	}
 	if (bitcount((uvalue_t) divisor) > 1)
 		return FALSE;
 	if (--divisor == 0) {

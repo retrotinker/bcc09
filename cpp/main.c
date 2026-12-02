@@ -488,7 +488,7 @@ char *token_txn(token)
 int token;
 {
 	char *s = "UNKNOWN";
-	static char buf[17];
+	static char buf[24];	/* (room for TK_CHAR(any int)) */
 
 	if (token > ' ' && token <= '~') {
 		sprintf(buf, "TK_CHAR('%c')", token);

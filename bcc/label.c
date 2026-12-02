@@ -215,8 +215,8 @@ label_no label;
 								labcond]);
 # else
 						if (labptr->labcond == RA)
-							strncpy(labpatch,
-								"\tBRA\t", 5);
+							memcpy(labpatch,
+							       "\tBRA\t", 5);
 						else
 							/* the L of LBcc, after
 							   opcodeleadin()'s tab */
@@ -349,7 +349,7 @@ ccode_pt cond;
 {
 	char *cnameptr;
 
-	outbyte(*(cnameptr = condnames[(ccode_t) cond]));
+	outbyte(*(cnameptr = condnames[(int) (ccode_t) cond]));
 	outbyte(*(cnameptr + 1));
 	outtab();
 }

@@ -89,10 +89,7 @@
 
 #define USE_DBPRINTF
 
-#ifndef DEBUG
-static char ident[] =
-    "$Id: debug.c: (c) 1995-2004 Robert de Bath. Debugging disabled. $";
-#else
+#ifdef DEBUG
 static char ident[] =
     "$Id: debug.c: (c) 1995-2004 Robert de Bath. Debugging enabled. $";
 

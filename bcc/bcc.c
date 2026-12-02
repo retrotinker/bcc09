@@ -379,7 +379,6 @@ struct file_list *file;
 void run_optim(file)
 struct file_list *file;
 {
-	char buf[32];
 	command.cmd = OPTIM;
 	command_reset();
 	newfilename(file, !do_as, 's', 1);
@@ -577,7 +576,7 @@ void command_reset()
 
 			if (!*command.cmd)
 				fprintf(stderr, "PATH%d=%s\n",
-					prefix - exec_prefixs, buf);
+					(int)(prefix - exec_prefixs), buf);
 			else if (access(buf, X_OK) == 0) {
 				command.fullpath = copystr(buf);
 				break;
@@ -661,9 +660,9 @@ void run_unlink()
 {
 	int i;
 	for (i = 0; i < dyn_count; i++) {
-		char buf[16];
+		char buf[32];	/* (room for any int and pid) */
 		char *p;
-		sprintf(buf, "$$%04d%05d", i, getpid());
+		sprintf(buf, "$$%04d%05d", i, (int)getpid());
 		p = catstr(tmpdir, buf);
 		if (opt_v > 1)
 			fprintf(stderr, "rm %s\n", p);

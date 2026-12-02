@@ -509,7 +509,7 @@ ccode_t *pcondtrue;
 		return;
 	}
 	if (target->indcount != 0 ||
-	    target->storage == LOCAL && target->offset.offi != sp) {
+	    (target->storage == LOCAL && target->offset.offi != sp)) {
 		load(target, DREG);
 		return;
 	}

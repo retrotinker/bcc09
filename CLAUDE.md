@@ -67,6 +67,9 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   script-driven layout in `writex86.c` are ld01's; `linksyms.c`'s `linkrefs()` matches
   ld01's; `objcopy01` derives from objcopy09. Fixes to either side should go to the
   other.
+- The host code builds without warnings under `-O -Wall`, `-O2 -Wall` and Fedora's
+  `%{build_cflags}`/`%{build_ldflags}` (as mc6801-tools does); keep it so. A fix must
+  leave the tools' output the same (the tests say so).
 - The code is K&R C; every Makefile builds with `-std=gnu89` (kept in `ALL_CFLAGS` when
   `CFLAGS` is replaced). Without it GCC 15 (C23 by default) can't build `bcc/`, `cpp/`,
   `ld/` or `unproto/`.
@@ -363,7 +366,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) builds the sources in `tests/src/` with this tree's
-  tools and compares every result with the 1115 reference files in `tests/ref/`.
+  tools and compares every result with the 1117 reference files in `tests/ref/`.
   `tests/run.sh -u` refreshes the references; read the changed files before committing.
   The references record current behavior, bugs included; `BUGS` names the references
   that show each known bug.

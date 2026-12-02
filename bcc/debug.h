@@ -30,7 +30,12 @@ extern int debug_level;
 #ifdef VARARG_MACROS
 # define debug(junk ...) 0
 #else
+#ifdef __GNUC__
+/* (a statement: the value of 1?0:debug_never(...) was unused) */
+# define debug(...) ((void)0)
+#else
 # define debug	1?0:debug_never
+#endif
 #endif
 # define debug_setlevel(lvl)
 

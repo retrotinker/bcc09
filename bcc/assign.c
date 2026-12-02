@@ -55,9 +55,9 @@ struct symstruct *target;
 		    || source->type->typesize > itypesize)
 			cast(target->type, source);
 		if (tscalar & RSCALAR) {
-			if (source->storage == CONSTANT
-			    && (!reguse & doubleregs))
-				load(source, doubleregs & ~DREG);
+			/* (dev86 loaded a constant into the registers here
+			   under (!reguse & doubleregs), which is always 0:
+			   doubleregs has no bit 0) */
 			if (source->storage != CONSTANT
 			    && source->indcount == 0) {
 				/* the high word in D, then X (all of a float),

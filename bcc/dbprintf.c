@@ -2,6 +2,7 @@
 #include <sys/types.h>
 #include <fcntl.h>
 #include <string.h>
+#include <unistd.h>
 
 #if defined(__STDC__) && !defined(__FIRST_ARG_IN_AX__)
 #include <stdarg.h>
@@ -10,6 +11,8 @@
 #include <varargs.h>
 #define va_strt(p,i) va_start(p)
 #endif
+
+int vdbprintf();
 
 #if defined(__STDC__) && !defined(__FIRST_ARG_IN_AX__)
 int dbprintf(const char *fmt, ...)
@@ -32,7 +35,9 @@ static void putch(int ch)
 {
 	static char buf[2];
 	*buf = ch;
-	write(2, buf, 1);
+	if (write(2, buf, 1) < 0) {
+		/* nowhere left to report that */
+	}
 }
 
 int vdbprintf(fmt, ap)
@@ -47,7 +52,7 @@ register va_list ap;
 	char padch = ' ';
 	int minsize, maxsize;
 
-	while (c = *fmt++) {
+	while ((c = *fmt++)) {
 		count++;
 		if (c != '%')
 			putch(c);
@@ -127,7 +132,7 @@ register va_list ap;
 					val = 0;
 					break;
 				}
-				cp = __numout(val, base);
+				cp = (char *)__numout(val, base);
 				if (0) {
 			case 's':
 					cp = va_arg(ap, char *);

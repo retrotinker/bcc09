@@ -198,7 +198,9 @@ PUBLIC void flushout()
 				outkeep = NULL;
 		}
 		if (write(output, outbuf, nbytes) != nbytes) {
-			write(2, "output file error\n", 18);
+			if (write(2, "output file error\n", 18) < 0) {
+				/* nowhere left to report that */
+			}
 			closein();
 			close(output);
 			exit(1);
@@ -542,7 +544,7 @@ register uvalue_t num;
 		outvaldigs(num / 0x10);
 		num %= 0x10;
 	}
-	outbyte(hexdigits[(fastin_t) num]);
+	outbyte(hexdigits[(int) num]);
 }
 
 /* print signed value, hex format (like outshex except value_t is larger) */

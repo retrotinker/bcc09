@@ -196,7 +196,21 @@ run libtest.ar "$AR" rc libtest.a control.o ptr.o
 		cmp -s $f ../$f && echo "x $f: the same" || echo "x $f: DIFFERS"
 	done
 	cd .. && rm -rf arx arops.a arone.a
+	# a name longer than a member's 15 characters, from a directory:
+	# truncated, keeping its ".o" (the check read the path's characters
+	# at the base name's length)
+	mkdir arsub && cp main.o arsub/averyveryverylongname.o
+	ar rc arlong.a arsub/averyveryverylongname.o | sed 's|^.*/ar09: |ar09: |'
+	echo "long name: $(ar t arlong.a | tr '\n' ' ')"
+	rm -rf arsub arlong.a
 ) > arops.result 2>&1
+
+# as09 can't write its listing (a full device): an error, not ignored
+if [ -w /dev/full ]; then
+	"$AS" -o aswrite.o -l /dev/full modes.s > aswrite.err 2>&1
+	echo $? > aswrite.rc
+	rm -f aswrite.o
+fi
 
 # the linker: the test program, from objects and from the library, with
 # maps; stripped; headerless; with separate data; at address 0 (for
