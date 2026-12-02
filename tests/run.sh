@@ -298,6 +298,36 @@ link err-onepage -S err-onepage.ld page.o
 # ($1080 to $10FF); a byte more, and it moves to the next one
 link fullpage	-M -S fullpage.ld fullpage.o
 link fullpage2	-M -S fullpage.ld fullpage2.o
+# what a review found (fixed): a definition in counter 15 is where it is
+# (dev86's "15 means any segment" made it the importer's), in either
+# order; an 8-bit PC-relative offset out of range is an error; an empty
+# section doesn't decide the a.out's text; fill at the end of the data
+# is data; a symbol used before it is assigned settles; an ASSERT in a
+# ONEPAGE that moves is checked where it ends up; -d -i writes the code,
+# its padding, then the data; -D0 is an address; -T takes hexadecimal
+# only; a library member that only imports __end (which ld09 provides)
+# isn't linked; and KEEP(*(COMMON)) keeps only modules with common blocks
+for f in l15def l15use pcr plain dpmain dpdata endimp1 endimp2 endmain; do
+	"$AS" -o $f.o $f.s > /dev/null 2>&1 || echo "$f.s doesn't assemble"
+done >> scripts-as.result
+link l15		-M -T1000 l15use.o l15def.o
+link l15r		-M -T1000 l15def.o l15use.o
+"$OD" -n l15.out | grep -w last > l15.nm
+"$OD" -n l15r.out | grep -w last > l15r.nm
+link pcr-far	-T1000 -D8000 pcr.o
+link pcr-near	-T1000 -D1040 pcr.o
+link emptysec	-M -S emptysec.ld plain.o
+link fillend	-M -S fillend.ld plain.o
+link fwdref	-M -S fwdref.ld plain.o
+link dpassert	-M -S dpassert.ld dpmain.o dpdata.o
+link di		-d -i -T1000 plain.o
+link d0		-M -T1000 -D0 plain.o
+link tbad	-Tzz plain.o
+rm -f endlib.a
+"$AR" rc endlib.a endimp1.o endimp2.o > /dev/null 2>&1
+link endimp	-m -M endmain.o endlib.a
+link keepcom	-m -M -S keepcom.ld endmain.o endlib.a
+rm -f endlib.a
 
 # a ROM: MEMORY, AT>, NOLOAD, KEEP, FILL, BYTE, WORD, ASSERT, INCLUDE,
 # the __name_load symbols, and S-record and Intel hex output; and ld09(1)'s

@@ -328,6 +328,26 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   the `oc*` cases in run.sh. Not changed: `-O`'s prefixes, a stripped input, the
   output left on an error, Intel HEX's entry in the EOF record. objcopy01
   (mc6801-tools) shares this code: the layout fixes apply to its srec, ihex, binary.
+- A review of ld09 (2026-12-01) found, fixed: dev86's "segment 15 means any segment"
+  also rewrote a definition's segment (`readobj.c`: imports only now), so a symbol
+  defined in LOC 15 got the importer's (`l15`); an 8-bit PC-relative offset out of
+  range was written truncated (`pcr_range()` in io.c, from `linkmod()`); an empty
+  script section bounded the a.out's text (61K of zeros, or a negative size:
+  `script_layout()` uses non-empty sections, else a part's first); `-d -i` had the
+  data at 0 over the code in the binary (the default script gives .data a load
+  address after .text's padding); fill at the end of data wasn't counted as data;
+  `KEEP(*(COMMON))` kept every matching module (`hascommon()`); a module whose only
+  link was an import of a symbol no module defines (`__end`) was linked
+  (`linkrefs()`); a script's error that only an early pass has (a forward reference,
+  an ALIGN of one) stopped the link (`layout_error()`, reported only if the last pass
+  has it, as failed ASSERTs); an ASSERT in a ONEPAGE that moved was checked before the
+  move (its state restored with the relayout); `-D0` was ignored (`data_base_given`);
+  `-T`/`-D`/`-H` took trailing garbage (`hexarg()`). Not fixed: a library member that
+  defines a symbol a script assigns is linked, then rejected (the script's symbols
+  would have to be known before libraries are searched). Tests: the l15, pcr-*,
+  emptysec, fillend, fwdref, dpassert, di, d0, tbad, endimp and keepcom links (sources
+  in tests/scripts). ld01 (mc6801-tools) shares script.c and linksyms.c: these fixes
+  apply there too.
 - Next: see TODO.
 - Licensing: `libc/` is under the GNU Library GPL v2 (`libc/COPYING.LIB`), because it is
   linked into users' programs; the rest of bcc09 is GPL. Every libc source carries a
@@ -729,7 +749,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) runs the regression tests. They build the sources in
-  `tests/src/` with this tree's tools and compare every result with the 1054 reference
+  `tests/src/` with this tree's tools and compare every result with the 1115 reference
   files in `tests/ref/`. `tests/run.sh -u` refreshes the references; read the changed
   files before committing them.
 - The references record current behavior, bugs included. `BUGS` lists the known bugs
