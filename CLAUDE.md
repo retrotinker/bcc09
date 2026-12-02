@@ -367,6 +367,12 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   `tests/run.sh -u` refreshes the references; read the changed files before committing.
   The references record current behavior, bugs included; `BUGS` names the references
   that show each known bug.
+- CI (`.github/workflows/ci.yml`, every push and PR): in a `fedora:latest` container
+  with sim6809 from its release RPM (`SIM6809_RPM`; change it when the spec's
+  BuildRequires moves), `make check` (tests/out kept if it fails), and `make rpm
+  RPMTREE=HEAD` (the commit, not the tag) with rpmlint `-r bcc09.rpmlintrc`, which
+  must report 0 errors and 0 warnings (`glibc-langpack-en`: rpmlint parses the spec
+  in en_US.UTF-8). The emulator checks stay local.
 - The tests run the tools through links in `tests/prefix.tmp/` with `BCC_PREFIX` set, so
   an installed copy is never used.
 - Programs run on `sim6809` (`retrotinker/sim6809`, 1.3.0 or later, which `run.sh`
