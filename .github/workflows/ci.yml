@@ -21,7 +21,10 @@ jobs:
       - name: Install the tools and sim6809
         run: dnf -y install gcc make python3 groff-base diffutils findutils gawk "$SIM6809_RPM"
       - uses: actions/checkout@v7
-      - name: Build and run the regression tests
+      - name: Build, with warnings as errors
+        # (the host code has none: keep it so)
+        run: make CFLAGS="-O2 -Wall -Werror"
+      - name: Run the regression tests
         run: make check
       - name: Keep the test outputs if they differ
         if: failure()
@@ -45,9 +48,16 @@ jobs:
           gcc make python3 groff-base "$SIM6809_RPM"
       - uses: actions/checkout@v7
       - name: Build the RPMs
+        shell: bash
         run: |
+          set -o pipefail
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          make rpm RPMTREE=HEAD
+          make rpm RPMTREE=HEAD 2>&1 | tee rpmbuild.log
+      - name: No compiler warnings with Fedora's flags
+        run: |
+          if grep -E '^[^ ]+:[0-9]+:[0-9]+: warning:' rpmbuild.log; then
+            exit 1
+          fi
       - name: Check them with rpmlint
         run: |
           rpmlint -r bcc09.rpmlintrc rpmbuild/SRPMS/*.rpm rpmbuild/RPMS/*/*.rpm | tee rpmlint.out

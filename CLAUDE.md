@@ -68,7 +68,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   ld01's; `objcopy01` derives from objcopy09. Fixes to either side should go to the
   other.
 - The host code builds without warnings under `-O -Wall`, `-O2 -Wall` and Fedora's
-  `%{build_cflags}`/`%{build_ldflags}` (as mc6801-tools does); keep it so. A fix must
+  `%{build_cflags}`/`%{build_ldflags}` (as mc6801-tools does); CI enforces it. A fix must
   leave the tools' output the same (the tests say so).
 - The code is K&R C; every Makefile builds with `-std=gnu89` (kept in `ALL_CFLAGS` when
   `CFLAGS` is replaced). Without it GCC 15 (C23 by default) can't build `bcc/`, `cpp/`,
@@ -372,8 +372,10 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   that show each known bug.
 - CI (`.github/workflows/ci.yml`, every push and PR): in a `fedora:latest` container
   with sim6809 from its release RPM (`SIM6809_RPM`; change it when the spec's
-  BuildRequires moves), `make check` (tests/out kept if it fails), and `make rpm
-  RPMTREE=HEAD` (the commit, not the tag) with rpmlint `-r bcc09.rpmlintrc`, which
+  BuildRequires moves), a build with `-O2 -Wall -Werror` then `make check`
+  (tests/out kept if it fails), and `make rpm
+  RPMTREE=HEAD` (the commit, not the tag; it fails on any compiler warning in its
+  log, with Fedora's flags) with rpmlint `-r bcc09.rpmlintrc`, which
   must report 0 errors and 0 warnings (`glibc-langpack-en`: rpmlint parses the spec
   in en_US.UTF-8). The emulator checks stay local.
 - The tests run the tools through links in `tests/prefix.tmp/` with `BCC_PREFIX` set, so
