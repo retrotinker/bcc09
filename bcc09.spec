@@ -1,5 +1,5 @@
 Name:           bcc09
-Version:        0.18.1
+Version:        0.18.2
 Release:        1%{?dist}
 Summary:        C compiler, assembler, linker and C library for the Motorola 6809
 
@@ -98,6 +98,11 @@ cp -p libc/math/README README.libm
 %doc doc/rocks.c doc/worm.c
 
 %changelog
+* Wed Dec 02 2026 John W. Linville <linville@tuxdriver.com> - 0.18.2-1
+- libc: realloc(p, 0) frees p and returns 0; OS-9's getcwd(NULL, size)
+  frees its buffer when it fails; OS-9's lseek() refuses an unknown
+  whence with EINVAL
+
 * Wed Dec 02 2026 John W. Linville <linville@tuxdriver.com> - 0.18.1-1
 - libc: fixes from a review: large fwrites to Disk BASIC files, fclose
   after a failed flush, fread of OS-9 binary files at a CR, ftell after
