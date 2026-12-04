@@ -123,7 +123,8 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## objcopy09
 
 - Formats: binary, srec, ihex, cas, wav, decb, ddos, os9 (module; `-d` stack, 1K
-  default) and flex (.CMD).
+  default; `-e` edition, the byte after the name, 1 by default, checked while parsing
+  the options so a bad one leaves no file; issue #3) and flex (.CMD).
 - `main()` works out the layout once (`textsize`, the code less ld09's padding where
   the data was linked; `textaddr`/`dataaddr`, the data moving with `-T` when it follows
   the code; `oneblock`) and every format uses it. `-T 0`, `-D 0`, `-d 0` count as given

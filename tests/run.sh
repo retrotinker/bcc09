@@ -480,6 +480,9 @@ run prog-Dsrec.oc "$OC" -O srec -n PROG -T 0x1000 -D 0x4000 prog-D.out \
 run prog-noT.oc "$OC" -O srec -n PROG prog.out prog-noT.srec
 run prog-os9.oc "$OC" -O os9 -n Prog -d 0x200 -v 1 prog-0.out prog.os9
 run prog-os9r.oc "$OC" -O os9 -n Prog -d 0x200 -r prog-0.out prog-r.os9
+# the edition after the name: 1 unless -e gives another (0 to 255)
+run prog-os9e.oc "$OC" -O os9 -n Prog -d 0x200 -e 5 prog-0.out prog-e.os9
+run prog-os9e256.oc "$OC" -O os9 -n Prog -e 256 prog-0.out prog-e256.os9
 # objcopy09: an OS-9 module without -d (1K of stack and heap; and
 # prog-0.out's data isn't at 0, a warning); errors: a bad format name;
 # an address that doesn't fit in 16 bits

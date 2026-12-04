@@ -72,7 +72,8 @@ os9 attr -e -pe nitros9.dsk,CMDS/hello
   the C library built for OS-9, and the layout of a module. `-O` runs the
   peephole optimizer.
 * **`objcopy09 -O os9`** makes the module from the linker's output: `-n`
-  is its name. `-d` sets the stack's size (1K by default).
+  is its name. `-d` sets the stack's size (1K by default), and `-e` the
+  edition that `ident` shows (1 by default).
 * **`os9 copy`** puts it on the disk, and **`os9 attr`** makes it
   executable, for its owner and the others.
 
