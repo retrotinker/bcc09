@@ -75,6 +75,10 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   `ld/` or `unproto/`.
 - dev86's x86 and non-Unix-host leftovers have been removed. Every program's options
   match its man page (`tests/man.sh`).
+- as09: a name that isn't an operation is a label only in column 1 or with a colon. A
+  name followed by anything but an operation, `=` or a comment (`ZMB 3`), or an indented
+  name alone, is "opcode expected" (`asline()`; as86 took it for a label and the rest
+  for a comment; `tests/src/opexp.s`, issue #2).
 
 ## ld09
 

@@ -148,6 +148,9 @@ done
 # OS9's errors
 run os9err.as "$AS" -o os9err.o os9err.s
 rm -f os9err.o
+# an unknown operation: an error, not a label and a comment
+run opexp.as "$AS" -o opexp.o opexp.s
+rm -f opexp.o
 # the compiler's output, assembled with a listing (-u, as bcc09 runs as09)
 run main.as "$AS" -u -o main-as.o -l main.lst main.s
 if cmp -s main.o main-as.o; then
