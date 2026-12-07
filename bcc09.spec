@@ -1,5 +1,5 @@
 Name:           bcc09
-Version:        1.0.1
+Version:        2.0.0
 Release:        1%{?dist}
 Summary:        C compiler and C library for the Motorola 6809
 
@@ -86,6 +86,14 @@ cp -p libc/math/README README.libm
 %doc doc/rocks.c doc/worm.c
 
 %changelog
+* Mon Dec 07 2026 John W. Linville <linville@tuxdriver.com> - 2.0.0-1
+- The assembler, linker, librarian and binary utilities (as09, ld09,
+  ar09, objdump09, nm09, size09, objcopy09) are now a project of their
+  own, mc6809-tools: bcc09 requires its package, which provides the same
+  programs; their own tests and man pages are there
+- The build and tests find the tools on PATH, or as AS09, LD09, AR09,
+  OBJDUMP09 and OBJCOPY09 name them
+
 * Fri Dec 04 2026 John W. Linville <linville@tuxdriver.com> - 1.0.1-1
 - Version 1.0.1
 - as09: an unknown operation is an error ("opcode expected"), not a

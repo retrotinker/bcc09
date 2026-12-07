@@ -30,7 +30,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 
 ## Version, releases and packaging
 
-- Version 1.0.1 (released 2026-12-04). `VERSION` is in the Makefile and `bcc09.spec`.
+- Version 2.0.0 (released 2026-12-07). `VERSION` is in the Makefile and `bcc09.spec`.
   Open work is in `TODO`; known bugs in `BUGS` (none at present).
 - A release bumps `VERSION`, the spec (with a `%changelog` entry), README's heading,
   every man page's `.TH` (`tests/man.sh` checks they name `VERSION`) and manual.md's

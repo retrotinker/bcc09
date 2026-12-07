@@ -95,7 +95,7 @@ package), and `bcc09-doc` (noarch) with this
 manual and the guides for BASIC, Vectrex, OS-9 and FLEX programmers as PDFs,
 and
 the example games, from the release's tag
-(`v1.0.1`), or from the last commit if that isn't tagged yet. `make srpm`
+(`v2.0.0`), or from the last commit if that isn't tagged yet. `make srpm`
 builds the source package alone.
 
 # Getting started
