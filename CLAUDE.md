@@ -73,12 +73,14 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 - The code is K&R C; every Makefile builds with `-std=gnu89` (kept in `ALL_CFLAGS` when
   `CFLAGS` is replaced). Without it GCC 15 (C23 by default) can't build `bcc/`, `cpp/`,
   `ld/` or `unproto/`.
-- dev86's x86 and non-Unix-host leftovers have been removed. Every program's options
-  match its man page (`tests/man.sh`).
-- as09: a name that isn't an operation is a label only in column 1 or with a colon. A
-  name followed by anything but an operation, `=` or a comment (`ZMB 3`), or an indented
-  name alone, is "opcode expected" (`asline()`; as86 took it for a label and the rest
-  for a comment; `tests/src/opexp.s`, issue #2).
+
+## as09
+
+- A name that isn't an operation is a label only in column 1 or with a colon. A name
+  followed by anything but an operation, `=` or a comment (`ZMB 3`), or an indented
+  name alone, is "opcode expected" (`asline()`; `tests/src/opexp.s`).
+- `OS9 code` assembles `SWI2` and a byte; symbols may contain `$` after the first
+  character (`I$WritLn`). `libc/os9/call.s`'s stubs use both.
 
 ## ld09
 
@@ -124,7 +126,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 
 - Formats: binary, srec, ihex, cas, wav, decb, ddos, os9 (module; `-d` stack, 1K
   default; `-e` edition, the byte after the name, 1 by default, checked while parsing
-  the options so a bad one leaves no file; issue #3) and flex (.CMD).
+  the options so a bad one leaves no file) and flex (.CMD).
 - `main()` works out the layout once (`textsize`, the code less ld09's padding where
   the data was linked; `textaddr`/`dataaddr`, the data moving with `-T` when it follows
   the code; `oneblock`) and every format uses it. `-T 0`, `-D 0`, `-d 0` count as given
@@ -240,8 +242,6 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   `getcwd` walks up `..` matching LSNs, then adds SS.DevNm's device name. `rename()`
   rewrites the entry in the directory opened DIR.+UPDAT., as OS-9's does; a new name is
   bare, so `rename("SUB/X", "Y")` renames within SUB (`trename.c` relies on it).
-- as09's `OS9 code` assembles `SWI2` and a byte; symbols may contain `$` after the first
-  character (`I$WritLn`). `libc/os9/call.s`'s stubs use both.
 
 ## Direct-page variables (`__direct`)
 
@@ -269,8 +269,8 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   spellings; `inline` and its spellings are accepted and ignored.
 - No frame pointer: locals are S-relative, with the stack depth tracked at compile time
   (`sp`). The first argument goes in X (unless it is a double or a structure), the
-  rest on the stack; an int or pointer result is in X. A function returning a structure gets the result's address
-  pushed after its arguments. cc1's `-c-` and `-f-` (callee saves, first argument on the
+  rest on the stack; an int or pointer result is in X. A function returning a
+  structure gets the result's address pushed after its arguments. cc1's `-c-` and `-f-` (callee saves, first argument on the
   stack) are errors: libc can't be called that way.
 - Prototypes: `unproto` is built with `_PROTO_`, writing `__proto(type name, ...)` after
   each prototype, which cc1 parses (`declproto()`/`protolist()`) into the function type;
@@ -371,18 +371,18 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 ## Tests
 
 - `make check` (or `tests/run.sh`) builds the sources in `tests/src/` with this tree's
-  tools and compares every result with the 1117 reference files in `tests/ref/`.
+  tools and compares every result with the 1124 reference files in `tests/ref/`.
   `tests/run.sh -u` refreshes the references; read the changed files before committing.
   The references record current behavior, bugs included; `BUGS` names the references
   that show each known bug.
 - CI (`.github/workflows/ci.yml`, every push and PR): in a `fedora:latest` container
   with sim6809 from its release RPM (`SIM6809_RPM`; change it when the spec's
   BuildRequires moves), a build with `-O2 -Wall -Werror` then `make check`
-  (tests/out kept if it fails), and `make rpm
-  RPMTREE=HEAD` (the commit, not the tag; it fails on any compiler warning in its
-  log, with Fedora's flags) with rpmlint `-r bcc09.rpmlintrc`, which
-  must report 0 errors and 0 warnings (`glibc-langpack-en`: rpmlint parses the spec
-  in en_US.UTF-8). The emulator checks stay local.
+  (tests/out kept if it fails), and `make rpm RPMTREE=HEAD` (the commit, not the tag;
+  it fails on any compiler warning in its log, with Fedora's flags) with rpmlint
+  `-r bcc09.rpmlintrc`, which must report 0 errors and 0 warnings
+  (`glibc-langpack-en`: rpmlint parses the spec in en_US.UTF-8). The emulator checks
+  stay local.
 - The tests run the tools through links in `tests/prefix.tmp/` with `BCC_PREFIX` set, so
   an installed copy is never used.
 - Programs run on `sim6809` (`retrotinker/sim6809`, 1.3.0 or later, which `run.sh`
@@ -405,7 +405,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
 - `tests/src/simcrt0.s` is start-up code for programs that report through the
   simulator's I/O block, not libc's `crt0`. `crtret.c`/`crtexit.c` run under `loader.s`,
   which checks the stack comes back; `dpret.c` under `dploader.s` (DP $5A kept).
-- Thirty-one programs are built again with `-O` and must run the same
+- Thirty-eight programs are built again with `-O` and must run the same
   (`optimize.result`). `os9.result` runs twenty-one programs as OS-9 modules under
   `sim6809 --os9` (plus `os9io`, `os9dir`, `os9path`, `stdfile`, `c89file`, the rename
   tests); they must run as with `-Mi`.
