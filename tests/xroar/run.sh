@@ -16,6 +16,7 @@
 # null), and is stopped after 30 seconds if it hasn't finished.
 
 top=$(cd "$(dirname "$0")/../.." && pwd)
+. "$top/tests/tools.sh"	# (mc6809-tools: as09, ld09, objcopy09...)
 dir=$top/tests/xroar
 machines="coco cocous dragon32 dragon64"
 
@@ -32,7 +33,8 @@ cd "$work" || exit 1
 
 # a prefix of links to this build, for the compiler driver
 mkdir -p prefix/bin prefix/libexec/bcc09 prefix/share/bcc09
-ln -s "$top/as/as09" "$top/ld/ld09" prefix/bin/
+ln -s "$AS09" prefix/bin/as09
+ln -s "$LD09" prefix/bin/ld09
 ln -s "$top/cpp/cpp" "$top/bcc/cc1" "$top/copt/copt" "$top/copt/rules.6809" \
 	"$top/unproto/unproto" prefix/libexec/bcc09/
 ln -s "$top/libc/libc.a" "$top/libc/include" "$top/libc/crt0.o" \
@@ -41,9 +43,9 @@ ln -s "$top/libc/libc.a" "$top/libc/include" "$top/libc/crt0.o" \
 
 BCC_PREFIX=$work/prefix "$top/bcc/bcc09" -Me -o xcb -X-T0x3000 "$dir/xcb.c" ||
 	exit 1
-"$top/ld/objcopy09" -O cas -n XCB xcb xcb.cas || exit 1
-"$top/ld/objcopy09" -O decb xcb xcb.bin || exit 1
-exit_pc=$("$top/ld/objdump09" -n xcb | awk '$3 == "__exit" { print $1 }')
+"$OBJCOPY09" -O cas -n XCB xcb xcb.cas || exit 1
+"$OBJCOPY09" -O decb xcb xcb.bin || exit 1
+exit_pc=$("$OBJDUMP09" -n xcb | awk '$3 == "__exit" { print $1 }')
 
 failed=0
 for m in $machines; do
@@ -85,9 +87,9 @@ done
 # screen must be the same as ./expected-coco, and the status 42.
 BCC_PREFIX=$work/prefix "$top/bcc/bcc09" -Me -o xcoco -X-T0x3000 \
 	"$dir/xcoco.c" || exit 1
-"$top/ld/objcopy09" -O cas -n XCOCO xcoco xcoco.cas || exit 1
-"$top/ld/objcopy09" -O decb xcoco xcoco.bin || exit 1
-cexit_pc=$("$top/ld/objdump09" -n xcoco | awk '$3 == "__exit" { print $1 }')
+"$OBJCOPY09" -O cas -n XCOCO xcoco xcoco.cas || exit 1
+"$OBJCOPY09" -O decb xcoco xcoco.bin || exit 1
+cexit_pc=$("$OBJDUMP09" -n xcoco | awk '$3 == "__exit" { print $1 }')
 for m in $machines; do
 	rm -f snap
 	timeout 60 xroar -ui null -ao null -machine $m -no-ratelimit \
@@ -130,10 +132,10 @@ done
 # status 0.
 BCC_PREFIX=$work/prefix "$top/bcc/bcc09" -Me -O -o worm -X-T0x3000 \
 	"$top/doc/worm.c" || exit 1
-"$top/ld/objcopy09" -O cas -n WORM worm worm.cas || exit 1
-"$top/ld/objcopy09" -O decb worm worm.bin || exit 1
-wexit_pc=$("$top/ld/objdump09" -n worm | awk '$3 == "__exit" { print $1 }')
-winkey_pc=$("$top/ld/objdump09" -n worm | awk '$3 == "_inkey" { print $1 }')
+"$OBJCOPY09" -O cas -n WORM worm worm.cas || exit 1
+"$OBJCOPY09" -O decb worm worm.bin || exit 1
+wexit_pc=$("$OBJDUMP09" -n worm | awk '$3 == "__exit" { print $1 }')
+winkey_pc=$("$OBJDUMP09" -n worm | awk '$3 == "_inkey" { print $1 }')
 moves=$(printf ' ............\n....\b..............................\r\003\003')
 for m in $machines; do
 	rm -f snap snap2
@@ -229,9 +231,9 @@ done
 if command -v decb > /dev/null 2>&1; then
 	BCC_PREFIX=$work/prefix "$top/bcc/bcc09" -Me -o xdisk -X-T0x3000 \
 		"$dir/xdisk.c" || exit 1
-	"$top/ld/objcopy09" -O cas -n XDISK xdisk xdisk.cas || exit 1
-	"$top/ld/objcopy09" -O decb xdisk xdisk.bin || exit 1
-	dexit_pc=$("$top/ld/objdump09" -n xdisk | awk '$3 == "__exit" { print $1 }')
+	"$OBJCOPY09" -O cas -n XDISK xdisk xdisk.cas || exit 1
+	"$OBJCOPY09" -O decb xdisk xdisk.bin || exit 1
+	dexit_pc=$("$OBJDUMP09" -n xdisk | awk '$3 == "__exit" { print $1 }')
 	printf 'HELLO, DISK\r' > in.dat
 	rom3=${COCO3_ROM:-/usr/share/mame/roms/coco3.rom}
 	for c in coco:disk10 cocous:disk11 coco3:disk11; do

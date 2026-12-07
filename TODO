@@ -1,4 +1,3 @@
-- split assembler, linker, librarian into mc6809-tools project
 - Add features from C99
   - done: declarations after statements and in a for, inline and
     restrict (ignored), initializer lists that aren't constants,

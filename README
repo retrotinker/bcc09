@@ -2,11 +2,11 @@ bcc09 1.0.1
 ===========
 
 bcc09 is a C compiler for the Motorola MC6809, with the preprocessor,
-peephole optimizer, assembler, linker, librarian, binary utilities and
-C library that go with it.  It targets the Tandy Color Computer and the
-Dragon (Color BASIC, Disk BASIC and ROM cartridges), OS-9 and NitrOS-9,
-FLEX, and the Vectrex, or any 6809 machine through its own start-up
-code.  It is derived from the 6809 configuration of Bruce Evans' C
+peephole optimizer and C library that go with it; its assembler,
+linker, librarian and binary utilities are mc6809-tools'.  It targets
+the Tandy Color Computer and the Dragon (Color BASIC, Disk BASIC and ROM
+cartridges), OS-9 and NitrOS-9, FLEX, and the Vectrex, or any 6809
+machine through its own start-up code.  It is derived from the 6809 configuration of Bruce Evans' C
 compiler, as the dev86 project has it.
 
 	https://github.com/retrotinker/bcc09
@@ -15,6 +15,10 @@ The tools
 ---------
 
 	bcc09		the compiler driver: runs the passes below, and links
+
+and, from mc6809-tools (https://github.com/retrotinker/mc6809-tools),
+which bcc09 needs (they were part of bcc09 until 2.0.0):
+
 	as09		the assembler
 	ld09		the linker, with linker scripts (as GNU ld's, smaller)
 	ar09		the librarian
@@ -53,7 +57,9 @@ Building and installing
 -----------------------
 
 bcc09 builds on any Unix-like system with a C compiler and make (the
-tests also need python3 and groff):
+tests also need python3 and groff), with mc6809-tools installed or built
+(its programs on PATH, or where AS09, LD09, AR09, OBJDUMP09 and
+OBJCOPY09 name them: "make AS09=../mc6809-tools/as/as09 ...", say):
 
 	make
 	make check
@@ -62,12 +68,12 @@ tests also need python3 and groff):
 "make check" runs the regression tests: the programs they build run on
 sim6809, a 6809 simulator (https://github.com/retrotinker/sim6809, 1.3.0
 or later; Fedora RPMs are attached to its releases), which must be on
-PATH (or SIM6809=/path/to/sim6809).  The optional "make check-xroar", "make check-nitros9" and "make check-flex"
-run test programs on real ROMs and systems in the XRoar emulator, and
+PATH (or SIM6809=/path/to/sim6809).  The optional "make check-xroar",
+"make check-nitros9" and "make check-flex" run test programs on real ROMs and systems in the XRoar emulator, and
 "make check-vectrex" on the Vectrex's BIOS in MAME (see the manual for
 what each needs).
 
-"make install" puts the programs in PREFIX/bin, the passes in
+"make install" puts bcc09 in PREFIX/bin, the passes in
 PREFIX/libexec/bcc09, the C library and its headers in
 PREFIX/share/bcc09, and the man pages in PREFIX/share/man.  PREFIX is
 /usr/local unless both make and make install are given another (bcc09
@@ -75,7 +81,8 @@ looks for its files where it was built to be installed): "make
 PREFIX=/opt/bcc09" and "make PREFIX=/opt/bcc09 install", say.
 
 On Fedora, "make rpm" builds the RPM packages (bcc09.spec, installed in
-/usr): bcc09, and bcc09-doc with the PDF manuals, in rpmbuild/; "make
+/usr): bcc09, which requires mc6809-tools' package, and bcc09-doc with
+the PDF manuals, in rpmbuild/; "make
 srpm" builds the source package.
 
 Getting started
@@ -130,10 +137,10 @@ know the Vectrex's BIOS and 6809 assembly how to write a cartridge in C
 doc/os9.pdf, "bcc09 for OS-9 Programmers", and doc/flex.pdf, "bcc09 for
 FLEX Programmers", are C for OS-9 (and NitrOS-9) and FLEX for those who
 know each system (from doc/os9.md and doc/flex.md).  The man pages are
-in doc/man: bcc09(1), as09(1), ld09(1), ar09(1), objdump09(1),
-objcopy09(1), and the passes' bcc09-cpp(1), bcc09-unproto(1),
+in doc/man: bcc09(1), and the passes' bcc09-cpp(1), bcc09-unproto(1),
 bcc09-cc1(1) and bcc09-copt(1) ("man -l doc/man/bcc09.1" reads one in
-place).  libc/README describes the C library and its changes from
+place); as09(1), ld09(1), ar09(1), objdump09(1) and objcopy09(1) are
+mc6809-tools'.  libc/README describes the C library and its changes from
 dev86's, BUGS the known bugs, and TODO what is still to do.
 
 Object formats

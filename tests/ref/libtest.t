@@ -1,2 +1,0 @@
-control.o
-ptr.o

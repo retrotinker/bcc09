@@ -17,6 +17,7 @@
 # the program hasn't finished.
 
 top=$(cd "$(dirname "$0")/../.." && pwd)
+. "$top/tests/tools.sh"	# (mc6809-tools: as09, ld09, objcopy09...)
 dir=$top/tests/vectrex
 
 if ! command -v mame > /dev/null 2>&1; then
@@ -43,7 +44,8 @@ fi
 
 # a prefix of links to this build, for the compiler driver
 mkdir -p prefix/bin prefix/libexec/bcc09 prefix/share/bcc09
-ln -s "$top/as/as09" "$top/ld/ld09" prefix/bin/
+ln -s "$AS09" prefix/bin/as09
+ln -s "$LD09" prefix/bin/ld09
 ln -s "$top/cpp/cpp" "$top/bcc/cc1" "$top/copt/copt" "$top/copt/rules.6809" \
 	"$top/unproto/unproto" prefix/libexec/bcc09/
 ln -s "$top/libc/libc.a" "$top/libc/include" "$top/libc/crtvec.o" \

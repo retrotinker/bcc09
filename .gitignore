@@ -1,17 +1,10 @@
 *.o
 .*.swp
 cscope.out
-ar/ar.h
-ar/ar09
-as/as09
 bcc/bcc09
 bcc/cc1
 copt/copt
 cpp/cpp
-ld/ar.h
-ld/ld09
-ld/objdump09
-ld/objcopy09
 unproto/unproto
 tests/out/
 tests/prefix.tmp/

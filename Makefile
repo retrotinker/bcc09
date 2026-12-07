@@ -3,7 +3,18 @@ VERSION=1.0.1
 PREFIX=/usr/local
 MANDIR=$(PREFIX)/share/man
 
-DIRS=ar as bcc copt cpp ld unproto libc
+DIRS=bcc copt cpp unproto libc
+
+# the assembler, linker, librarian and binary utilities: mc6809-tools'
+# (https://github.com/retrotinker/mc6809-tools), found on PATH (AS09=,
+# LD09=, AR09=, OBJDUMP09= and OBJCOPY09= name others; a relative path
+# is from here): libc and the tests find each one (tests/tools.sh)
+AS09 ?= as09
+LD09 ?= ld09
+AR09 ?= ar09
+OBJDUMP09 ?= objdump09
+OBJCOPY09 ?= objcopy09
+export AS09 LD09 AR09 OBJDUMP09 OBJCOPY09
 
 .PHONY: all check check-xroar check-nitros9 check-flex check-vectrex docs clean \
 	install \
@@ -12,7 +23,8 @@ DIRS=ar as bcc copt cpp ld unproto libc
 all: $(DIRS)
 	for i in $^ ;\
 	do \
-		$(MAKE) PREFIX=$(PREFIX) VERSION=$(VERSION) -C $$i || exit 1 ;\
+		$(MAKE) PREFIX=$(PREFIX) VERSION=$(VERSION) AS09=$(AS09) \
+			LD09=$(LD09) AR09=$(AR09) -C $$i || exit 1 ;\
 	done
 
 # regression tests: compare outputs with the references in tests/ref,

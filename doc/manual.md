@@ -43,7 +43,7 @@ For a gentler start, "bcc09 for BASIC Programmers" (`basic.pdf`) teaches
 C from Color BASIC. "bcc09 for Vectrex Programmers" (`vectrex.pdf`), "bcc09
 for OS-9 Programmers" (`os9.pdf`) and "bcc09 for FLEX Programmers"
 (`flex.pdf`) show those who know each system how to program it in C.
-Appendix A is the reference: the manual pages of every program.
+Appendix A is the reference: the manual pages of bcc09 and its passes.
 
 bcc09 is free software. The compiler and tools are under the GNU General
 Public License; the C library, which is linked into the programs bcc09
@@ -52,7 +52,12 @@ that those programs can be under any license.
 
 # Building and installing
 
-bcc09 builds on any Unix-like system with a C compiler and `make`:
+bcc09 builds on any Unix-like system with a C compiler and `make`. It
+needs mc6809-tools (<https://github.com/retrotinker/mc6809-tools>), the
+assembler, linker, librarian and binary utilities it runs, installed or
+built: `make` and the tests find them on `PATH`, or where `AS09`, `LD09`,
+`AR09`, `OBJDUMP09` and `OBJCOPY09` name them (a relative path is from the
+top of the tree). They were part of bcc09 until 2.0.0.
 
 ```
 make
@@ -63,8 +68,7 @@ make install
 `make` builds the programs and the C library (which bcc09 compiles itself).
 `make check` runs the regression tests (chapter 9). `make install` puts:
 
-* the programs `bcc09`, `as09`, `ld09`, `ar09`, `objdump09` (also
-  installed as `nm09` and `size09`) and `objcopy09` in *PREFIX*`/bin`;
+* the compiler driver `bcc09` in *PREFIX*`/bin`;
 * the compiler's passes (`cpp`, `unproto`, `cc1`, `copt` and its rules) in
   *PREFIX*`/libexec/bcc09`;
 * the C library, the targets' start-up code and libraries in
@@ -86,7 +90,8 @@ were the root, for making packages: bcc09 still looks for its files under
 and what each program needs are always added.
 
 On Fedora, `make rpm` builds the RPM packages from `bcc09.spec`, with
-*PREFIX* `/usr`, in `rpmbuild/`: `bcc09`, and `bcc09-doc` (noarch) with this
+*PREFIX* `/usr`, in `rpmbuild/`: `bcc09` (which requires the `mc6809-tools`
+package), and `bcc09-doc` (noarch) with this
 manual and the guides for BASIC, Vectrex, OS-9 and FLEX programmers as PDFs,
 and
 the example games, from the release's tag
@@ -719,6 +724,10 @@ addresses.
 
 # The tools
 
+bcc09 runs the assembler and linker for you; they and the other tools
+below are mc6809-tools' (<https://github.com/retrotinker/mc6809-tools>),
+installed with it, and work on their own too.
+
 * **`as09`**, the assembler: Motorola syntax (`LDA #$10`, `LEAX 4,S`,
   `FCB`, `FDB`, `FCC`, `RMB`, `EQU`), `export` and `import` for symbols
   shared between modules, `.text`, `.data` and `.bss`, conditionals and
@@ -755,7 +764,9 @@ and `flex` write the two parts where they go. `binary`, `cas`, `wav` and
 `ddos` hold one block, so they need `-p`, which writes one image from the
 lower address to the end of the higher, with zeros between.
 
-Appendix A has each program's options in full.
+Their manual pages, `as09(1)`, `ld09(1)`, `ar09(1)`, `objdump09(1)` and
+`objcopy09(1)`, installed with mc6809-tools, have each program's options
+in full.
 
 ## Linker scripts
 
@@ -802,7 +813,7 @@ which `LOADM` puts in their places.
 # Testing
 
 `make check` runs bcc09's regression tests: it compiles the test sources
-with this build's tools, runs the programs on sim6809 (1.3.0 or later,
+with this build's compiler and mc6809-tools' assembler and linker, runs the programs on sim6809 (1.3.0 or later,
 from <https://github.com/retrotinker/sim6809>, on `PATH` or named by
 `SIM6809`; for every target:
 Color BASIC with stand-ins for its ROMs, OS-9 modules and FLEX commands
@@ -963,4 +974,5 @@ symbols. XRoar can stop at an address and save the machine's state
 
 # Appendix A: the manual pages {.unnumbered}
 
-The pages that `man` shows for each program follow.
+The pages that `man` shows for bcc09 and its passes follow. The
+assembler's, linker's and binary utilities' pages are mc6809-tools'.

@@ -25,8 +25,7 @@ function Header(h)
 end
 LUA
 cp "$doc/manual.md" "$work/manual.md"
-for p in bcc09 as09 ld09 ar09 objdump09 objcopy09 \
-	 bcc09-cpp bcc09-unproto bcc09-cc1 bcc09-copt; do
+for p in bcc09 bcc09-cpp bcc09-unproto bcc09-cc1 bcc09-copt; do
 	printf '\n## %s(1) {.unnumbered}\n\n' "$p" >> "$work/manual.md"
 	pandoc -f man -t markdown --shift-heading-level-by=2 \
 		--lua-filter="$work/unnumbered.lua" \

@@ -23,6 +23,7 @@
 # FLEX_KEEP=1 keeps the files.
 
 top=$(cd "$(dirname "$0")/../.." && pwd)
+. "$top/tests/tools.sh"	# (mc6809-tools: as09, ld09, objcopy09...)
 dir=$top/tests/flex
 disk=${FLEX_DISK:-$HOME/coco/flex/FLEX_1.3.2.VDK}
 
@@ -47,7 +48,8 @@ cd "$work" || exit 1
 
 # a prefix of links to this build, for the compiler driver
 mkdir -p prefix/bin prefix/libexec/bcc09 prefix/share/bcc09
-ln -s "$top/as/as09" "$top/ld/ld09" prefix/bin/
+ln -s "$AS09" prefix/bin/as09
+ln -s "$LD09" prefix/bin/ld09
 ln -s "$top/cpp/cpp" "$top/bcc/cc1" "$top/copt/copt" "$top/copt/rules.6809" \
 	"$top/unproto/unproto" prefix/libexec/bcc09/
 ln -s "$top/libc/libc.a" "$top/libc/include" "$top/libc/crtflex.o" \
@@ -55,18 +57,18 @@ ln -s "$top/libc/libc.a" "$top/libc/include" "$top/libc/crtflex.o" \
 
 BCC_PREFIX=$work/prefix "$top/bcc/bcc09" -Mf -o xflex -X-T0x1000 \
 	"$dir/xflex.c" || exit 1
-"$top/ld/objcopy09" -O flex xflex XFLEX.CMD || exit 1
+"$OBJCOPY09" -O flex xflex XFLEX.CMD || exit 1
 BCC_PREFIX=$work/prefix "$top/bcc/bcc09" -Mf -o flexfile -X-T0x1000 \
 	"$top/tests/src/flexfile.c" || exit 1
-"$top/ld/objcopy09" -O flex flexfile FLEXFILE.CMD || exit 1
+"$OBJCOPY09" -O flex flexfile FLEXFILE.CMD || exit 1
 # flexfile under sim6809, in sim/: its output, and its files
 mkdir sim
 (cd sim && "${SIM6809:-sim6809}" -n 100000000 --flex ../FLEXFILE.CMD \
 	< /dev/null > ../flexfile.sim 2>&1)
 files="TEXT.TXT BIN.DAT DRV.TXT LOWER.TXT"
-"$top/as/as09" -o done.o "$dir/done.s" &&
-	"$top/ld/ld09" -T0xc600 -o done done.o &&
-	"$top/ld/objcopy09" -O flex done DONE.CMD || exit 1
+"$AS09" -o done.o "$dir/done.s" &&
+	"$LD09" -T0xc600 -o done done.o &&
+	"$OBJCOPY09" -O flex done DONE.CMD || exit 1
 
 fd() {
 	python3 -I "$dir/flexdisk.py" flex.vdk "$@"

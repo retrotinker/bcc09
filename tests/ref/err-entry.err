@@ -1,1 +1,0 @@
-ld09: err-entry.ld: entry symbol nosuch isn't defined by a module

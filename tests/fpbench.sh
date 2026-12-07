@@ -12,6 +12,7 @@
 # usage: fpbench.sh
 
 top=$(cd "$(dirname "$0")/.." && pwd)
+. "$top/tests/tools.sh"	# (mc6809-tools: as09, ld09, objcopy09...)
 SIM=${SIM6809:-sim6809}
 if ! command -v "$SIM" > /dev/null 2>&1; then
 	echo "fpbench.sh: no $SIM (see tests/run.sh)" >&2
@@ -22,8 +23,10 @@ work=$(mktemp -d) || exit 1
 trap 'rm -rf "$work"' EXIT
 prefix=$work/prefix
 mkdir -p "$prefix/bin" "$prefix/libexec/bcc09" "$prefix/share/bcc09"
-ln -s "$top/as/as09" "$top/ld/ld09" "$top/bcc/bcc09" "$top/ld/objcopy09" \
-	"$prefix/bin/"
+ln -s "$AS09" "$prefix/bin/as09"
+ln -s "$LD09" "$prefix/bin/ld09"
+ln -s "$OBJCOPY09" "$prefix/bin/objcopy09"
+ln -s "$top/bcc/bcc09" "$prefix/bin/"
 ln -s "$top/cpp/cpp" "$top/bcc/cc1" "$top/copt/copt" "$top/copt/rules.6809" \
 	"$top/unproto/unproto" "$prefix/libexec/bcc09/"
 ln -s "$top/libc/libc.a" "$top/libc/include" "$top/libc/crtsim.o" \

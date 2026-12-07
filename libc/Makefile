@@ -1,14 +1,24 @@
-# libc for bcc09: built with this tree's compiler, assembler and
-# librarian, and installed where bcc09 looks for it ($(PREFIX)/share/bcc09,
-# and the headers in $(PREFIX)/share/bcc09/include)
+# libc for bcc09: built with this tree's compiler, and mc6809-tools'
+# assembler and librarian, and installed where bcc09 looks for it
+# ($(PREFIX)/share/bcc09, and the headers in $(PREFIX)/share/bcc09/include)
 
 PREFIX	=/usr/local
 LIBDIR	=$(PREFIX)/share/bcc09
 
 # (TOP, this directory, also when OS-9's libc is built in os9obj)
 TOP	?=$(CURDIR)
-AS09	=$(TOP)/../as/as09
-AR09	=$(TOP)/../ar/ar09
+# the assembler, librarian and linker: mc6809-tools'
+# (https://github.com/retrotinker/mc6809-tools), on PATH or where AS09,
+# AR09 and LD09 name them (as the top-level Makefile passes them; a
+# relative path is from the top directory), as absolute paths
+AS09	?=as09
+AR09	?=ar09
+LD09	?=ld09
+toolpath = $(shell cd $(TOP)/.. && p=`command -v $(1)` && \
+	cd `dirname $$p` && echo `pwd`/`basename $$p`)
+AS09_PATH := $(call toolpath,$(AS09))
+AR09_PATH := $(call toolpath,$(AR09))
+LD09_PATH := $(call toolpath,$(LD09))
 
 # bcc09 finds its passes under BCC_PREFIX: .bcc has links to this tree's
 BCC	=BCC_PREFIX=$(TOP)/.bcc $(TOP)/../bcc/bcc09
@@ -155,41 +165,41 @@ all: libc.a $(TARGETS)
 
 libc.a: $(OBJS)
 	rm -f $@
-	$(AR09) rc $@ $(OBJS)
+	$(AR09_PATH) rc $@ $(OBJS)
 
 crt0.o: sa/crt0.o
 	cp $< $@
 libsa.a: $(SA_OBJS)
 	rm -f $@
-	$(AR09) rc $@ $(SA_OBJS)
+	$(AR09_PATH) rc $@ $(SA_OBJS)
 
 crtsim.o: sim/crtsim.o
 	cp $< $@
 libsim.a: $(SIM_OBJS)
 	rm -f $@
-	$(AR09) rc $@ $(SIM_OBJS)
+	$(AR09_PATH) rc $@ $(SIM_OBJS)
 
 crtflex.o: flex/crt0.o
 	cp $< $@
 libflex.a: $(FLEX_OBJS)
 	rm -f $@
-	$(AR09) rc $@ $(FLEX_OBJS)
+	$(AR09_PATH) rc $@ $(FLEX_OBJS)
 
 crtrom.o: rom/crt0.o
 	cp $< $@
 librom.a: $(ROM_OBJS)
 	rm -f $@
-	$(AR09) rc $@ $(ROM_OBJS)
+	$(AR09_PATH) rc $@ $(ROM_OBJS)
 
 crtvec.o: vec/crt0.o
 	cp $< $@
 libvec.a: $(VEC_OBJS)
 	rm -f $@
-	$(AR09) rc $@ $(VEC_OBJS)
+	$(AR09_PATH) rc $@ $(VEC_OBJS)
 
 libcb.a: $(CB_OBJS)
 	rm -f $@
-	$(AR09) rc $@ $(CB_OBJS)
+	$(AR09_PATH) rc $@ $(CB_OBJS)
 
 ifdef SUBOS9
 # (in os9obj, finding the sources in TOP: not with VPATH, which would
@@ -200,7 +210,7 @@ vpath %.h $(TOP)
 vpath %stamp $(TOP)
 libos9.a: $(OS9_OBJS)
 	rm -f $@
-	$(AR09) rc $@ $(OS9_OBJS)
+	$(AR09_PATH) rc $@ $(OS9_OBJS)
 crtos9.o: os9/crt0.o
 	cp $< $@
 $(OS9_SYS_OBJS): os9/%.o: os9/sys.c os9/os9.h $(HEADERS) .bcc/stamp
@@ -217,9 +227,16 @@ os9build: .bcc/stamp
 endif
 
 .bcc/stamp:
+	@for t in "$(AS09):$(AS09_PATH)" "$(AR09):$(AR09_PATH)" \
+		 "$(LD09):$(LD09_PATH)"; do \
+		[ -n "$${t#*:}" ] || { echo "libc: no $${t%%:*}: bcc09 needs" \
+		  "mc6809-tools (https://github.com/retrotinker/mc6809-tools)," \
+		  "on PATH or as AS09=, AR09= and LD09= name them" >&2; exit 1; }; \
+	done
 	rm -rf .bcc
 	mkdir -p .bcc/bin .bcc/libexec/bcc09
-	ln -s $(TOP)/../as/as09 $(TOP)/../ld/ld09 .bcc/bin/
+	ln -s $(AS09_PATH) .bcc/bin/as09
+	ln -s $(LD09_PATH) .bcc/bin/ld09
 	ln -s $(TOP)/../cpp/cpp $(TOP)/../bcc/cc1 \
 	      $(TOP)/../copt/copt $(TOP)/../copt/rules.6809 \
 	      $(TOP)/../unproto/unproto .bcc/libexec/bcc09/
@@ -270,7 +287,7 @@ $(TIME_OBJS): time/%.o: time/time.c $(HEADERS) .bcc/stamp
 
 .SUFFIXES: .s .c .o
 .s.o:
-	$(AS09) -w -o $@ $<
+	$(AS09_PATH) -w -o $@ $<
 .c.o:
 	$(BCC) $(BCCFLAGS) -c -o $@ $<
 
@@ -286,7 +303,7 @@ flex/file.o: flex/flex.h $(HEADERS) .bcc/stamp
 # too (libc is built with -O)
 TOOLS	= $(TOP)/../bcc/bcc09 $(TOP)/../bcc/cc1 $(TOP)/../cpp/cpp \
 	  $(TOP)/../unproto/unproto $(TOP)/../copt/copt \
-	  $(TOP)/../copt/rules.6809 $(AS09)
+	  $(TOP)/../copt/rules.6809 $(AS09_PATH)
 $(OBJS) $(SA_OBJS) $(CB_OBJS) $(ROM_OBJS) $(VEC_OBJS) $(SIM_OBJS) $(FLEX_OBJS) sa/crt0.o \
 	sim/crtsim.o flex/crt0.o rom/crt0.o vec/crt0.o: $(TOOLS)
 

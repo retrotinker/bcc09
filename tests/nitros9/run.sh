@@ -22,6 +22,7 @@
 # there too (sim6809 has no F$Time), and trename.c rename().
 
 top=$(cd "$(dirname "$0")/../.." && pwd)
+. "$top/tests/tools.sh"	# (mc6809-tools: as09, ld09, objcopy09...)
 dir=$top/tests/nitros9
 disk=${NITROS9_DISK:-$HOME/coco/nitros9.os9}
 rom=${COCO3_ROM:-/usr/share/mame/roms/coco3.rom}
@@ -53,7 +54,8 @@ cd "$work" || exit 1
 
 # a prefix of links to this build, for the compiler driver
 mkdir -p prefix/bin prefix/libexec/bcc09 prefix/share/bcc09
-ln -s "$top/as/as09" "$top/ld/ld09" prefix/bin/
+ln -s "$AS09" prefix/bin/as09
+ln -s "$LD09" prefix/bin/ld09
 ln -s "$top/cpp/cpp" "$top/bcc/cc1" "$top/copt/copt" "$top/copt/rules.6809" \
 	"$top/unproto/unproto" prefix/libexec/bcc09/
 ln -s "$top/libc/include" "$top/libc/crtos9.o" "$top/libc/libos9.a" \
@@ -71,7 +73,7 @@ for f in $progs ttime trename tdone trun; do
 	src=$top/tests/src/$f.c
 	case $f in ttime|trename|tdone|trun) src=$dir/$f.c ;; esac
 	if ! BCC_PREFIX=$work/prefix "$top/bcc/bcc09" -Mo -o $f.out "$src" ||
-	   ! "$top/ld/objcopy09" -O os9 -n $f $f.out $f.mod; then
+	   ! "$OBJCOPY09" -O os9 -n $f $f.out $f.mod; then
 		echo "FAIL $f: can't build it"
 		exit 1
 	fi
