@@ -23,11 +23,13 @@ if [ "${1:-}" = "-u" ]; then
 fi
 
 # sim6809 runs the test programs: the sim6809 project's
-# (https://github.com/retrotinker/sim6809), from PATH, or $SIM6809
+# (mc6809-tools', https://github.com/retrotinker/mc6809-tools), from PATH,
+# or $SIM6809
 SIM=${SIM6809:-sim6809}
 if ! command -v "$SIM" > /dev/null 2>&1; then
 	echo "run.sh: no $SIM: the tests need sim6809, from" \
-	     "https://github.com/retrotinker/sim6809 (or set SIM6809)" >&2
+	     "mc6809-tools, https://github.com/retrotinker/mc6809-tools" \
+	     "(or set SIM6809)" >&2
 	exit 2
 fi
 # (1.3.0 or later: os9path.c needs its OS-9 directories, and trename.c
@@ -35,7 +37,8 @@ fi
 case $("$SIM" --version 2>/dev/null | awk '{ print $2 }') in
 0.*|1.0.*|1.1.*|1.2.*|"")
 	echo "run.sh: $SIM is too old: the tests need sim6809 1.3.0 or" \
-	     "later, from https://github.com/retrotinker/sim6809" >&2
+	     "later, from mc6809-tools," \
+	     "https://github.com/retrotinker/mc6809-tools" >&2
 	exit 2 ;;
 esac
 

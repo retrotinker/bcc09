@@ -9,10 +9,10 @@ on:
   pull_request:
 
 env:
-  # the tests run on sim6809, and bcc09 assembles and links with
-  # mc6809-tools (the spec's BuildRequires), each from its release
-  SIM6809_RPM: https://github.com/retrotinker/sim6809/releases/download/v1.3.0/sim6809-1.3.0-1.fc44.x86_64.rpm
-  MC6809_TOOLS_RPM: https://github.com/retrotinker/mc6809-tools/releases/download/v1.0.0/mc6809-tools-1.0.0-1.fc45.x86_64.rpm
+  # bcc09 assembles and links with mc6809-tools, and the tests run on its
+  # sim6809 (the spec's BuildRequires), both from its release
+  SIM6809_RPM: https://github.com/retrotinker/mc6809-tools/releases/download/v2.0.0/sim6809-2.0.0-1.fc45.x86_64.rpm
+  MC6809_TOOLS_RPM: https://github.com/retrotinker/mc6809-tools/releases/download/v2.0.0/mc6809-tools-2.0.0-1.fc45.x86_64.rpm
 
 jobs:
   check:

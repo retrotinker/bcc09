@@ -28,9 +28,9 @@ all: $(DIRS)
 	done
 
 # regression tests: compare outputs with the references in tests/ref,
-# and run programs on sim6809, from the sim6809 project
-# (https://github.com/retrotinker/sim6809), found on PATH (SIM6809= names
-# another)
+# and run programs on sim6809, mc6809-tools' simulator
+# (https://github.com/retrotinker/mc6809-tools), found on PATH (SIM6809=
+# names another)
 SIM6809 ?= sim6809
 export SIM6809
 

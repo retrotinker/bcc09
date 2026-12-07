@@ -74,7 +74,9 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   `retrotinker/mc6809-tools`' (with its own CLAUDE.md for their behavior and
   decisions), a project of their own since bcc09 2.0.0, with the
   history of `as/`, `ar/` and `ld/`. A change to them goes there; bcc09 then needs a
-  release of it (spec, CI's `MC6809_TOOLS_RPM`).
+  release of it (spec, CI's `MC6809_TOOLS_RPM`). sim6809, the simulator
+  the tests run on, is mc6809-tools' too since its 2.0.0 (the `sim6809`
+  subpackage; it was `retrotinker/sim6809`, last version 1.3.0).
 - bcc09 finds them on `PATH`, or where `AS09`, `LD09`, `AR09`, `OBJDUMP09` and
   `OBJCOPY09` name them (the top-level Makefile exports them; a relative path is from
   the top directory): `libc/Makefile` resolves `AS09`, `AR09` and `LD09` itself
@@ -327,8 +329,9 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   The references record current behavior, bugs included; `BUGS` names the references
   that show each known bug.
 - CI (`.github/workflows/ci.yml`, every push and PR): in a `fedora:latest` container
-  with sim6809 and mc6809-tools from their release RPMs (`SIM6809_RPM`,
-  `MC6809_TOOLS_RPM`; change them when the spec's BuildRequires move), a build with `-O2 -Wall -Werror` then `make check`
+  with sim6809 and mc6809-tools from mc6809-tools' release RPMs
+  (`SIM6809_RPM`, `MC6809_TOOLS_RPM`; change them when the spec's
+  BuildRequires move), a build with `-O2 -Wall -Werror` then `make check`
   (tests/out kept if it fails), and `make rpm RPMTREE=HEAD` (the commit, not the tag;
   it fails on any compiler warning in its log, with Fedora's flags) with rpmlint
   `-r bcc09.rpmlintrc`, which must report 0 errors and 0 warnings
@@ -336,7 +339,7 @@ Bruce Evans' C compiler (dev86). GitHub: `retrotinker/bcc09`.
   stay local.
 - The tests run the tools through links in `tests/prefix.tmp/` with `BCC_PREFIX` set, so
   an installed copy is never used.
-- Programs run on `sim6809` (`retrotinker/sim6809`, 1.3.0 or later, which `run.sh`
+- Programs run on `sim6809` (mc6809-tools', 1.3.0 or later, which `run.sh`
   checks), from `PATH` or `$SIM6809`. `--os9` emulates OS-9's file, directory and
   `F$Mem` calls on host files, `--flex` emulates FMS and puts `--param` in the line
   buffer, and the trace's `CYC=` counts cycles. sim6809 has no F$Time.

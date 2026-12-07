@@ -19,7 +19,7 @@ BuildRequires:  make
 BuildRequires:  mc6809-tools >= 1.0.0
 Requires:       mc6809-tools >= 1.0.0
 # for %%check: the simulator the tests run their programs on
-# (https://github.com/retrotinker/sim6809)
+# (mc6809-tools', https://github.com/retrotinker/mc6809-tools)
 BuildRequires:  sim6809 >= 1.3.0
 BuildRequires:  python3
 BuildRequires:  groff-base

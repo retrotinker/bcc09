@@ -66,9 +66,10 @@ OBJCOPY09 name them: "make AS09=../mc6809-tools/as/as09 ...", say):
 	make install
 
 "make check" runs the regression tests: the programs they build run on
-sim6809, a 6809 simulator (https://github.com/retrotinker/sim6809, 1.3.0
-or later; Fedora RPMs are attached to its releases), which must be on
-PATH (or SIM6809=/path/to/sim6809).  The optional "make check-xroar",
+sim6809, a 6809 simulator (1.3.0 or later: mc6809-tools', since its
+2.0.0, https://github.com/retrotinker/mc6809-tools, with Fedora RPMs
+attached to its releases), which must be on PATH (or
+SIM6809=/path/to/sim6809).  The optional "make check-xroar",
 "make check-nitros9" and "make check-flex" run test programs on real ROMs and systems in the XRoar emulator, and
 "make check-vectrex" on the Vectrex's BIOS in MAME (see the manual for
 what each needs).

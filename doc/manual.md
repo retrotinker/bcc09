@@ -586,8 +586,8 @@ it, separated by blanks or commas.
 
 ## sim6809 (`-Mi`)
 
-For sim6809, the simulator bcc09's tests use (from
-<https://github.com/retrotinker/sim6809>):
+For sim6809, the simulator bcc09's tests use (mc6809-tools', from
+<https://github.com/retrotinker/mc6809-tools>):
 standard output goes to the simulator's output, standard input comes from
 its input, and `main`'s result becomes the simulator's exit status. There
 are no files.
@@ -814,7 +814,7 @@ which `LOADM` puts in their places.
 
 `make check` runs bcc09's regression tests: it compiles the test sources
 with this build's compiler and mc6809-tools' assembler and linker, runs the programs on sim6809 (1.3.0 or later,
-from <https://github.com/retrotinker/sim6809>, on `PATH` or named by
+mc6809-tools', from <https://github.com/retrotinker/mc6809-tools>, on `PATH` or named by
 `SIM6809`; for every target:
 Color BASIC with stand-ins for its ROMs, OS-9 modules and FLEX commands
 with the simulator's emulation of their systems, cartridges with
