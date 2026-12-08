@@ -141,7 +141,9 @@ know each system (from doc/os9.md and doc/flex.md).  The man pages are
 in doc/man: bcc09(1), and the passes' bcc09-cpp(1), bcc09-unproto(1),
 bcc09-cc1(1) and bcc09-copt(1) ("man -l doc/man/bcc09.1" reads one in
 place); as09(1), ld09(1), ar09(1), objdump09(1) and objcopy09(1) are
-mc6809-tools'.  libc/README describes the C library and its changes from
+mc6809-tools', as are its User's Manual, which explains those tools for
+programs in assembly (linker scripts with a program in ROM among them),
+and sim6809's manual (both in the mc6809-tools-doc package).  libc/README describes the C library and its changes from
 dev86's, BUGS the known bugs, and TODO what is still to do.
 
 Object formats

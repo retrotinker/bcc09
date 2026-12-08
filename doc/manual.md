@@ -587,7 +587,8 @@ it, separated by blanks or commas.
 ## sim6809 (`-Mi`)
 
 For sim6809, the simulator bcc09's tests use (mc6809-tools', from
-<https://github.com/retrotinker/mc6809-tools>):
+<https://github.com/retrotinker/mc6809-tools>, whose `sim6809.pdf`
+describes it in full):
 standard output goes to the simulator's output, standard input comes from
 its input, and `main`'s result becomes the simulator's exit status. There
 are no files.
@@ -766,7 +767,11 @@ lower address to the end of the higher, with zeros between.
 
 Their manual pages, `as09(1)`, `ld09(1)`, `ar09(1)`, `objdump09(1)` and
 `objcopy09(1)`, installed with mc6809-tools, have each program's options
-in full.
+in full. The mc6809-tools User's Manual (`mc6809-tools-manual.pdf`, in
+its `mc6809-tools-doc` package, or `doc/` in its source tree) explains
+them at length, for programs written in assembly: the assembler's syntax,
+modules and libraries, the direct page, converting programs, and linker
+scripts.
 
 ## Linker scripts
 
@@ -776,8 +781,11 @@ one, `ld09` uses its default script, which `ld09 -P` prints (with the `-T`,
 after it, and the BSS after the data. A script of one's own can put the
 code and data anywhere, in any order, store data in ROM to be copied to
 RAM, fill gaps, define symbols, and write S-records or Intel hex itself.
-`ld09(1)` describes the language; it comes from `ld01`, the linker of the
-mc6801-tools project, where it is GNU ld's in a smaller form.
+`ld09(1)` describes the language, and the mc6809-tools User's Manual
+teaches it, with a program in ROM (its data stored after the code and
+copied to RAM, direct-page variables, the vectors at `$FFF0`); it comes
+from `ld01`, the linker of the mc6801-tools project, where it is GNU ld's
+in a smaller form.
 
 This one puts a Color BASIC program's code low in memory, at `$0E00`, and
 its data and BSS at `$6000`, out of the way:
