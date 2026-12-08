@@ -11,8 +11,8 @@ on:
 env:
   # bcc09 assembles and links with mc6809-tools, and the tests run on its
   # sim6809 (the spec's BuildRequires), both from its release
-  SIM6809_RPM: https://github.com/retrotinker/mc6809-tools/releases/download/v2.0.0/sim6809-2.0.0-1.fc45.x86_64.rpm
-  MC6809_TOOLS_RPM: https://github.com/retrotinker/mc6809-tools/releases/download/v2.0.0/mc6809-tools-2.0.0-1.fc45.x86_64.rpm
+  SIM6809_RPM: https://github.com/retrotinker/mc6809-tools/releases/download/v2.1.1/sim6809-2.1.1-1.fc45.x86_64.rpm
+  MC6809_TOOLS_RPM: https://github.com/retrotinker/mc6809-tools/releases/download/v2.1.1/mc6809-tools-2.1.1-1.fc45.x86_64.rpm
 
 jobs:
   check:
